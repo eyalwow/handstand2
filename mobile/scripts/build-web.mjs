@@ -69,7 +69,7 @@ export async function buildWeb() {
   const copied = new Set();
   async function copyModule(name) {
     if (copied.has(name)) return;
-    if (!/^[a-z0-9-]+\.js$/.test(name) || /^(training|workout)-/.test(name)) throw new Error(`Non-athlete module: ${name}`);
+    if (!/^[a-z0-9-]+\.js$/.test(name)) throw new Error(`Non-athlete module: ${name}`);
     copied.add(name);
     const bytes = await readFile(resolve(sourceRoot, name));
     const source = bytes.toString();
@@ -77,18 +77,16 @@ export async function buildWeb() {
     await writeFile(resolve(output, name), built);
     for (const match of source.matchAll(/["']\.\/([a-z0-9-]+\.js)["']/g)) await copyModule(match[1]);
   }
-  let html = await readFile(resolve(sourceRoot, 'index.html'), 'utf8');
-  for (const match of html.matchAll(/<script[^>]+src="\.\/([a-z0-9-]+\.js)"/g)) await copyModule(match[1]);
-  // Native-only bridge/lifecycle behavior is separate from the web engine/UI.
-  // Package has no reason to contact the website, Gemini or any model CDN.
-  // wasm-unsafe-eval permits local WASM compilation without general JS eval.
   const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'";
-  html = html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" /><meta http-equiv="Content-Security-Policy" content="${csp}" />`);
-  html = html.replace(/<a\b(?=[^>]*\bdata-web-only\b)[\s\S]*?<\/a>/g, '');
-  html = html.replace('</head>', '<script type="module" src="./native-shell.js"></script></head>');
-  await writeFile(resolve(output, 'index.html'), html);
+  for (const page of ['index.html','training.html','workout.html']) {
+    let html = await readFile(resolve(sourceRoot,page),'utf8');
+    for (const match of html.matchAll(/<script[^>]+src="(?:\.\/)?([a-z0-9-]+\.js)"/g)) await copyModule(match[1]);
+    html = html.replace(/<meta charset="utf-8"\s*\/?>/, tag => tag + `<meta http-equiv="Content-Security-Policy" content="${csp}" />`);
+    html = html.replace('</head>', '<script type="module" src="./native-shell.js"></script></head>');
+    await writeFile(resolve(output,page),html);
+  }
   await cp(resolve(mobileRoot, 'native-shell.js'), resolve(output, 'native-shell.js'));
-  for (const name of ['app.css', 'mobile-flow.css', 'premium-analysis.css', 'analysis-experience.css', 'fitness.css', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'assets']) {
+  for (const name of ['training.css','workout.css','app.css', 'mobile-flow.css', 'premium-analysis.css', 'analysis-experience.css', 'fitness.css', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'assets']) {
     await cp(resolve(sourceRoot, name), resolve(output, name), { recursive: true });
   }
   const vision = resolve(mobileRoot, 'node_modules/@mediapipe/tasks-vision');

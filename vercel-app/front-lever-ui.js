@@ -1,3 +1,4 @@
+import {persistWithRetry} from './analysis-history.js';
 import {exerciseById} from './analysis-catalog.js';
 import {saveVariationObservation} from './variation-history.js';
 const reasons={'choose-variation':'יש לבחור וריאציה מפורשת.', 'camera-angle':'יש לאשר צילום צד יציב לפני הניתוח.',
@@ -10,16 +11,19 @@ export function renderFrontLever(result, host) {
   add('p','ניתוח ניסיוני · טרם אומת בווידאו אמיתי · ללא ציון');
   add('p','הווריאציה נבחרה ידנית ואינה מאומתת אוטומטית. השלד אינו מוכיח תלייה, היעדר תמיכה או מנח בעומק.');
   if(result.status!=='observed'){add('p',reasons[result.reason]||'אין מדידה מספקת.');return;}
-  add('p',`חלון החזקה אפשרי שנצפה: ${result.hold.start.toFixed(1)}–${result.hold.end.toFixed(1)} שנ׳ · ${result.hold.seconds.toFixed(1)} שנ׳. זו אינה קביעה שהתרגיל בוצע נכון.`);
-  add('p','הגו והזרוע נמדדו בצד '+(result.metrics.observedSide==='left'?'שמאל':'ימין')+' שנראה במעקב. אין להסיק סימטריה בין הצדדים.');
+  add('p',`חלון החזקה אפשרי שנצפה: ${result.hold.seconds.toFixed(1)} שנ׳. זו אינה קביעה שהתרגיל בוצע נכון.`);
+  if(Number.isFinite(result.hold.start)&&Number.isFinite(result.hold.end))
+    add('p',`דגימות מ־${result.hold.start.toFixed(1)} עד ${result.hold.end.toFixed(1)} שנ׳. תחילת ההחזקה וסופה בפועל אינן מאומתות.`);
+  if(!result.metrics)return;
+  if(['left','right'].includes(result.metrics.observedSide))add('p','הגו והזרוע נמדדו בצד '+(result.metrics.observedSide==='left'?'שמאל':'ימין')+' שנראה במעקב. אין להסיק סימטריה בין הצדדים.');
   const labels={trunkTiltDegrees:'נטיית הגו מהאופק',elbowDegrees:'זווית מרפק',shoulderDegrees:'זווית כתף',hipDegrees:'זווית אגן',leftKneeDegrees:'זווית ברך שמאל',rightKneeDegrees:'זווית ברך ימין'};
-  for(const [key,label] of Object.entries(labels))add('p',`${label}: ${result.metrics[key]===null?'לא נראתה מספיק למדידה':Math.round(result.metrics[key])+'° (היטל דו־ממדי)'}`);
-  if(result.metrics.lineDeviationTorsoLengths!==null)add('p',`סטיית קרסול מקו הגו: ${result.metrics.lineDeviationTorsoLengths.toFixed(2)} אורכי גו. פיסוק ועומק משפיעים על המדידה.`);
-  add('p',`ביטחון נקודות המעקב בחלון: ${Math.round(result.metrics.trackingConfidence*100)}%. זה אינו מדד לדיוק התרגיל.`);
+  for(const [key,label] of Object.entries(labels))if(Number.isFinite(result.metrics[key]))add('p',`${label}: ${Math.round(result.metrics[key])}° (היטל דו־ממדי)`);
+  if(Number.isFinite(result.metrics.lineDeviationTorsoLengths))add('p',`סטיית קרסול מקו הגו: ${result.metrics.lineDeviationTorsoLengths.toFixed(2)} אורכי גו. פיסוק ועומק משפיעים על המדידה.`);
+  if(Number.isFinite(result.metrics.trackingConfidence))add('p',`ביטחון נקודות המעקב בחלון: ${Math.round(result.metrics.trackingConfidence*100)}%. זה אינו מדד לדיוק התרגיל.`);
   add('p','ליישור ברכיים יש לעיין בזווית הנמדדת רק כשהברך והקרסול נראים. אין יעד ניקוד או המלצת אימון בשלב זה.');
 }
 export function persistFrontLever(result, host) {
   if(result.status!=='observed')return;
-  try {saveVariationObservation(localStorage,result);window.dispatchEvent(new Event('analysis-saved'));}
-  catch {const p=document.createElement('p');p.textContent='המדידה לא נשמרה. ההיסטוריה הקיימת לא שונתה.';host.append(p);}
+  const date=new Date().toISOString(),id=crypto.randomUUID();
+  persistWithRetry(host,()=>saveVariationObservation(localStorage,result,date,id));
 }

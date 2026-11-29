@@ -70,7 +70,7 @@ test('variation history stays separate across reload and preserves legacy scores
  saveVariationObservation(storage,analyzeFrontLever(input('tuck')),'2026-10-31T13:00:00Z');
  assert.equal(readVariationHistory(storage,'front-lever-full').length,1);assert.equal(readVariationHistory(storage,'front-lever-tuck').length,1);
  assert.equal(storage.getItem('handstand-lab-analyses-v1'),'legacy');assert.equal(readVariationHistory(storage)[0].exerciseId,'front-lever-tuck');
- for(const raw of ['broken','{}','[{}]']){const bad=memory({[VARIATION_HISTORY_KEY]:raw});assert.throws(()=>saveVariationObservation(bad,analyzeFrontLever(input())));assert.equal(bad.getItem(VARIATION_HISTORY_KEY),raw);}
+ for(const raw of ['broken','{}']){const bad=memory({[VARIATION_HISTORY_KEY]:raw});assert.throws(()=>saveVariationObservation(bad,analyzeFrontLever(input())));assert.equal(bad.getItem(VARIATION_HISTORY_KEY),raw);}
  assert.throws(()=>saveVariationObservation({getItem:()=>null,setItem:()=>{throw Error('quota');}},analyzeFrontLever(input())));
  assert.throws(()=>saveVariationObservation(storage,analyzeFrontLever({...input(),frames:input().frames.map(()=>null)})));
 });

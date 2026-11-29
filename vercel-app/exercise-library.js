@@ -136,12 +136,16 @@ export const EXERCISES = groups.flatMap(([category,items]) =>
  items.map(([name,level,equipment,tip]) => ({name,category,level,equipment,tip})));
 export const CATEGORIES = groups.map(([category]) => category);
 export const FILTER_LEVELS = ["מתחיל","בינוני","מתקדם"];
+export function normalizeSearch(query) {
+ return String(query).toLocaleLowerCase("he").replace(/[׳״’'"]/g,"").replace(/[-־]/g," ").trim()
+   .replace(/handstand/g,"עמידת ידיים").replace(/front lever/g,"פרונט לבר").replace(/planche/g,"פלאנץ");
+}
 export function searchExercises({query="", category="", level=""}={}) {
- const normalized = String(query).trim().toLocaleLowerCase("he");
+ const normalized = normalizeSearch(query);
  return EXERCISES.filter(item =>
   (!category || item.category === category) &&
   (!level || item.level === level) &&
-  (!normalized || [item.name,item.category,item.equipment].some(text => text.toLocaleLowerCase("he").includes(normalized)))
+  (!normalized || [item.name,item.category,item.equipment].some(text => normalizeSearch(text).includes(normalized)))
  );
 }
 

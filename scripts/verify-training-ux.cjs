@@ -12,9 +12,9 @@ const root=resolve(opt('--source',resolve(__dirname,'..'))),out=resolve(opt('--o
   const box=selector=>p.locator(selector).evaluate(e=>{const r=e.getBoundingClientRect();return{top:r.top,bottom:r.bottom,height:r.height,width:r.width}});
   const clear=async(selector,initial=false)=>{if(!initial)await p.locator(selector).scrollIntoViewIfNeeded();const r=await box(selector),nav=await p.locator('.app-nav').count()?await box('.app-nav'):{top:height};assert(r.top>=-1&&r.bottom<=Math.min(nav.top,height)+1,selector+' is covered');assert(r.height>=44,selector+' touch target');return r};
   await p.goto(base);await p.locator('#welcomeSkip').click();await p.waitForFunction(()=>document.body.dataset.screen==='home');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(100);
-  const homeCard=await clear('.home-shortcuts a[data-web-only]',scale===1);
+  const homeCard=await clear('.home-shortcuts a[href*="training.html"]',scale===1);
   assert.match(await p.locator('.home-shortcuts a[href="#catalog"]').innerText(),/קטלוג לניתוח/);
-  await p.locator('.home-shortcuts a[data-web-only]').tap();await p.locator('#start-workout').waitFor();await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(100);if(scale===1)await p.evaluate(()=>scrollTo(0,0));
+  await p.locator('.home-shortcuts a[href*="training.html"]').tap();await p.locator('#start-workout').waitFor();await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(100);if(scale===1)await p.evaluate(()=>scrollTo(0,0));
   const start=await clear('#start-workout',scale===1);
   await p.locator('.training-shortcuts a[href="#progress-title"]').tap();await p.locator('#progress-title').waitFor();assert.match(await p.locator('#progress-title').innerText(),/האימונים ששמרת/);
   await p.locator('#nav-library').tap();assert.match(await p.locator('#library-title').innerText(),/לאימון/);
@@ -26,7 +26,7 @@ const root=resolve(opt('--source',resolve(__dirname,'..'))),out=resolve(opt('--o
   await p.locator('.workout-switcher summary').click();await p.locator('#exercise-tabs button').nth(1).press('Enter');await p.waitForFunction(()=>document.querySelector('#exercise-tabs').children[1].getAttribute('aria-pressed')==='true',null,{timeout:3000});assert.equal(await p.locator('#exercise-tabs button').nth(1).getAttribute('aria-pressed'),'true');
   await p.locator('#previous').click();await p.locator('#skip-rest').click();await p.locator('#finish').click();await p.locator('#confirm-finish').click();await p.locator('#summary').waitFor();
   await p.locator('#back-to-training').click();await p.waitForFunction(()=>!!document.querySelector('#history .history-item'));assert((await p.locator('#history .history-item').count())>=1);
-  await p.locator('.app-nav a[href="./#history"]').click();await p.waitForFunction(()=>document.body.dataset.screen==='history');await clear('.history-destinations a[data-web-only]');await p.locator('.history-destinations a[data-web-only]').click();assert.match(p.url(),/training.html#progress-title/);
+  await p.locator('.app-nav a[href="./#history"]').click();await p.waitForFunction(()=>document.body.dataset.screen==='history');await clear('.history-destinations a[href*="training.html"]');await p.locator('.history-destinations a[href*="training.html"]').click();assert.match(p.url(),/training.html#progress-title/);
   let review=null;
   if(opt('--video')){
    await p.goto(base+'#analyze');await p.locator('#file').setInputFiles(resolve(opt('--video')));await p.waitForFunction(()=>!document.querySelector('#startReviewedAnalysis').disabled);await p.waitForTimeout(100);

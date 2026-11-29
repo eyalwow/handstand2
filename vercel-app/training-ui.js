@@ -1,3 +1,6 @@
+import {exerciseSteps,planGuides} from "./exercise-steps.js";
+import {fitnessFigure,FITNESS_ART} from "./fitness-art.js";
+import {illustrationSlugs} from "./exercise-media.js";
 import { GOALS, LEVELS, LIBRARY, generatePlan } from "./training-core.js";
 import { CATEGORIES, FILTER_LEVELS, searchExercises } from "./exercise-library.js";
 import { ACTIVE_KEY, TRAINING_KEY, readWorkout, readTraining } from "./workout-core.js";
@@ -143,7 +146,7 @@ function renderProgress() {
   const history = byId("history");
   history.replaceChildren();
   if (!sessions.length) history.append(element("p", "כשתשמרו אימון הוא יופיע כאן.", "empty"));
-  for (const session of sessions.slice(0, 5)) {
+  for (const session of sessions) {
     const item = element("article", undefined, "history-item");
     item.append(element("strong", session.name + " · " + dateFormatter.format(new Date(session.date))));
     item.append(element("p", session.exercises.map(id => LIBRARY[id].name).join(" · ")));
@@ -168,7 +171,7 @@ function renderAnalysisProgress() {
     return;
   }
   const latest = entries[entries.length-1];
-  const comparable = entries.filter(x => x.model === latest.model);
+  const comparable = entries.filter(x => x.model === latest.model && x.scope === latest.scope);
   if (comparable.length < 2) {
     area.append(element("span", "נשמר ניתוח אחד. אחרי ניתוח נוסף אפשר יהיה לראות שינוי."));
     return;
@@ -225,8 +228,7 @@ function renderCatalog() {
     const card = element("article", undefined, "library-card");
     card.append(
       element("h3", exercise.name),
-      element("p", [exercise.category,exercise.level,exercise.equipment].join(" · "), "library-meta"),
-      element("p", exercise.tip, "library-tip")
+      element("p", [exercise.category,exercise.level,exercise.equipment].join(" · "), "library-meta")
     );
     const detailButton = element("button", "פרטי התרגיל", "library-detail-button");
     detailButton.type = "button";
@@ -266,14 +268,22 @@ if (document.readyState === "complete") landOnLibrary();
 else window.addEventListener("load", landOnLibrary, {once:true});
 
 const detailsDialog = byId("exercise-dialog");
-function showExerciseDetails(exercise, fromWorkout=false) {
-  byId("exercise-detail-title").textContent = exercise.name;
+function showExerciseDetails(exercise, fromWorkout=false, planName=exercise.name) {
+  byId("exercise-detail-title").textContent = planName;
   const content = byId("exercise-detail-content");
   content.replaceChildren();
   const meta = element("div", undefined, "detail-meta");
   for (const text of [exercise.category,exercise.level,exercise.equipment].filter(Boolean)) meta.append(element("span",text));
-  content.append(meta, element("h3","איך לבצע"), element("p",exercise.tip,"detail-explanation"));
-  content.append(element("p","פירוט שרירים, שלבי ביצוע, המלצות סטים ווריאציות טרם אומתו עבור תרגיל זה.","detail-unavailable"));
+  content.append(meta,element("h3","איך לבצע"),element("p",exerciseSteps[exercise.name] || exercise.tip,"detail-explanation"));
+  if(planName!==exercise.name)meta.append(element("span","הביצוע המוצג: "+exercise.name));
+  if(exerciseSteps[exercise.name])content.append(element("h3","דגש בתנועה"),element("p",exercise.tip));
+  const guide=Object.values(planGuides).find(([name])=>name===exercise.name);
+  if(guide)content.append(element("h3","מה לבדוק"),element("p",guide[1]),element("h3","אפשרות קלה יותר"),element("p",guide[2]));
+  if(FITNESS_ART[exercise.name])content.append(fitnessFigure(FITNESS_ART[exercise.name],exercise.name));
+  else if(illustrationSlugs[exercise.name]){
+    const image=element("img");image.src="./assets/exercises/"+illustrationSlugs[exercise.name]+"/frame-1.svg";image.alt=exercise.name;
+    const credit=element("a","איור: Workout Guide / Everkinetic · CC BY-SA 4.0");credit.href="./assets/exercises/ATTRIBUTION.md";content.append(image,credit);
+  }
   byId("detail-return-workout").hidden = !fromWorkout;
   if (!detailsDialog.open) detailsDialog.showModal();
 }
@@ -281,15 +291,9 @@ byId("exercise-detail-close").addEventListener("click", () => detailsDialog.clos
 const exerciseFromWorkout = new URLSearchParams(location.search).get("exercise");
 if (exerciseFromWorkout && Object.hasOwn(LIBRARY,exerciseFromWorkout)) {
   const source = LIBRARY[exerciseFromWorkout];
-  const aliases = {
-    wallKick:"עליות נשלטות לעמידת ידיים",
-    dip:"דיפס במקבילים",
-    calf:"עליות תאומים בעמידה",
-    hangingKnee:"כפיפות ברכיים בתלייה"
-  };
-  const name = aliases[exerciseFromWorkout] || source.name;
+  const name = planGuides[exerciseFromWorkout]?.[0] || source.name;
   const catalogueMatch = searchExercises({query:name}).find(item => item.name === name);
-  showExerciseDetails(catalogueMatch || {name:source.name,equipment:source.equipment,tip:source.tip},true);
+  showExerciseDetails(catalogueMatch || {name,equipment:source.equipment,tip:source.tip},true,source.name);
 }
 
 function refreshSavedTraining() {

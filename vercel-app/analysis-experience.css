@@ -356,7 +356,7 @@ body[data-screen="history"] #history-title { font-size:1.625rem; text-align:righ
 body[data-screen="history"] #historyView > .back { right:12px; transform:rotate(180deg); }
 body[data-screen="history"] .history-note { text-align:right; font-size:.875rem; }
 body[data-history-count="0"] .history-switch,body[data-history-count="1"] .history-switch { display:none; }
-body[data-history-count="0"] #historyView > h2,body[data-history-count="0"] #history-list { display:none; }
+body[data-history-count="0"] #historyView > h2 { display:none; }
 body[data-screen="history"] #historyChart h2 { font-size:1.375rem; }
 body[data-screen="history"] .history-chart p { font-size:1rem; }
 body[data-screen="history"] .history-chart .icon { width:64px; height:64px; }

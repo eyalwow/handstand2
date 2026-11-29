@@ -309,7 +309,7 @@
           <a class="primary home-primary" href="#catalog">ניתוח ניסיון חדש<svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></a>
           <p class="home-privacy">הסרטון נשאר במכשיר</p>
           <div class="home-shortcuts" aria-label="כלים לתרגול">
-            <a data-web-only href="./training.html" class="shortcut-card"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><strong>האימון שלך</strong><span>תוכנית, סטים ומנוחה</span></a>
+            <a href="./training.html" class="shortcut-card"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><strong>האימון שלך</strong><span>תוכנית, סטים ומנוחה</span></a>
             <a href="#catalog" class="shortcut-card"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h7v14H4zm9 0h7v14h-7z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><strong>קטלוג לניתוח</strong><span>תרגילים והנחיות צילום</span></a>
           </div>
           <div class="home-analysis-scope"><span class="scope-active">עמידת ידיים · זמן נצפה ומדד ניסיוני</span><span class="scope-experimental">פרונט לבר · ניסיוני ללא ציון</span></div>
@@ -539,6 +539,7 @@
             ביטול הניתוח</button
           ><video id="v" muted="" playsinline="" preload="auto"></video>
         </section>
+        <div id="attemptSave"></div>
         <section id="frontLeverReport" class="front-lever-report" hidden aria-live="polite"></section>
         <section id="out" aria-label="דוח המדידה והמשוב">
           <div id="replaySec">
@@ -673,6 +674,7 @@
             <canvas id="tl"></canvas>
           </div>
           <div id="holdSec" style="display: none">
+            <canvas id="attemptFrame" aria-label="פריים מלא מהניסיון שנמדד"></canvas>
             <div class="result-summary">
               <div aria-label="ציון הטכניקה" class="score-ring" role="img">
                 <span class="score-label">מדד טכניקה ניסיוני</span>
@@ -730,6 +732,7 @@
             </div>
             <h2 class="visually-hidden">ניתוח הביצוע</h2>
             <section class="report-section report-focus">
+              <button id="resultMoment" class="secondary" type="button" hidden></button>
               <h3>מה אפשר לבדוק בניסיון הבא</h3>
               <p class="coach-summary" id="coachSummary"></p>
             </section>
@@ -786,7 +789,7 @@
             <path d="m14 5-7 7 7 7"></path></svg
         ></a>
         <h1 id="history-title" tabindex="-1">ההיסטוריה שלך</h1>
-        <nav class="history-destinations" aria-label="סוג היסטוריה"><a href="#history" aria-current="page">ניתוחי וידאו</a><a data-web-only href="./training.html#progress-title">אימונים שמורים</a></nav>
+        <nav class="history-destinations" aria-label="סוג היסטוריה"><a href="#history" aria-current="page">ניתוחי וידאו</a><a href="./training.html#progress-title">אימונים שמורים</a></nav>
         <p class="history-note">
           מדידות שנשמרו במכשיר הזה. הסרטונים אינם נשמרים. תנאי הצילום לא נשמרו, ולכן שינוי בציון אינו הוכחה להתקדמות.
         </p>
@@ -871,7 +874,7 @@
           <rect height="14" rx="3" width="18" x="3" y="5"></rect>
           <path d="m10 9 5 3-5 3z"></path></svg
         ><span>ניתוח</span></a
-      ><a data-web-only href="./training.html" id="navTraining"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"></path></svg><span>אימונים</span></a><a href="#history" id="navHistory"
+      ><a href="./training.html" id="navTraining"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"></path></svg><span>אימונים</span></a><a href="#history" id="navHistory"
         ><svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M4 4v6h6M4 10a8 8 0 1 1 0 5m8-8v5l3 2"></path></svg
         ><span>היסטוריה</span></a

@@ -1,3 +1,4 @@
+import {exerciseSteps,planGuides} from '../vercel-app/exercise-steps.js';
 import { FITNESS_ART, FITNESS_WORKOUT, fitnessFigure } from "../vercel-app/fitness-art.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -328,7 +329,7 @@ function trainingScreen(storage,search="") {
   const source=readFileSync(new URL("../vercel-app/training-ui.js",import.meta.url),"utf8").replace(/^import .*;\r?\n/gm,"");
   const context={
     ...core,GOALS,LEVELS,LIBRARY,generatePlan,CATEGORIES,FILTER_LEVELS,searchExercises,FITNESS_ART,fitnessFigure:(s,n,c)=>fitnessFigure(s,n,c,document),
-    illustrationSlugs:{},document,localStorage:storage,location:{search,hash:""},
+    exerciseSteps,planGuides,illustrationSlugs:{},document,localStorage:storage,location:{search,hash:""},
     navigator:{locks:{request:(_key,fn)=>Promise.resolve().then(fn)}},
     window:{addEventListener:(type,fn)=>{winEvents[type]=fn;}},
     Intl,URLSearchParams,crypto:globalThis.crypto

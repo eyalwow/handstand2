@@ -6,7 +6,7 @@ import { drawPoseOverlay, smoothLivePose } from "./pose-overlay.js";
 import { resetHandstandInsights } from "./handstand-insights-ui.js";
 let lastLivePose = null,
   lastLiveTime = null;
-import { readAnalysisHistory } from "./analysis-history.js";
+import { athleteHistory } from "./analysis-history.js";
 import {
   ANALYSIS_CATALOG,
   HANDSTAND_METRICS,
@@ -153,6 +153,7 @@ function route() {
   if(screen==='results')document.querySelector('.report-focus').after($('measurementNotice'));
   else if(screen==='replay')$('replaySec').append($('measurementNotice'));
   else $('out').insertBefore($('measurementNotice'),$('coachPanel'));
+  $('attemptSave').hidden=!['results','replay'].includes(screen);
   library?.render(screen);
   $("analyzer-title").textContent =
     screen === "results"
@@ -546,13 +547,19 @@ function historyChart() {
   host.replaceChildren();
   let entries;
   try {
-    entries = readAnalysisHistory(localStorage).slice().reverse();
+    const history=athleteHistory(localStorage);
+    document.body.dataset.historyCount=String(history.entries.length);
+    entries=history.entries.filter(entry=>Number.isFinite(entry.score)).reverse();
+    if(!entries.length && (history.entries.length || history.partial)){
+      host.textContent=history.partial?'חלק מההיסטוריה אינו זמין.':'הזמנים שנמדדו מופיעים ברשימת הניסיונות.';
+      return;
+    }
   } catch {
     host.textContent = "הגרף אינו זמין. הנתונים השמורים לא שונו.";
     delete document.body.dataset.historyCount;
     return;
   }
-  document.body.dataset.historyCount=String(entries.length);
+
   if (!entries.length) {
     const icon=document.createElement('span');
     icon.className='icon history-empty-icon';icon.setAttribute('aria-hidden','true');
@@ -568,7 +575,7 @@ function historyChart() {
   }
   // Never connect incompatible scoring models into one trend.
   const latest = entries.at(-1).model;
-  entries = entries.filter((x) => x.model === latest).slice(-12);
+  entries = entries.filter((x) => x.model === latest && x.scope === entries.at(-1).scope).slice(-12);
   const ns = "http://www.w3.org/2000/svg",
     svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", "0 0 560 240");

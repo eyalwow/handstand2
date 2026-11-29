@@ -1,3 +1,4 @@
+import {normalizeSearch} from './exercise-library.js';
 import {exerciseEnglish,instructionsFor} from './analysis-copy.js';
 import {ANALYSIS_CATALOG,exerciseById} from './analysis-catalog.js';
 import {analysisFor,analysisAvailability,analysisAvailabilityLabel,variationsFor} from './analysis-registry.js';
@@ -37,16 +38,16 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
     const button=node('button',null,'library-card');button.type='button';button.dataset.exercise=x.id;
     button.append(variation?analysisMediaFigure(x.id):catalogArtwork(x.id));
     const content=node('span',null,'library-card-content');
-    content.append(node('span',x.difficulty,'library-difficulty'),node('strong',variation?x.variationLabel:x.name),node('span',exerciseEnglish(x),'library-english'),...(!variation?[node('span',x.measurement,'library-measurement')]:[]),node('span',analysisAvailability(x.id).status==='experimental'?'ניסיוני · ללא ציון':availabilityLabel(x),'library-status'));
+    content.append(node('span',x.difficulty,'library-difficulty'),node('strong',variation?x.variationLabel:x.name),node('span',exerciseEnglish(x),'library-english'),...(!variation?[node('span',analysisAvailability(x.id).status==='unavailable'?'הדרכת תרגיל':x.experimental||x.id==='front-lever'?'חלון החזקה אפשרי':x.measurement,'library-measurement')]:[]),node('span',analysisAvailability(x.id).status==='experimental'?'ניסיוני · ללא ציון':availabilityLabel(x),'library-status'));
     if(variation){button.setAttribute('aria-pressed',String(x.id===selected));button.onclick=()=>{if(choose(x.id)){renderVariations();$('variationGrid').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});}};}
     else {content.append(node('span',variationsFor(x.id).length?'בחירת וריאציה ←':'הנחיות ופרטים ←','library-action'));button.onclick=()=>open(x);}
     const availability=analysisAvailability(x.id);button.dataset.availability=availability.status;
     button.append(content);return button;
   }
   function renderCatalog(){
-    const query=$('librarySearch').value.trim().toLocaleLowerCase('he'),filter=$('libraryFilter').value;
+    const query=normalizeSearch($('librarySearch').value),filter=$('libraryFilter').value;
     const bases=ANALYSIS_CATALOG.filter(x=>!x.variation || x.id==='handstand');
-    const matches=bases.filter(x=>(!query || [x.name,x.english,x.category,x.equipment,...variationsFor(x.id).flatMap(v=>[v.name,v.english])].filter(Boolean).join(' ').toLocaleLowerCase('he').includes(query)) &&
+    const matches=bases.filter(x=>(!query || normalizeSearch([x.name,x.english,x.category,x.equipment,...variationsFor(x.id).flatMap(v=>[v.name,v.english])].filter(Boolean).join(' ')).includes(query)) &&
       (filter==='all'||(filter==='supported'?analysisAvailability(x.id).status!=='unavailable':filter==='training'?x.source==='training':x.source!=='training')));
     const sort=$('librarySort').value,order=['handstand','front-lever','planche','pull-up','muscle-up','dip','l-sit'];
     if(sort==='name')matches.sort((a,b)=>a.name.localeCompare(b.name,'he'));
@@ -85,13 +86,14 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
       for(const checkbox of $('guideChecklist').querySelectorAll('input'))checkbox.checked=false;
       $('guideChecklist').dataset.checklistExercise=x.id;
     }
-    $('guideWorkout').hidden=true; // Training remains available in its legacy routes, outside the analysis flow.
+    $('guideWorkout').hidden=x.id!=='planche-lean';
     $('guideEnglish').textContent=exerciseEnglish(x);
     $('guideInstructions').replaceChildren(...instructionsFor(x).map(text=>node('li',text)));
     $('guideBack').href=variationsFor(x.familyId).length?'#variations':'#catalog';
     $('guideArtwork').replaceChildren(presentationArtwork(x.id));
     $('guideView').dataset.availability=analysisAvailability(x.id).status;
-    $('guideDefinition').textContent=x.definition || 'צילום ברור הוא הבסיס למדידה שימושית.';
+    $('guideDefinition').textContent=x.variation?x.definition||'':'';
+    $('guideDefinition').hidden=!$('guideDefinition').textContent;
     $('guideAvailability').textContent=x.experimental?'ניסיוני · ללא ציון':availabilityLabel(x);
     $('guideFilming').textContent=x.filming;
     $('guideCriteria').replaceChildren(...x.criteria.map(text=>node('li',text)));

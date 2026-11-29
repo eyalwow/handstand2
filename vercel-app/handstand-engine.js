@@ -1,3 +1,4 @@
+import {saveAttempt,persistWithRetry} from './analysis-history.js';
 import {handstandCaptureConfirmed} from "./upload-review.js";
 import {buildIntelligentCoaching} from "./handstand-coaching.js";
 import {holdBoundaryNote,renderHandstandInsights} from "./handstand-insights-ui.js";
@@ -74,6 +75,7 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
  const sideViewConfirmed=$('frontLeverSideView').checked;
  const scoreSetupConfirmed=exerciseId==='handstand'&&handstandCaptureConfirmed();
  const timingOnly=$('handstandTimingOnly');
+ $('attemptSave').replaceChildren();
  timingOnly.hidden=true;
  timingOnly.textContent='';
  if(exerciseId!=='handstand'&&!sideViewConfirmed){$('status').textContent='יש לאשר צילום צד יציב לפני הניתוח הניסיוני.';e.target.value='';return;}
@@ -128,7 +130,7 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
     $('replayTrimNotice').textContent='הסרטון המלא · Front Lever ניסיוני, ללא אימות הווריאציה וללא ציון.';
     $('out').style.display='block';timing.outcome='unreliable';
    }else{timing.outcome='no-pose';st.textContent='לא זוהה גוף. נסו צילום צד ברור עם כל הגוף בפריים.';}
-   persistFrontLever(result,$('frontLeverReport'));
+   persistFrontLever(result,$('attemptSave'));
    return;
   }
   analysisUI.stage("scoring");timing.stage="scoring";const scoringStarted=performance.now();LAST={fr,fps,v,w,h};
@@ -151,6 +153,7 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
    verticalStart:poseTimes[legacyEntryTrace.endFrame-2],score:ent.total,
   };
   const reliable=overall!==null;
+  let evidence=[];
   // Local diagnostics only; no file bytes or poses leave the browser.
   window.dispatchEvent(new CustomEvent("movalyt:analysis-diagnostic",{detail:{measurementVersion:HANDSTAND_MEASUREMENT_VERSION,measurement:scoreSetupConfirmed?measurement.diagnostics:{reason:measurement.diagnostics.reason},scoreSetupConfirmed,holdTiming,skippedFinalDuplicate:sampled.skippedFinalDuplicate,input:{bytes:file.size,type:file.type,duration:v.duration},sampling:sampledTimes[0]?.clock||"fixed-sequential-v1",delegate:ready.delegate,execution:ready.execution,timestamps:sampledTimes,score:overall,legacyEntryTrace,timeline,hold:res?{start:res.diagnostics.startFrame,end:res.diagnostics.endFrame,seconds:res.hold,...(scoreSetupConfirmed?{metrics:res.val,scores:res.sc}:{})}:null,entry:ent?{total:ent.total,scores:ent.sc}:null}}));
   if(controller.signal.aborted)throw controller.signal.reason;
@@ -165,17 +168,17 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
    const renderStarted=performance.now();
    await show(res,fr,v,w,h,overall,poseTimes);
    if(controller.signal.aborted)throw controller.signal.reason;
+   const frame=$('attemptFrame'),scale=Math.min(1,720/Math.max(w,h));
+   frame.width=Math.round(w*scale);frame.height=Math.round(h*scale);
+   frame.getContext('2d').drawImage(v,0,0,frame.width,frame.height);
    showCoachFeedback(res,ent);
    const feedbackTimeline=ent&&!holdTiming?{...timeline,hold:null,control:null,ending:null}:timeline;
-   renderHandstandInsights(feedbackTimeline,buildIntelligentCoaching(feedbackTimeline,res,ent),holdTiming);
+   const plan=buildIntelligentCoaching(feedbackTimeline,res,ent);
+   evidence=plan.evidence.filter(item=>Number.isFinite(item.start)&&Number.isFinite(item.end));
+   renderHandstandInsights(feedbackTimeline,plan,holdTiming);
    $("measurementNotice").hidden=false;
     $("measurementNotice").textContent=(res&&ent?"הציון כולל את חלונות העלייה וההחזקה ששויכו לאותו ניסיון. ":res?"הציון מתייחס להחזקה בלבד; לא התקבל ציון עלייה לניסיון הזה. ":"הציון מתייחס לעלייה בלבד; לא נמדדה החזקה מספקת. ")+"זהו מדד דו־ממדי ניסיוני של טכניקה ותנודת אגן אופקית, שטרם כויל מול דירוג מאמן. משך ההחזקה מוצג בנפרד ואינו מוסיף נקודות. אין אפשרות לקבוע מהצילום אם הייתה תמיכת קיר.";
    timing.renderMs=performance.now()-renderStarted;timing.outcome="scored";
-    if(res?.hold>=2){
-    try{const key="handstand-lab-analyses-v1",old=JSON.parse(localStorage.getItem(key)||"[]");
-     if(Array.isArray(old)){old.push({date:new Date().toISOString(),score:overall,model:ent?"v4-observed-entry-hold":"v4-observed-hold"});localStorage.setItem(key,JSON.stringify(old.slice(-100)));window.dispatchEvent(new Event("analysis-saved"));}
-    }catch{}
-   }
   }else{
    $("measurementNotice").textContent=measurement.diagnostics.legsApart
     ?"בפיסוק הרגליים קשה לנו להעריך את קו הגוף בצורה הוגנת. נסו סרטון נוסף עם רגליים קרובות, כשהגוף כולו בפריים."
@@ -186,12 +189,29 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
      :"לא נמדדה החזקה בביטחון.";
     timingOnly.textContent=scoreSetupConfirmed
      ?timingText+" לא ניתן להציג מדד טכניקה בביטחון."
-     :timingText+" מדד הטכניקה לא מוצג בלי תשובות שמאשרות צילום ישירות מהצד, מסגור של כל הגוף ועמידה ללא תמיכה.";
+     :timingText+" תנאי הצילום לא אושרו למדידת טכניקה.";
     timingOnly.hidden=false;
    }
    await replay(fr,v,w,h,res?.k||K[sideOf(fr)],null,fps,res?.mid??seen[seen.length>>1],null,poseTimes);
    $("out").style.display="block";
    timing.outcome="unreliable";
+  }
+  if(controller.signal.aborted)throw controller.signal.reason;
+  if(holdTiming || reliable){
+   const entry={id:crypto.randomUUID(),exerciseId,variation:'standard',date:new Date().toISOString(),
+    model:HANDSTAND_MEASUREMENT_VERSION, evidence};
+   if(reliable)entry.score=overall;
+   if(holdTiming){
+    const {start,end,seconds,startObserved,endObserved}=holdTiming;
+    entry.hold={start,end,seconds,startObserved,endObserved};
+   }
+   if(reliable && res){
+    entry.metrics=res.val;
+    entry.metricEvidence=measurement.diagnostics.metricEvidence;
+    entry.scorePolicy=measurement.diagnostics.scorePolicy.version;
+   }
+   entry.scope=ent?(res?'entry-hold':'entry'):'hold';
+   persistWithRetry($('attemptSave'),()=>saveAttempt(localStorage,entry));
   }
  }catch(err){$('frontLeverReport').hidden=true;$('frontLeverReport').replaceChildren();pg.style.display="none";console.error(err);timing.errorName=err?.name;timing.errorCode=err?.code;$("out").style.display="none";$("retryAnalysis").hidden=false;
   if(err?.name==="AbortError"){timing.outcome="cancelled";st.textContent="הניתוח בוטל. לא נשמרה ולא הוצגה תוצאה."}
@@ -263,6 +283,7 @@ async function replay(fr,v,w,h,k,ser,fps,mid,windowFrames,poseTimes=fr.map((_,i)
   const points=[...(windowFrames.observedStart?[[start,"תחילת העלייה"]]:[]),[Math.max(start,Math.min(end,mid)),"רגע המדידה"],...(windowFrames.observedEnd?[[end,"סיום התנועה"]]:[])];
   for(const [frame,label] of points){const button=document.createElement("button");button.type="button";button.className="moment-button";button.textContent=label+" · "+frameTime(frame).toFixed(1)+" שנ׳";button.onclick=()=>{v.pause();goTo(frame)};moments.append(button);}
  }
+ $('resultMoment').onclick=()=>{const at=Number($('resultMoment').dataset.time);location.hash='replay';v.pause();goTo(posOf(at));};
  const pb=$("play");
  pb.onclick=async()=>{if(v.paused||v.ended){if(v.ended||v.currentTime>=frameTime(end)||v.currentTime<frameTime(start))await goTo(start);v.playbackRate=rate;await v.play();pb.textContent="עצור";schedule()}else v.pause()};
  v.onpause=()=>{cancelFrame();pb.textContent="נגן"};

@@ -38,6 +38,12 @@ export function resetHandstandInsights() {
 export function renderHandstandInsights(timeline, plan, holdTiming) {
   latest = { timeline, plan, holdTiming };
   $("resultQuality").hidden = true;
+  const moment=$("resultMoment");
+  const finding=plan.evidence.find(item=>Number.isFinite(item.start)&&Number.isFinite(item.end)&&!item.text.startsWith("נצפו כ־"));
+  if(moment){
+    moment.hidden=!finding;
+    if(finding){moment.dataset.time=String(finding.start);moment.textContent=finding.text+" · לצפייה ב־"+finding.start.toFixed(1)+" שנ׳";}
+  }
   const h = holdTiming;
   $("holdDuration").hidden = false;
   const duration = $("holdDuration");
