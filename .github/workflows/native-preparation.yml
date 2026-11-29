@@ -174,3 +174,32 @@ jobs:
           ARTIFACT_URL: ${{ steps.ipa.outputs.artifact-url }}
         run: |
           echo "Download (GitHub login required; expires after one day): $ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
+
+  athlete-ios-simulator:
+    needs: package-check
+    if: github.event.repository.private == false && github.head_ref == 'feat/movalyt-athlete-completion'
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --ignore-scripts --no-fund --no-audit && npm run sync:ios
+        working-directory: mobile
+      - name: Build and open the installed athlete app on an available iPhone simulator
+        run: |
+          set -eu
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in sorted(devices,reverse=True) if ".iOS-" in runtime for d in devices[runtime] if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcodebuild -project mobile/ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$device" -derivedDataPath "$RUNNER_TEMP/athlete" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/athlete/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" app.movalyt.athlete.dev
+          sleep 8
+          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/athlete-launch.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: athlete-iphone-simulator-launch
+          path: ${{ runner.temp }}/athlete-launch.png
+          retention-days: 7
