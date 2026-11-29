@@ -1,0 +1,29 @@
+{
+  "routes": [
+    {
+      "width": 320,
+      "surface": "vercel-app"
+    },
+    {
+      "width": 320,
+      "surface": "mobile/ios/App/App/public"
+    },
+    {
+      "width": 390,
+      "surface": "vercel-app"
+    },
+    {
+      "width": 390,
+      "surface": "mobile/ios/App/App/public"
+    },
+    {
+      "width": 1440,
+      "surface": "vercel-app"
+    },
+    {
+      "width": 1440,
+      "surface": "mobile/ios/App/App/public"
+    }
+  ],
+  "errors": []
+}

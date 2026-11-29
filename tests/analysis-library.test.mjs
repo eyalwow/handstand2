@@ -72,7 +72,7 @@ test('measurement, scoring, sampling, runtime and Coach source match the approve
  // PR #34 snapshot with the real-video sampler, timing and eligibility changes pinned below.
  // Scoring policy, temporal detection, runtime and Coach retain their original pins.
  const baseline={
-  "handstand-engine.js": "f7b0a35b535e35376281d8e1d19f4f891deacc42ff7116176b096ce121602d15",
+  "handstand-engine.js": "9064efe4fd750cea69d0ccae9fb0d6a1ff78bab8f86abec7e5d59fd216c4b2b6",
   "handstand-measurement.js": "1f66c8a7dff8cfbb9f5a639b8ac7091d576aaf170dd5bad1a5d6e3e5edda02b0",
   "handstand-temporal.js": "2ae69acac4123c0e6533401148776f783475616c33003f19dd1afbced6dd09c2",
   "handstand-score-policy.js": "14fffc29cd6207ce9146f4b309e72ad948d78fb7c905806b6339742988c7e499",

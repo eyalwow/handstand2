@@ -79,7 +79,14 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
   }
   function renderGuide(){
     const x=exerciseById(selected),config=analysisFor(x.id,{allowExperimental:true});
-    $('guide-title').textContent='הנחיות צילום';
+    $('guide-title').textContent=config?'הנחיות צילום':'הדרכת תרגיל';
+    const guide=$('guideView'),details=guide.querySelector('.guide-more');
+    if(details.dataset.exercise!==x.id){
+      details.open=!config;
+      details.dataset.exercise=x.id;
+    }
+    $('guideChecklist').hidden=!config;
+    guide.querySelector('.filming-complete').hidden=!config;
     $('guideSelection').textContent=x.name;
     $('guideSelection').href=variationsFor(x.familyId).length?'#variations':'#catalog';
     if($('guideChecklist').dataset.checklistExercise!==x.id){
@@ -97,8 +104,8 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
     $('guideAvailability').textContent=x.experimental?'ניסיוני · ללא ציון':availabilityLabel(x);
     $('guideFilming').textContent=x.filming;
     $('guideCriteria').replaceChildren(...x.criteria.map(text=>node('li',text)));
-    $('guideLimit').textContent=x.id==='handstand'?'זמן ההחזקה ומדד הטכניקה מוצגים בנפרד. הניתוח מבוסס על היטל דו־ממדי ותלוי באיכות המעקב; המדד אינו ציון מאמן מכויל.':x.experimental?'בדיקה ניסיונית בלבד. מנח הווריאציה, האחיזה והיעדר תמיכה אינם מאומתים אוטומטית. אין ציון טכניקה.':'מנוע ניתוח לתרגיל זה עדיין לא מומש ואומת. הנחיות אלה הן הכנה לצילום; כרגע לא ניתן להעלות סרטון לניתוח התרגיל.';
-    $('guideLimitDetail').textContent=$('guideLimit').textContent;
+    $('guideLimit').textContent=x.id==='handstand'?'זמן ההחזקה ומדד הטכניקה מוצגים בנפרד. הניתוח מבוסס על היטל דו־ממדי ותלוי באיכות המעקב; המדד אינו ציון מאמן מכויל.':x.experimental?'בדיקה ניסיונית בלבד. מנח הווריאציה, האחיזה והיעדר תמיכה אינם מאומתים אוטומטית. אין ציון טכניקה.':'התרגיל זמין לתרגול לפי ההנחיות. ניתוח וידאו עדיין אינו זמין.';
+    $('guideLimitDetail').hidden=true;
     if(x.experimental)$('guideLimit').textContent='בדיקה ניסיונית, ללא ציון. הווריאציה, האחיזה והיעדר תמיכה אינם מאומתים אוטומטית.';
     const button=$('guideAnalyze');button.disabled=!config;button.textContent=config?'להעלאת סרטון':'ניתוח עדיין לא זמין';
     $('guideHistory').textContent='היסטוריית הבחירה הזו';

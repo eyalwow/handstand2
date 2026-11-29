@@ -191,6 +191,7 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
      ?timingText+" לא ניתן להציג מדד טכניקה בביטחון."
      :timingText+" תנאי הצילום לא אושרו למדידת טכניקה.";
     timingOnly.hidden=false;
+    if(holdTiming)$("measurementNotice").hidden=true;
    }
    await replay(fr,v,w,h,res?.k||K[sideOf(fr)],null,fps,res?.mid??seen[seen.length>>1],null,poseTimes);
    $("out").style.display="block";

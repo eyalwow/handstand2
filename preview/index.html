@@ -142,7 +142,7 @@ video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 <div class="hero">
   <span class="eyebrow">TRAIN SMARTER · MOVE BETTER</span>
   <h1>עמידת ידיים.<br>דיוק בכל תנועה.</h1>
-  <p class="sub">מעלים סרטון, מנתחים את הטכניקה ומקבלים ציון ותיקונים מדויקים. הניתוח מתבצע במכשיר שלך — הסרטון לא נשלח לשרת.</p>
+  <p class="sub">מעלים סרטון עמידת ידיים ומקבלים מדדים ניסיוניים והצעה לתרגול. הניתוח מתבצע במכשיר שלך — הסרטון לא נשלח לשרת.</p>
   <div class="hero-tags"><span>ניתוח תנועה</span><span>משוב אישי</span><span>שמירה על פרטיות</span></div>
 </div>
 <div class="section-head"><h2>נתח את העמידה שלך</h2><span class="step">01 / UPLOAD</span></div>
@@ -304,7 +304,8 @@ async function landmarker(){
  const fs=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
  const base="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
  const mk=d=>PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:base,delegate:d},runningMode:"VIDEO",numPoses:1});
- try{return await Promise.race([mk("GPU"),new Promise((_,no)=>setTimeout(()=>no(new Error("gpu")),12000))])}catch{return await mk("CPU")}}
+ return mk("CPU")}
+let inferenceTimestamp=0, coachVideoURL=null;
 let LM=null;const getLM=()=>LM||(LM=landmarker().catch(e=>{LM=null;throw e}));getLM().catch(()=>{});
 function scanPlay(v,n,fps,cx,cvs,det,pg){return new Promise(res=>{
  const fr=new Array(n).fill(null);let k=0,rate=2,got=0,done=false,last=Date.now();
@@ -321,21 +322,22 @@ function scanPlay(v,n,fps,cx,cvs,det,pg){return new Promise(res=>{
  v.play().then(()=>v.requestVideoFrameCallback(cb)).catch(()=>fin(false))})}
 const seek=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.001)return r();const d=()=>{clearTimeout(to);r()},to=setTimeout(()=>{v.removeEventListener("seeked",d);r()},1500);v.addEventListener("seeked",d,{once:true});v.currentTime=t});
 $("file").addEventListener("change",async e=>{
- const file=e.target.files[0];if(!file)return;
+ const input=e.currentTarget,file=input.files[0];if(!file||input.disabled)return;
+ input.disabled=true;
   resetCoachFeedback();
  const st=$("status"),pg=$("prog"),v=$("v");$("out").style.display="none";pg.style.display="block";pg.value=0;
  try{
   st.textContent="טוען מודל (בפעם הראשונה לוקח כמה שניות)...";
   const lm=await Promise.race([getLM(),new Promise((_,no)=>setTimeout(()=>no(new Error("טעינת המודל לוקחת יותר מדי זמן. בדוק חיבור ונסה שוב")),45000))]);
-  v.muted=true;v.src=URL.createObjectURL(file);v.load();
+  v.muted=true;if(coachVideoURL)URL.revokeObjectURL(coachVideoURL);coachVideoURL=URL.createObjectURL(file);v.src=coachVideoURL;v.load();
   const dg=()=>`סוג=${file.type||"לא ידוע"} גודל=${Math.round(file.size/1e5)/10}MB אורך=${v.duration} רזולוציה=${v.videoWidth}x${v.videoHeight} קוד=${v.error?v.error.code:"-"}`;
   await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(new Error("video "+dg()));setTimeout(()=>no(new Error("video "+dg())),20000)});
   if(!isFinite(v.duration)){v.currentTime=1e7;await new Promise(r=>setTimeout(r,1500));v.currentTime=0}
   const w=v.videoWidth,h=v.videoHeight,fps=10,n=Math.floor((v.duration-.1)*fps);
   if(!w||!h||!(n>0))throw new Error("video "+dg());
   const cvs=document.createElement("canvas");const sc=Math.min(1,480/Math.max(w,h));cvs.width=Math.round(w*sc);cvs.height=Math.round(h*sc);const cx=cvs.getContext("2d");
-  let ts=1,fr=null;
-  const det=()=>{ts+=100;const r=lm.detectForVideo(cvs,ts),L=r.landmarks&&r.landmarks[0];return L?L.map(p=>({x:p.x*w,y:p.y*h,v:p.visibility??0})):null};
+  let fr=null;
+  const det=()=>{inferenceTimestamp+=100;const r=lm.detectForVideo(cvs,inferenceTimestamp),L=r.landmarks&&r.landmarks[0];return L?L.map(p=>({x:p.x*w,y:p.y*h,v:p.visibility??0})):null};
   st.textContent="מנתח את הסרטון...";
   if(v.requestVideoFrameCallback)fr=await scanPlay(v,n,fps,cx,cvs,det,pg);
   if(!fr){
@@ -360,6 +362,7 @@ $("file").addEventListener("change",async e=>{
   if(res)await show(res,fr,v,w,h);else{const nn=fr.map((f,i)=>f?i:-1).filter(i=>i>=0);await replay(fr,v,w,h,K[sideOf(fr)],null,fps,nn[nn.length>>1]);$("out").style.display="block";$("out").scrollIntoView({behavior:"smooth"})}
    showCoachFeedback(res,ent);
  }catch(err){pg.style.display="none";console.error(err);st.textContent="משהו השתבש: "+(String(err.message).startsWith("video")?"הדפדפן לא מצליח לנגן את הסרטון. נסה MP4 בקידוד H.264, או בדוק שהסרטון מתנגן ב-Chrome ["+String(err.message).slice(6)+"]":"שגיאה: "+(err.message||err)+(/fetch/i.test(String(err.message))?" (נראה קשור לרשת, בדוק חיבור ונסה שוב)":""))}
+ finally{input.disabled=false;input.value="";}
 });
 const f1=x=>String(Math.round(x*10)/10);
 function why(n,res){const s=res.sc[n],v=res.val,[g,b]=TH[n].map(x=>x*SCALE),vd=s>=80?"בטווח הטוב":s>=50?"סטייה קלה":"סטייה גדולה";
