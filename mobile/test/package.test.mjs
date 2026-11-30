@@ -79,7 +79,6 @@ test('fitness presentation is packaged with local training and workout routes', 
   assert.match(html, /href="\.\/training\.html/);
   for(const page of ["training","workout"])assert.match(await text("www/"+page+".html"), /connect-src 'self' blob:/);
   assert.match(await text("www/workout.html"), /id="pause-rest"/);
-  assert.match(await text("www/workout-ui.js"), /type:"resume-rest"/);
+  assert.match(await text("www/workout-ui.js"), /restPausedRemaining/);
   assert.match(html, /href="#catalog"/);
 });
-
