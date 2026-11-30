@@ -6,7 +6,8 @@ import { readFileSync, existsSync } from "node:fs";
 import vm from "node:vm";
 import { GOALS, LEVELS, LIBRARY, generatePlan } from "../vercel-app/training-core.js";
 import * as core from "../vercel-app/workout-core.js";
-import { CATEGORIES, FILTER_LEVELS, searchExercises } from "../vercel-app/exercise-library.js";
+import { CATEGORIES, EXERCISES, FILTER_LEVELS, searchExercises } from "../vercel-app/exercise-library.js";
+import { progressionFor } from "../vercel-app/exercise-progressions.js";
 import { WORKOUT_MEDIA, createSchematic, renderWorkoutMedia } from "../vercel-app/workout-media.js";
 
 const now = Date.parse("2026-10-27T08:00:00Z");
@@ -50,6 +51,13 @@ test("custom workouts preserve selected order, reuse plan prescriptions, and cap
   assert.equal(many.exercises.length,8);
   assert.equal(fresh({exerciseIds:["invalid"]}).exercises.length,5);
   assert.equal(fresh({exerciseId:"wall",exerciseIds:["push"]}).exercises[0].id,"push");
+  const skill = fresh({exerciseIds:["plancheSingleLeg","frontLeverFull"]});
+  assert.deepEqual(skill.exercises.map(ex=>ex.id),["plancheSingleLeg","frontLeverFull"]);
+  assert.equal(core.workoutSummary(skill).setResults[0].unitLabel,"שניות לכל צד");
+  assert.equal(core.validateWorkout(skill),skill);
+  const advanced = fresh({exerciseId:"frontLeverFull"});
+  assert.equal(advanced.exercises[0].target,"1–3 שניות");
+  assert.equal(advanced.exercises[0].rest,150);
 });
 
 test("set completion is reversible, preserves the original, and navigation never marks skipped work", () => {
@@ -487,7 +495,7 @@ function trainingScreen(storage,search="") {
   const location={search,hash:""};
   const window={location,addEventListener:(type,fn)=>{winEvents[type]=fn;}};
   const context={
-    ...core,GOALS,LEVELS,LIBRARY,generatePlan,CATEGORIES,FILTER_LEVELS,searchExercises,FITNESS_ART,fitnessFigure:(s,n,c)=>fitnessFigure(s,n,c,document),
+    ...core,GOALS,LEVELS,LIBRARY,generatePlan,CATEGORIES,EXERCISES,FILTER_LEVELS,searchExercises,progressionFor,FITNESS_ART,fitnessFigure:(s,n,c)=>fitnessFigure(s,n,c,document),
     exerciseSteps,planGuides,illustrationSlugs:{},document,localStorage:storage,location,
     navigator:{locks:{request:(_key,fn)=>Promise.resolve().then(fn)}},
     window,
@@ -623,10 +631,18 @@ test("manual workout logging keeps the selection and retries after a storage quo
   assert.match(ui.elements["save-status"].textContent,/נשמר/);
 });
 
-test("exercise details open from an active workout and provide a return to the saved workout", () => {
+test("exercise details navigate a safe skill progression and provide a return to the saved workout", async () => {
   const ui=trainingScreen(new Storage(),"?exercise=wall");
   assert.equal(ui.elements["exercise-dialog"].open,true);
   assert.equal(ui.elements["exercise-detail-title"].textContent,LIBRARY.wall.name);
+  assert.equal(ui.elements["detail-return-workout"].hidden,false);
+  const path=ui.elements["exercise-detail-content"].children.find(child=>child.className==="progression-path");
+  assert.ok(path);
+  assert.match(path.children[1].textContent,/שלב 2 מתוך/);
+  const next=path.children[2].children.find(button=>button.textContent.startsWith("השלב הבא"));
+  assert.ok(next);
+  await next.fire("click");
+  assert.equal(ui.elements["exercise-detail-title"].textContent,"ניתוק אצבעות מקיר עם הפנים לקיר");
   assert.equal(ui.elements["detail-return-workout"].hidden,false);
 });
 
@@ -650,6 +666,8 @@ test("every schematic renders accessible SVG, and matched images retain attribut
     assert.equal(holder.children[0],figure);
     renderWorkoutMedia(holder,"wrist");
     assert.equal(holder.children[0].children[0].attributes.role,"img");
+    renderWorkoutMedia(holder,"plancheFull");
+    assert.match(holder.children[0].children[0].textContent,/אין איור מאומת/);
   } finally { globalThis.document=previous; }
 });
 

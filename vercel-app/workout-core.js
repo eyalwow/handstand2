@@ -4,6 +4,10 @@ export const ACTIVE_KEY = "handstand-lab-active-workout-v1";
 export const TRAINING_KEY = "handstand-lab-training-ui-v1";
 const validDate = value => typeof value === "string" && Number.isFinite(Date.parse(value));
 const validSelection = (items, id) => items.some(item => item.id === id);
+const standalonePrescription = id => {
+  const info=LIBRARY[id];
+  return {id,sets:3,target:info.defaultTarget || (info.unit === "sec" ? "10–20 שניות" : "6–10"),rest:info.defaultRest ?? 75};
+};
 
 export function createWorkout({goal="handstand", level="beginner", day="A", exerciseId=null, exerciseIds=null, customName=""} = {}, now=Date.now(), id=globalThis.crypto.randomUUID()) {
   if (!validSelection(GOALS,goal)) goal = "handstand";
@@ -18,11 +22,11 @@ export function createWorkout({goal="handstand", level="beginner", day="A", exer
       plan.flatMap(item => item.list).find(item => item.id === id);
     if (prescribed) return {...prescribed};
     const info = LIBRARY[id];
-    return {id,sets:3,target:info.unit === "sec" ? "10–20 שניות" : "6–10",rest:75};
+    return standalonePrescription(id);
   });
   const custom = selectedList.length > 0;
   const single = !custom && exerciseId && Object.hasOwn(LIBRARY,exerciseId) ? LIBRARY[exerciseId] : null;
-  const list = custom ? selectedList : single ? [{id:exerciseId,sets:3,target:single.unit==="sec"?"10–20 שניות":"6–10",rest:75}] : workout.list;
+  const list = custom ? selectedList : single ? [standalonePrescription(exerciseId)] : workout.list;
   const name = custom ? (typeof customName === "string" && customName.trim() ? customName.trim().slice(0,48) : "האימון האישי שלי") : single ? single.name : workout.name;
   return {
     version:1, id, goal, level, day:workout.id, name,

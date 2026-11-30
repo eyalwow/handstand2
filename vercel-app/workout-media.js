@@ -73,6 +73,11 @@ export function renderWorkoutMedia(container,id) {
   if (FITNESS_WORKOUT[id]) { container.append(fitnessFigure(FITNESS_WORKOUT[id],LIBRARY[id].name,"workout")); return; }
   const media = WORKOUT_MEDIA[id];
   const figure = document.createElement("figure");
+  if (!media) {
+    figure.append(text("figcaption","אין איור מאומת לתרגיל הזה. אפשר להמשיך לפי ההנחיה הכתובה."));
+    container.append(figure);
+    return;
+  }
   const schematic = () => {
     const svg = createSchematic(id);
     if (svg) figure.replaceChildren(svg,text("figcaption","איור תנוחה סכמטי בלבד. היעזרו בהנחיה הכתובה; האיור אינו מציג את התנועה המלאה."));

@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {EXERCISES,CATEGORIES,FILTER_LEVELS,searchExercises} from "../vercel-app/exercise-library.js";
+import {exerciseSteps} from "../vercel-app/exercise-steps.js";
+import {EXERCISE_PATHS,progressionFor} from "../vercel-app/exercise-progressions.js";
+import {LIBRARY} from "../vercel-app/training-core.js";
 import {illustrationSlugs} from "../vercel-app/exercise-media.js";
 import {existsSync} from "node:fs";
 import {fileURLToPath} from "node:url";
@@ -40,4 +43,23 @@ test("illustrations use existing verified files and match catalogue names", () =
     assert.notEqual(slug,"squat"); // This source illustration includes a barbell.
     assert.notEqual(slug,"reverse-lunge"); // This source illustration includes dumbbells.
   }
+});
+
+test("skill paths are navigable and every catalog movement has an exact step-by-step description", () => {
+  for(const exercise of EXERCISES)assert.ok(exerciseSteps[exercise.name],"Missing steps: "+exercise.name);
+  for(const path of EXERCISE_PATHS){
+    assert.ok(path.steps.length>=4,path.name);
+    assert.equal(new Set(path.steps).size,path.steps.length,path.name);
+    for(const name of path.steps){
+      assert.ok(EXERCISES.some(ex=>ex.name===name),path.name+" → "+name);
+      assert.ok(Object.values(LIBRARY).some(ex=>ex.name===name),"Not available in workout builder: "+name);
+    }
+    for(const name of path.steps){
+      const found=progressionFor(name);
+      assert.equal(found.name,path.name);
+      assert.ok(found.index>=0&&found.index<path.steps.length);
+    }
+  }
+  assert.equal(progressionFor("החזקת טאק פתוח בפלאנץ׳").index,3);
+  assert.equal(progressionFor("החזקת רגל אחת פרונט לבר").index,3);
 });

@@ -115,9 +115,10 @@ test('Hebrew exercise terminology stays consistent while every original exercise
   }
  }
  assert.ok(ANALYSIS_CATALOG.every(x=>!x.name.includes('מנוף קדמי')));
- // Snapshot of all 158 (id, historyId, legacy training name) tuples before QA.
+ // Snapshot of all 167 (id, historyId, legacy training name) tuples, including the expanded skill paths.
  const identities=ANALYSIS_CATALOG.filter(x=>x.id!=='planche-lean').map(x=>[x.id,x.historyId,x.legacyName??null]);
- assert.equal(createHash('sha256').update(JSON.stringify(identities)).digest('hex'),'c12fd7f7476111b95aa78c13f3b7dfdf4329d054bc5daeafee16f3eadad695a3');
+ assert.equal(identities.length,167);
+ assert.equal(createHash('sha256').update(JSON.stringify(identities)).digest('hex'),'4d0b645498bf9925f0af106217aab218f3ffc07dd959d8f3988f3e91ffc73e9a');
 });
 test('Hebrew singular catalog count is grammatical',async()=>{
  const {catalogCountLabel}=await import('../vercel-app/analysis-library-ui.js');
