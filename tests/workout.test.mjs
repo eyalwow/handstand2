@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from "node:fs";
 import vm from "node:vm";
 import { GOALS, LEVELS, LIBRARY, generatePlan } from "../vercel-app/training-core.js";
 import * as core from "../vercel-app/workout-core.js";
-import { CATEGORIES, EXERCISES, FILTER_LEVELS, searchExercises } from "../vercel-app/exercise-library.js";
+import { CATEGORIES, EXERCISES, FILTER_LEVELS, normalizeSearch, searchExercises } from "../vercel-app/exercise-library.js";
 import { progressionFor } from "../vercel-app/exercise-progressions.js";
 import { WORKOUT_MEDIA, createSchematic, renderWorkoutMedia } from "../vercel-app/workout-media.js";
 
@@ -495,7 +495,7 @@ function trainingScreen(storage,search="") {
   const location={search,hash:""};
   const window={location,addEventListener:(type,fn)=>{winEvents[type]=fn;}};
   const context={
-    ...core,GOALS,LEVELS,LIBRARY,generatePlan,CATEGORIES,EXERCISES,FILTER_LEVELS,searchExercises,progressionFor,FITNESS_ART,fitnessFigure:(s,n,c)=>fitnessFigure(s,n,c,document),
+    ...core,GOALS,LEVELS,LIBRARY,generatePlan,CATEGORIES,EXERCISES,FILTER_LEVELS,normalizeSearch,searchExercises,progressionFor,FITNESS_ART,fitnessFigure:(s,n,c)=>fitnessFigure(s,n,c,document),
     exerciseSteps,planGuides,illustrationSlugs:{},document,localStorage:storage,location,
     navigator:{locks:{request:(_key,fn)=>Promise.resolve().then(fn)}},
     window,
@@ -525,6 +525,25 @@ test("training screen builds an ordered custom workout and gates it while anothe
   const resumed=trainingScreen(storage);
   assert.equal(resumed.elements["start-custom-workout"].disabled,true);
   assert.match(resumed.elements["custom-workout-status"].textContent,/יש אימון פעיל/);
+});
+
+test("custom workout search filters choices without losing selected exercises or their order", async () => {
+  const ui=trainingScreen(new Storage());
+  const choose=id=>ui.elements["custom-exercises"].children.find(row=>row.children[0].id==="custom-exercise-"+id).children[0];
+  choose("wall").checked=true;
+  await choose("wall").fire("change");
+  const search=ui.elements["custom-exercise-search"];
+  search.value="front lever";
+  await search.fire("input");
+  assert.ok(ui.elements["custom-exercises"].children.some(row=>row.children[0]?.id==="custom-exercise-frontLeverTuck"));
+  assert.ok(!ui.elements["custom-exercises"].children.some(row=>row.children[0]?.id==="custom-exercise-wall"));
+  assert.match(ui.elements["custom-selection-count"].textContent,/עמידת ידיים עם הפנים לקיר/);
+  search.value="no such movement";
+  await search.fire("input");
+  assert.match(ui.elements["custom-exercises"].children[0].textContent,/לא נמצאו תרגילים מתאימים/);
+  search.value="";
+  await search.fire("input");
+  assert.equal(choose("wall").checked,true);
 });
 
 test("weekly training activity groups saved sessions by local calendar day", () => {

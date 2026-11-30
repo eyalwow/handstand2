@@ -3,7 +3,7 @@ import {progressionFor} from "./exercise-progressions.js";
 import {fitnessFigure,FITNESS_ART} from "./fitness-art.js";
 import {illustrationSlugs} from "./exercise-media.js";
 import { GOALS, LEVELS, LIBRARY, generatePlan } from "./training-core.js";
-import { CATEGORIES, EXERCISES, FILTER_LEVELS, searchExercises } from "./exercise-library.js";
+import { CATEGORIES, EXERCISES, FILTER_LEVELS, normalizeSearch, searchExercises } from "./exercise-library.js";
 import { ACTIVE_KEY, TRAINING_KEY, readWorkout, readTraining } from "./workout-core.js";
 
 const KEY = TRAINING_KEY;
@@ -98,7 +98,11 @@ function updateCustomWorkout() {
 }
 function renderCustomExercises() {
   const list = byId("custom-exercises");
-  for (const [id, exercise] of Object.entries(LIBRARY)) {
+  const query=normalizeSearch(byId("custom-exercise-search").value);
+  const matches=Object.entries(LIBRARY).filter(([,exercise])=>!query||normalizeSearch([exercise.name,exercise.equipment,exercise.tip].join(" ")).includes(query));
+  list.replaceChildren();
+  if(!matches.length)list.append(element("p","לא נמצאו תרגילים מתאימים. נסו חיפוש אחר או מחקו את הטקסט.","empty"));
+  for (const [id, exercise] of matches) {
     const row = element("div", undefined, "exercise custom-exercise");
     const input = document.createElement("input");
     input.type = "checkbox";
@@ -120,6 +124,7 @@ function renderCustomExercises() {
 }
 fillSelect("goal", GOALS, data.goal);
 fillSelect("level", LEVELS, data.level);
+byId("custom-exercise-search").addEventListener("input",renderCustomExercises);
 for (const id of ["goal", "level"]) byId(id).addEventListener("change", async event => {
   data[id] = event.target.value;
   await withTrainingLock(() => persist());
