@@ -65,6 +65,14 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .custom-exercise label strong{display:block}
 .custom-exercise label .tip{display:block;margin-top:3px}
 .custom-selection-count{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.custom-order-heading{margin:16px 0 4px;font-size:14px}
+.custom-workout-order{margin:0 0 12px;padding-inline-start:24px;color:var(--muted)}
+.custom-order-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.custom-order-item strong{color:var(--ink);font-size:13px}
+.custom-order-controls{display:flex;gap:6px}
+.custom-order-controls button{width:42px;height:40px;border:1px solid #526052;border-radius:9px;background:#182018;color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.custom-order-controls button:hover:not(:disabled){border-color:var(--lime);color:var(--lime)}
+.custom-order-controls button:disabled{opacity:.4;cursor:not-allowed}
 .custom-workout-start{width:100%;max-width:420px;padding:13px 18px;border:1px solid var(--lime);border-radius:11px;background:var(--lime);color:#11190b;font:inherit;font-weight:800;cursor:pointer}
 .custom-workout-start:disabled{opacity:.5;cursor:not-allowed}
 .custom-workout>label input:focus-visible,.custom-workout-start:focus-visible{outline:3px solid var(--lime);outline-offset:3px}

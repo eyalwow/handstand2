@@ -87,6 +87,7 @@ function updateCustomWorkout() {
   const order = [...customSelected].map(id => LIBRARY[id].name);
   const countLabel = byId("custom-selection-count");
   countLabel.textContent = count ? count + " מתוך 8 תרגילים · סדר הביצוע: " + order.join(" ← ") : "בחרו לפחות תרגיל אחד כדי להתחיל.";
+  renderCustomOrder();
   for (const checkbox of byId("custom-exercises").querySelectorAll("input[type=checkbox]")) {
     checkbox.disabled = workoutAvailability !== "available" || (!checkbox.checked && count >= 8);
   }
@@ -95,6 +96,39 @@ function updateCustomWorkout() {
   byId("custom-workout-status").textContent = workoutAvailability === "active"
     ? "יש אימון פעיל. המשיכו אותו וסיימו לפני התחלת אימון חדש."
     : workoutAvailability === "unknown" ? "לא ניתן לקרוא את האימון השמור, ולכן אי אפשר להתחיל אימון נוסף כרגע." : "";
+}
+function renderCustomOrder() {
+  const list=byId("custom-workout-order");
+  list.replaceChildren();
+  const ids=[...customSelected];
+  ids.forEach((id,index)=>{
+    const row=element("li",undefined,"custom-order-item");
+    row.append(element("strong",LIBRARY[id].name));
+    const controls=element("div",undefined,"custom-order-controls");
+    const up=element("button","↑");
+    up.type="button";
+    up.disabled=index===0;
+    up.setAttribute("aria-label","העברת "+LIBRARY[id].name+" למעלה בסדר האימון");
+    up.addEventListener("click",()=>moveCustomExercise(id,-1));
+    const down=element("button","↓");
+    down.type="button";
+    down.disabled=index===ids.length-1;
+    down.setAttribute("aria-label","העברת "+LIBRARY[id].name+" למטה בסדר האימון");
+    down.addEventListener("click",()=>moveCustomExercise(id,1));
+    controls.append(up,down);
+    row.append(controls);
+    list.append(row);
+  });
+}
+function moveCustomExercise(id,direction) {
+  const order=[...customSelected];
+  const index=order.indexOf(id);
+  const target=index+direction;
+  if(index<0||target<0||target>=order.length)return;
+  [order[index],order[target]]=[order[target],order[index]];
+  customSelected.clear();
+  for(const selectedId of order)customSelected.add(selectedId);
+  updateCustomWorkout();
 }
 function renderCustomExercises() {
   const list = byId("custom-exercises");

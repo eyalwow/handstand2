@@ -515,10 +515,16 @@ test("training screen builds an ordered custom workout and gates it while anothe
     await row.children[0].fire("change");
   }
   assert.match(ui.elements["custom-selection-count"].textContent,/עמידת ידיים עם הפנים לקיר ← חימום כפות ידיים ← שכיבות סמיכה/);
+  const order=ui.elements["custom-workout-order"];
+  assert.deepEqual(order.children.map(row=>row.children[0].textContent),[LIBRARY.wall.name,LIBRARY.wrist.name,LIBRARY.push.name]);
+  assert.equal(order.children[0].children[1].children[0].disabled,true);
+  assert.equal(order.children[2].children[1].children[1].disabled,true);
+  await order.children[0].children[1].children[1].fire("click");
+  assert.deepEqual(ui.elements["custom-workout-order"].children.map(row=>row.children[0].textContent),[LIBRARY.wrist.name,LIBRARY.wall.name,LIBRARY.push.name]);
   ui.elements["custom-workout-name"].value="Shoulder day";
   await ui.elements["start-custom-workout"].fire("click");
   const params=new URLSearchParams(ui.window.location.href.split("?")[1]);
-  assert.deepEqual(params.getAll("exercise"),["wall","wrist","push"]);
+  assert.deepEqual(params.getAll("exercise"),["wrist","wall","push"]);
   assert.equal(params.get("name"),"Shoulder day");
 
   core.saveWorkout(storage,marked(fresh()));
@@ -537,7 +543,7 @@ test("custom workout search filters choices without losing selected exercises or
   await search.fire("input");
   assert.ok(ui.elements["custom-exercises"].children.some(row=>row.children[0]?.id==="custom-exercise-frontLeverTuck"));
   assert.ok(!ui.elements["custom-exercises"].children.some(row=>row.children[0]?.id==="custom-exercise-wall"));
-  assert.match(ui.elements["custom-selection-count"].textContent,/עמידת ידיים עם הפנים לקיר/);
+  assert.deepEqual(ui.elements["custom-workout-order"].children.map(row=>row.children[0].textContent),[LIBRARY.wall.name]);
   search.value="no such movement";
   await search.fire("input");
   assert.match(ui.elements["custom-exercises"].children[0].textContent,/לא נמצאו תרגילים מתאימים/);
