@@ -135,7 +135,9 @@ function render() {
     checkbox.checked = done;
     checkbox.addEventListener("change",() => act({type:"set",index,done:checkbox.checked}));
     choice.append(checkbox,node("span","סט " + (index+1)));
-    const unit = info.unit === "sec" ? "שניות" : "חזרות";
+    const unit = info.perSide
+      ? info.unit === "sec" ? "שניות לכל צד" : "חזרות לכל רגל"
+      : info.unit === "sec" ? "שניות" : "חזרות";
     const measurement = node("label",undefined,"set-measurement");
     measurement.append(node("span",unit));
     const field = document.createElement("input");
@@ -202,7 +204,7 @@ function renderSummary() {
   for (const ex of summary.setResults) {
     const item = node("article");
     item.append(node("strong",LIBRARY[ex.id].name),node("p",ex.completedSets + " מתוך " + ex.plannedSets + " סטים הושלמו · יעד: " + ex.target));
-    const unit = ex.unit === "sec" ? "שניות" : "חזרות";
+    const unit = ex.unitLabel ?? (ex.unit === "sec" ? "שניות" : "חזרות");
     const recorded = ex.values.map((value,index) => Number.isInteger(value) ? "סט " + (index+1) + ": " + value + " " + unit : null).filter(Boolean);
     if (recorded.length) item.append(node("p","תוצאות: " + recorded.join(" · ")));
     list.append(item);

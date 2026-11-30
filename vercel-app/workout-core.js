@@ -42,9 +42,13 @@ export function validateWorkout(value) {
 export function workoutSummary(workout, now=Date.now()) {
   const setResults = workout.exercises.map(ex => {
     const values = ex.setValues ?? Array(ex.sets).fill(null);
+    const unit = LIBRARY[ex.id].unit;
+    const unitLabel = LIBRARY[ex.id].perSide
+      ? unit === "sec" ? "שניות לכל צד" : "חזרות לכל רגל"
+      : unit === "sec" ? "שניות" : "חזרות";
     return {
       id:ex.id, completedSets:ex.completed.filter(Boolean).length, plannedSets:ex.sets, target:ex.target,
-      unit:LIBRARY[ex.id].unit,
+      unit, unitLabel,
       values:values.map((value,index) => ex.completed[index] && Number.isInteger(value) ? value : null)
     };
   });

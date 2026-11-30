@@ -118,6 +118,8 @@ test("repetition and hold measurements validate, survive reload, and follow comp
   assert.deepEqual(hold.exercises[0].setValues,[null,null,null]);
   assert.equal(core.workoutSummary(hold).setResults[0].unit,"sec");
   assert.equal(core.workoutSummary(reps).setResults[0].unit,"reps");
+  assert.equal(core.workoutSummary(core.createWorkout({exerciseId:"lunge"},now,"lunge-session")).setResults[0].unitLabel,"חזרות לכל רגל");
+  assert.equal(core.workoutSummary(core.createWorkout({exerciseId:"sidePlank"},now,"side-plank-session")).setResults[0].unitLabel,"שניות לכל צד");
   let workout = core.changeWorkout(hold,{type:"set-value",index:0,value:18},now);
   workout = core.changeWorkout(workout,{type:"set",index:0,done:true},now);
   const storage = new Storage();
@@ -351,6 +353,12 @@ test("screen captures, persists, summarizes, and displays reps and hold duration
   const reps = screen(new Storage(),"?exercise=push");
   await reps.click("begin");
   assert.match(reps.elements["set-list"].children[0].children[1].children[1].attributes["aria-label"],/חזרות/);
+  const unilateral = screen(new Storage(),"?exercise=lunge");
+  await unilateral.click("begin");
+  assert.match(unilateral.elements["set-list"].children[0].children[1].children[1].attributes["aria-label"],/חזרות לכל רגל/);
+  const staticSide = screen(new Storage(),"?exercise=sidePlank");
+  await staticSide.click("begin");
+  assert.match(staticSide.elements["set-list"].children[0].children[1].children[1].attributes["aria-label"],/שניות לכל צד/);
 });
 
 test("screen restores the visible set after failed writes and retries history saving after quota recovery", async () => {

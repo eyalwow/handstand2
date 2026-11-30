@@ -29,14 +29,14 @@ export const LIBRARY={
  dipAssisted:{name:"דיפס עם תמיכת רגליים",focus:"push",equipment:"מקבילים",tip:"אל תרד עמוק יותר מטווח הכתפיים הנוח.",unit:"reps"},
  dip:{name:"דיפס",focus:"push",equipment:"מקבילים",tip:"כתפיים בשליטה, בלי עומס כאב או עומק מוגזם.",unit:"reps"},
  squat:{name:"סקוואט משקל גוף",focus:"legs",equipment:"רצפה",tip:"ברכיים נעות בכיוון אצבעות הרגליים; שלוט בירידה.",unit:"reps"},
- lunge:{name:"מכרע לאחור",focus:"legs",equipment:"רצפה",tip:"שמור יציבות וצלול לטווח שנוח לברכיים.",unit:"reps"},
- split:{name:"סקוואט מפוצל",focus:"legs",equipment:"רצפה",tip:"עקוב אחר יישור הברך ובצע לאט.",unit:"reps"},
+ lunge:{name:"מכרע לאחור",focus:"legs",equipment:"רצפה",tip:"שמור יציבות וצלול לטווח שנוח לברכיים.",unit:"reps",perSide:true},
+ split:{name:"סקוואט מפוצל",focus:"legs",equipment:"רצפה",tip:"עקוב אחר יישור הברך ובצע לאט.",unit:"reps",perSide:true},
  calf:{name:"עליות תאומים",focus:"legs",equipment:"מדרגה בטוחה / רצפה",tip:"עלה ורד בקצב מבוקר; אפשר להיתמך.",unit:"reps"},
  bridge:{name:"גשר ישבן",focus:"legs",equipment:"רצפה",tip:"כווץ ישבן בלי להקשת את הגב התחתון.",unit:"reps"},
  superman:{name:"הרמות גב עדינות",focus:"core",equipment:"רצפה",tip:"טווח קצר ונוח, בלי מתח בצוואר.",unit:"reps"},
  hangingKnee:{name:"הרמות ברכיים בתלייה",focus:"core",equipment:"מתקן מתח",tip:"בלי תנופה, עם הורדה איטית.",unit:"reps"},
  shoulder:{name:"תנועתיות כתפיים לקיר",focus:"mobility",equipment:"קיר",tip:"תנועה איטית ללא כאב; אל תכפה טווח.",unit:"sec"},
- sidePlank:{name:"פלאנק צד",focus:"core",equipment:"רצפה",tip:"אגן בגובה אחיד, נשימה רגילה.",unit:"sec"}
+ sidePlank:{name:"פלאנק צד",focus:"core",equipment:"רצפה",tip:"אגן בגובה אחיד, נשימה רגילה.",unit:"sec",perSide:true}
 };
 const ex=(id,sets,reps,rest=75)=>({id,sets,target:reps,rest});
 const W={

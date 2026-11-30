@@ -155,7 +155,10 @@ function renderProgress() {
       item.append(element("p",sets + " סטים הושלמו" + (Number.isFinite(session.minutes) ? " · " + session.minutes + " דקות" : "")));
       const measured = session.setResults.flatMap(ex => {
         if (!ex || !Object.hasOwn(LIBRARY,ex.id) || !Array.isArray(ex.values)) return [];
-        const unit = ex.unit === "sec" ? "שניות" : ex.unit === "reps" ? "חזרות" : null;
+        const knownLabels = ["שניות","חזרות","שניות לכל צד","חזרות לכל רגל"];
+        const unit = knownLabels.includes(ex.unitLabel) ? ex.unitLabel :
+          ex.unit === "sec" ? (LIBRARY[ex.id].perSide ? "שניות לכל צד" : "שניות") :
+          ex.unit === "reps" ? (LIBRARY[ex.id].perSide ? "חזרות לכל רגל" : "חזרות") : null;
         if (!unit) return [];
         const results = ex.values.map((value,index) => Number.isInteger(value) && value >= 1 && value <= 1000 ? "סט " + (index+1) + ": " + value + " " + unit : null).filter(Boolean);
         return results.length ? [LIBRARY[ex.id].name + ": " + results.join(", ")] : [];

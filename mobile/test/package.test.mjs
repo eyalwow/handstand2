@@ -83,6 +83,7 @@ test('fitness presentation is packaged with local training and workout routes', 
   assert.match(workoutUI, /restPausedRemaining/);
   assert.match(workoutUI, /type:"set-value"/);
   assert.match(workoutUI, /setValues/);
+  assert.match(await text("www/training-core.js"), /perSide:true/);
   assert.match(await text("www/workout.css"), /\.set-row/);
   assert.match(html, /href="#catalog"/);
 });
