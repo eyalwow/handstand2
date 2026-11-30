@@ -26,6 +26,9 @@ h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); letter-spacing: normal; }
 .sub { color: var(--mute); }
 #clipHeading { border-block-start: 1px solid var(--line); padding-block-start: 16px; margin-block-start: 5px; }
 .tips { padding: 0; background: transparent; border: 0; }
+.capture-guide { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 6px; width: min(100%, 480px); margin: 0 0 18px; }
+.capture-guide img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #141a15; }
+.capture-guide figcaption { color: var(--mute); font-size: .75rem; line-height: 1.5; }
 .pick {
   width: min(100%, 24rem);
   min-height: 50px;
