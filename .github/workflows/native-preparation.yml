@@ -1,7 +1,10 @@
 name: MOVALYT native preparation
 on:
   pull_request:
-    paths: ['mobile/**', '.github/workflows/native-preparation.yml']
+    paths:
+      - 'mobile/**'
+      - 'vercel-app/**'
+      - '.github/workflows/native-preparation.yml'
   workflow_dispatch:
 permissions:
   contents: read

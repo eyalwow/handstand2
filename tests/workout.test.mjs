@@ -444,6 +444,12 @@ test("workout and training pages reference existing local resources and real fra
   }
 });
 
+test("native preparation runs when athlete web sources change", () => {
+  const workflow=readFileSync(new URL("../.github/workflows/native-preparation.yml",import.meta.url),"utf8");
+  const triggers=workflow.slice(0,workflow.indexOf("\njobs:"));
+  assert.match(triggers,/pull_request:[\s\S]*paths:[\s\S]*'vercel-app\/\*\*'/);
+});
+
 function trainingScreen(storage,search="") {
   const html=readFileSync(new URL("../vercel-app/training.html",import.meta.url),"utf8");
   const elements=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,new Element()]));
@@ -462,7 +468,7 @@ function trainingScreen(storage,search="") {
     Intl,URLSearchParams,crypto:globalThis.crypto
   };
   vm.runInNewContext(source,context,{filename:"training-ui.js"});
-  return {elements,refresh:()=>winEvents.pageshow()};
+  return {elements,refresh:()=>winEvents.pageshow(),storageEvent:key=>winEvents.storage({key})};
 }
 
 test("training screen resumes active work, displays completed history, and preserves it when changing plans or logging legacy work", async () => {
@@ -489,6 +495,35 @@ test("training screen resumes active work, displays completed history, and prese
   await ui.elements.save.fire("click");
   assert.equal(core.readTraining(storage).sessions.length,2);
   assert.equal(core.readTraining(storage).sessions[0].id,finished.id);
+});
+
+test("training preferences changed in another tab are not reverted when this tab logs a session", async () => {
+  const storage=new Storage();
+  const older=trainingScreen(storage);
+  const newer=trainingScreen(storage);
+  newer.elements.goal.value="strength";
+  await newer.elements.goal.fire("change");
+  newer.elements.level.value="advanced";
+  await newer.elements.level.fire("change");
+  await newer.elements["day-tabs"].children[2].fire("click");
+  assert.deepEqual(
+    [core.readTraining(storage).goal,core.readTraining(storage).level,core.readTraining(storage).day],
+    ["strength","advanced","C"]
+  );
+
+  older.storageEvent(core.TRAINING_KEY);
+  assert.deepEqual([older.elements.goal.value,older.elements.level.value],["strength","advanced"]);
+  assert.equal(older.elements["day-tabs"].children[2].attributes["aria-pressed"],"true");
+  assert.match(older.elements["start-workout"].href,/goal=strength/);
+  assert.match(older.elements["start-workout"].href,/level=advanced/);
+  assert.match(older.elements["start-workout"].href,/day=C/);
+  older.elements.exercises.children[0].children[0].checked=true;
+  await older.elements.save.fire("click");
+
+  const saved=core.readTraining(storage);
+  assert.deepEqual([saved.goal,saved.level,saved.day],["strength","advanced","C"]);
+  assert.deepEqual([saved.sessions[0].goal,saved.sessions[0].level], ["strength","advanced"]);
+  assert.equal(saved.sessions[0].name,generatePlan("strength","advanced").find(item=>item.id==="C").name);
 });
 
 test("exercise details open from an active workout and provide a return to the saved workout", () => {

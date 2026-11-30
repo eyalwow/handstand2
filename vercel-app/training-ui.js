@@ -313,7 +313,17 @@ if (exerciseFromWorkout && Object.hasOwn(LIBRARY,exerciseFromWorkout)) {
 }
 
 function refreshSavedTraining() {
-  try { data.sessions = readTraining(localStorage).sessions; renderProgress(); renderWorkoutLink(); }
+  try {
+    const latest = readTraining(localStorage);
+    data.sessions = latest.sessions;
+    if (GOALS.some(item => item.id === latest.goal)) data.goal = latest.goal;
+    if (LEVELS.some(item => item.id === latest.level)) data.level = latest.level;
+    if (["A","B","C"].includes(latest.day)) data.day = latest.day;
+    byId("goal").value = data.goal;
+    byId("level").value = data.level;
+    renderPlan();
+    renderProgress();
+  }
   catch { byId("save-status").textContent = "לא ניתן לקרוא את ההיסטוריה השמורה. המידע לא השתנה."; }
 }
 window.addEventListener("pageshow",refreshSavedTraining);
