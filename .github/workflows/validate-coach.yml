@@ -22,6 +22,8 @@ jobs:
           package-manager-cache: false
       - name: Check AI module syntax
         run: node --check preview/ai-feedback.js
+      - name: Check coach report module syntax
+        run: node --check preview/coach-report.js
       - name: Check Vercel modules
         run: |
           node --check vercel-app/analysis-history.js

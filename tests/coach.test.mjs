@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {analyzeCoachIssues,buildCoachEvidence,buildCoachLocalPlan,validateCoachResponse} from "../preview/ai-feedback.js";
+import {buildCoachReport} from "../preview/coach-report.js";
 
 const html=readFileSync(new URL("../preview/index.html",import.meta.url),"utf8");
 const js=readFileSync(new URL("../preview/ai-feedback.js",import.meta.url),"utf8");
@@ -8,6 +9,8 @@ assert.ok(js.includes('const model="gemini-3.8-flash"'),"Use a current Gemini mo
 for (const id of ["geminiSetup","geminiKey","coachPanel","geminiBtn","coachBadge","coachObservations","coachDrills","geminiStatus","file","out"]){
   assert.ok(html.includes('id="'+id+'"'),"Missing HTML ID: "+id);
 }
+assert.match(html,/id="downloadReport"/);
+assert.match(html,/import \{buildCoachReport\} from "\.\/coach-report\.js"/);
 assert.match(html,/showCoachFeedback\(res,ent\)/);
 assert.match(html,/resetCoachFeedback\(\)/);
 assert.match(html,/diagnostics:\{validFrames:idx\.length,visibilityPercent,thirds\}/);
@@ -54,5 +57,19 @@ assert.equal(noIssues.length,0);
 const safe=buildCoachLocalPlan(noIssues,buildCoachEvidence(perfect,null,noIssues));
 assert.ok(safe.summary.includes("במקום להמציא ליקוי"));
 const entry={sc:{reach:35,arch:78,shoulder:95,elbow:95},total:68,minAng:20,reached:false,arch:.06};
+const report=buildCoachReport({
+ hold:{score:61,duration:3.3,scores:res.sc,swayMeasured:true},
+ entry:{score:68,minimumAngle:20,scores:entry.sc},
+ recommendations:["הטיית פלאנץ׳","הטיית פלאנץ׳"],createdAt:new Date("2026-11-30T10:00:00Z")
+});
+assert.ok(report.includes("ציון כולל: 61 מתוך 100"));
+assert.ok(report.includes("משך: 3.3 שניות"));
+assert.ok(report.includes("הזווית הקרובה ביותר לאנך: 20°"));
+assert.equal(report.match(/• הטיית פלאנץ׳/g).length,1,"Repeated recommendations are deduplicated");
+assert.ok(report.includes("סרטון המקור ותמונות ממנו אינם מצורפים"));
+assert.ok(!report.includes("data:")&&!report.includes("base64"));
+const shortHold=buildCoachReport({hold:{score:55,duration:1.2,scores:res.sc,swayMeasured:false}});
+assert.ok(shortHold.includes("יציבות: לא נמדדה בהחזקה הקצרה"));
+assert.ok(!shortHold.includes("יציבות: 92 מתוך 100"),"Unmeasured sway is not exported as a result");
 assert.ok(analyzeCoachIssues(null,entry).some(i=>i.key==="entry_reach"));
-console.log("PASS: handstand coach evidence, fallbacks, metric grounding, drill allowlist, setup integrity");
+console.log("PASS: handstand coach evidence, fallbacks, metric grounding, drill allowlist, export report integrity");
