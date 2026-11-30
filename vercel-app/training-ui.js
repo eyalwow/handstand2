@@ -1,8 +1,9 @@
 import {exerciseSteps,planGuides} from "./exercise-steps.js";
+import {progressionFor} from "./exercise-progressions.js";
 import {fitnessFigure,FITNESS_ART} from "./fitness-art.js";
 import {illustrationSlugs} from "./exercise-media.js";
 import { GOALS, LEVELS, LIBRARY, generatePlan } from "./training-core.js";
-import { CATEGORIES, FILTER_LEVELS, searchExercises } from "./exercise-library.js";
+import { CATEGORIES, EXERCISES, FILTER_LEVELS, searchExercises } from "./exercise-library.js";
 import { ACTIVE_KEY, TRAINING_KEY, readWorkout, readTraining } from "./workout-core.js";
 
 const KEY = TRAINING_KEY;
@@ -390,6 +391,23 @@ function showExerciseDetails(exercise, fromWorkout=false, planName=exercise.name
   if(exerciseSteps[exercise.name])content.append(element("h3","דגש בתנועה"),element("p",exercise.tip));
   const guide=Object.values(planGuides).find(([name])=>name===exercise.name);
   if(guide)content.append(element("h3","מה לבדוק"),element("p",guide[1]),element("h3","אפשרות קלה יותר"),element("p",guide[2]));
+  const path=progressionFor(exercise.name);
+  if(path){
+    const section=element("section",undefined,"progression-path");
+    section.append(element("h3","סדר תרגול מוצע · "+path.name),element("p","שלב "+(path.index+1)+" מתוך "+path.steps.length+". אפשר להישאר כאן עד שניתן לבצע בשליטה וללא כאב."));
+    const controls=element("div",undefined,"progression-controls");
+    for(const [offset,label] of [[-1,"השלב הקודם"],[1,"השלב הבא"]]){
+      const nextName=path.steps[path.index+offset];
+      const nextExercise=nextName&&EXERCISES.find(item=>item.name===nextName);
+      if(!nextExercise)continue;
+      const button=element("button",label+": "+nextExercise.name,"progression-button");
+      button.type="button";
+      button.addEventListener("click",()=>showExerciseDetails(nextExercise,fromWorkout,nextExercise.name));
+      controls.append(button);
+    }
+    section.append(controls);
+    content.append(section);
+  }
   if(FITNESS_ART[exercise.name])content.append(fitnessFigure(FITNESS_ART[exercise.name],exercise.name));
   else if(illustrationSlugs[exercise.name]){
     const image=element("img");image.src="./assets/exercises/"+illustrationSlugs[exercise.name]+"/frame-1.svg";image.alt=exercise.name;
@@ -397,6 +415,7 @@ function showExerciseDetails(exercise, fromWorkout=false, planName=exercise.name
   }
   byId("detail-return-workout").hidden = !fromWorkout;
   if (!detailsDialog.open) detailsDialog.showModal();
+  byId("exercise-detail-title").focus({preventScroll:true});
 }
 byId("exercise-detail-close").addEventListener("click", () => detailsDialog.close());
 const exerciseFromWorkout = new URLSearchParams(location.search).get("exercise");
