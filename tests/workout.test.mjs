@@ -39,6 +39,19 @@ test("all 27 plan choices have resumable prescriptions and an exact asset or sch
   assert.equal(fresh({goal:"unknown",level:"unknown",day:"unknown"}).day,"A");
 });
 
+test("custom workouts preserve selected order, reuse plan prescriptions, and cap the exercise list", () => {
+  const custom = fresh({goal:"handstand",level:"beginner",day:"A",exerciseIds:["wrist","wall","push","wall","invalid"],customName:"  Shoulder day  "});
+  assert.equal(custom.name,"Shoulder day");
+  assert.deepEqual(custom.exercises.map(ex=>ex.id),["wrist","wall","push"]);
+  assert.equal(custom.exercises[1].target,"10–20 שניות");
+  assert.equal(custom.exercises[1].sets,3);
+  assert.equal(core.validateWorkout(custom),custom);
+  const many = fresh({exerciseIds:Object.keys(LIBRARY)});
+  assert.equal(many.exercises.length,8);
+  assert.equal(fresh({exerciseIds:["invalid"]}).exercises.length,5);
+  assert.equal(fresh({exerciseId:"wall",exerciseIds:["push"]}).exercises[0].id,"push");
+});
+
 test("set completion is reversible, preserves the original, and navigation never marks skipped work", () => {
   const original = fresh();
   let workout = marked(original);
@@ -224,7 +237,7 @@ class Element {
   replaceChildren(...children) { this.children=[...children]; }
   setAttribute(key,value) { this.attributes[key]=String(value); }
   toggleAttribute(key,force) { if (force) this.attributes[key]=""; else delete this.attributes[key]; }
-  querySelectorAll() { const inputs=[]; const visit=el=>{ if (el.type==="checkbox" && el.checked) inputs.push(el); for (const child of el.children) visit(child); }; visit(this); return inputs; }
+  querySelectorAll(selector) { const inputs=[]; const checkedOnly=selector==="input:checked"; const visit=el=>{ if (el.type==="checkbox" && (!checkedOnly || el.checked)) inputs.push(el); for (const child of el.children) visit(child); }; visit(this); return inputs; }
   addEventListener(event,fn) { (this.listeners[event]??=[]).push(fn); }
   focus() { this.focused=true; }
   showModal() { this.open=true; }
@@ -361,6 +374,17 @@ test("screen captures, persists, summarizes, and displays reps and hold duration
   assert.match(staticSide.elements["set-list"].children[0].children[1].children[1].attributes["aria-label"],/שניות לכל צד/);
 });
 
+test("screen starts an ordered custom workout from repeated exercise links", async () => {
+  const storage = new Storage();
+  const ui = screen(storage,"?start=1&goal=handstand&level=beginner&day=A&exercise=wrist&exercise=wall&exercise=push&name=Shoulder+day");
+  assert.equal(ui.elements["single-exercise-choice"].hidden,true);
+  assert.equal(ui.elements["ready-title"].textContent,"Shoulder day");
+  await ui.click("begin");
+  const saved = core.readWorkout(storage);
+  assert.equal(saved.name,"Shoulder day");
+  assert.deepEqual(saved.exercises.map(ex=>ex.id),["wrist","wall","push"]);
+});
+
 test("screen restores the visible set after failed writes and retries history saving after quota recovery", async () => {
   const storage = new Storage();
   const ui=screen(storage);
@@ -460,16 +484,40 @@ function trainingScreen(storage,search="") {
     createElement:()=>new Element()
   };
   const source=readFileSync(new URL("../vercel-app/training-ui.js",import.meta.url),"utf8").replace(/^import .*;\r?\n/gm,"");
+  const location={search,hash:""};
+  const window={location,addEventListener:(type,fn)=>{winEvents[type]=fn;}};
   const context={
     ...core,GOALS,LEVELS,LIBRARY,generatePlan,CATEGORIES,FILTER_LEVELS,searchExercises,FITNESS_ART,fitnessFigure:(s,n,c)=>fitnessFigure(s,n,c,document),
-    exerciseSteps,planGuides,illustrationSlugs:{},document,localStorage:storage,location:{search,hash:""},
+    exerciseSteps,planGuides,illustrationSlugs:{},document,localStorage:storage,location,
     navigator:{locks:{request:(_key,fn)=>Promise.resolve().then(fn)}},
-    window:{addEventListener:(type,fn)=>{winEvents[type]=fn;}},
+    window,
     Intl,URLSearchParams,crypto:globalThis.crypto
   };
   vm.runInNewContext(source,context,{filename:"training-ui.js"});
-  return {elements,refresh:()=>winEvents.pageshow(),storageEvent:key=>winEvents.storage({key})};
+  return {elements,location,window,refresh:()=>winEvents.pageshow(),storageEvent:key=>winEvents.storage({key})};
 }
+
+test("training screen builds an ordered custom workout and gates it while another session is active", async () => {
+  const storage=new Storage();
+  const ui=trainingScreen(storage);
+  const rows=ui.elements["custom-exercises"].children;
+  for (const id of ["wall","wrist","push"]) {
+    const row=rows.find(item=>item.children[0].id==="custom-exercise-"+id);
+    row.children[0].checked=true;
+    await row.children[0].fire("change");
+  }
+  assert.match(ui.elements["custom-selection-count"].textContent,/עמידת ידיים עם הפנים לקיר ← חימום כפות ידיים ← שכיבות סמיכה/);
+  ui.elements["custom-workout-name"].value="Shoulder day";
+  await ui.elements["start-custom-workout"].fire("click");
+  const params=new URLSearchParams(ui.window.location.href.split("?")[1]);
+  assert.deepEqual(params.getAll("exercise"),["wall","wrist","push"]);
+  assert.equal(params.get("name"),"Shoulder day");
+
+  core.saveWorkout(storage,marked(fresh()));
+  const resumed=trainingScreen(storage);
+  assert.equal(resumed.elements["start-custom-workout"].disabled,true);
+  assert.match(resumed.elements["custom-workout-status"].textContent,/יש אימון פעיל/);
+});
 
 test("training screen resumes active work, displays completed history, and preserves it when changing plans or logging legacy work", async () => {
   const storage=new Storage();

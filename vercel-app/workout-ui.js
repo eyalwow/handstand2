@@ -3,7 +3,8 @@ import { ACTIVE_KEY, TRAINING_KEY, createWorkout, changeWorkout, readWorkout, sa
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const requested = {goal:params.get("goal") || undefined,level:params.get("level") || undefined,day:params.get("day") || undefined,exerciseId:params.get("exercise") || null};
+const requested = {goal:params.get("goal") || undefined,level:params.get("level") || undefined,day:params.get("day") || undefined,exerciseId:params.get("exercise") || null,
+  exerciseIds:params.getAll("exercise"),customName:params.get("name") || ""};
 let workout = null;
 let savedSnapshot = null;
 let storage = null;
@@ -21,6 +22,7 @@ for (const [id,info] of Object.entries(LIBRARY)) {
   const option=node("option",info.name);option.value=id;exercisePicker.append(option);
 }
 exercisePicker.value=Object.hasOwn(LIBRARY,requested.exerciseId)?requested.exerciseId:"";
+$("single-exercise-choice").hidden = requested.exerciseIds.filter(id => Object.hasOwn(LIBRARY,id)).length > 0;
 exercisePicker.addEventListener("change",()=>{requested.exerciseId=exercisePicker.value || null;render();});
 function status(message, retry=false) {
   $("storage-status").textContent = message;
@@ -98,7 +100,8 @@ function render() {
   if (!workout) {
     const preview = createWorkout(requested);
     $("ready-title").textContent = preview.name;
-    $("ready-description").textContent = preview.exercises.length + " תרגילים · מסמנים כל סט אחרי הביצוע, בקצב שלכם.";
+    $("ready-description").textContent = preview.exercises.length + " תרגילים · מסמנים כל סט אחרי הביצוע, בקצב שלכם." +
+      (requested.exerciseIds.some(id => Object.hasOwn(LIBRARY,id)) ? " סדר התרגילים נקבע לפי הבחירה שלכם." : "");
     return;
   }
   if (workout.finishedAt) { renderSummary(); return; }

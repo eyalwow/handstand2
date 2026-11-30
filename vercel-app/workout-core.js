@@ -5,15 +5,27 @@ export const TRAINING_KEY = "handstand-lab-training-ui-v1";
 const validDate = value => typeof value === "string" && Number.isFinite(Date.parse(value));
 const validSelection = (items, id) => items.some(item => item.id === id);
 
-export function createWorkout({goal="handstand", level="beginner", day="A", exerciseId=null} = {}, now=Date.now(), id=globalThis.crypto.randomUUID()) {
+export function createWorkout({goal="handstand", level="beginner", day="A", exerciseId=null, exerciseIds=null, customName=""} = {}, now=Date.now(), id=globalThis.crypto.randomUUID()) {
   if (!validSelection(GOALS,goal)) goal = "handstand";
   if (!validSelection(LEVELS,level)) level = "beginner";
   const plan = generatePlan(goal,level);
   const workout = plan.find(item => item.id === day) || plan[0];
-  const single = exerciseId && Object.hasOwn(LIBRARY,exerciseId) ? LIBRARY[exerciseId] : null;
-  const list = single ? [{id:exerciseId,sets:3,target:single.unit==="sec"?"10–20 שניות":"6–10",rest:75}] : workout.list;
+  const selectedIds = Array.isArray(exerciseIds)
+    ? [...new Set(exerciseIds.filter(id => typeof id === "string" && Object.hasOwn(LIBRARY,id)))].slice(0,8)
+    : [];
+  const selectedList = selectedIds.map(id => {
+    const prescribed = plan.find(item => item.id === workout.id)?.list.find(item => item.id === id) ??
+      plan.flatMap(item => item.list).find(item => item.id === id);
+    if (prescribed) return {...prescribed};
+    const info = LIBRARY[id];
+    return {id,sets:3,target:info.unit === "sec" ? "10–20 שניות" : "6–10",rest:75};
+  });
+  const custom = selectedList.length > 0;
+  const single = !custom && exerciseId && Object.hasOwn(LIBRARY,exerciseId) ? LIBRARY[exerciseId] : null;
+  const list = custom ? selectedList : single ? [{id:exerciseId,sets:3,target:single.unit==="sec"?"10–20 שניות":"6–10",rest:75}] : workout.list;
+  const name = custom ? (typeof customName === "string" && customName.trim() ? customName.trim().slice(0,48) : "האימון האישי שלי") : single ? single.name : workout.name;
   return {
-    version:1, id, goal, level, day:workout.id, name:single ? single.name : workout.name,
+    version:1, id, goal, level, day:workout.id, name,
     startedAt:new Date(now).toISOString(), finishedAt:null, currentExercise:0, restEndsAt:null, restPausedRemaining:null,
     exercises:list.map(item => ({...item, completed:Array(item.sets).fill(false), setValues:Array(item.sets).fill(null)}))
   };

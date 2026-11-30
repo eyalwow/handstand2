@@ -11,7 +11,9 @@ const byId = id => document.getElementById(id);
 const dateFormatter = new Intl.DateTimeFormat("he-IL", {day:"numeric", month:"long", year:"numeric"});
 let data = {goal:"handstand", level:"beginner", day:"A", sessions:[]};
 let storageWritable = true;
+let workoutAvailability = "available";
 const selected = new Set();
+const customSelected = new Set();
 const selectedKey = id => [data.goal, data.level, data.day, id].join(":");
 try {
   const raw = localStorage.getItem(KEY);
@@ -46,17 +48,23 @@ function persist(record) {
 }
 function renderWorkoutLink() {
   const link = byId("start-workout");
+  workoutAvailability = "available";
   link.href = "./workout.html?" + new URLSearchParams({start:"1",goal:data.goal,level:data.level,day:data.day}).toString();
   link.textContent = "התחלת אימון";
   byId("launch-workout-description").textContent = (generatePlan(data.goal,data.level).find(item=>item.id===data.day)?.name || "התוכנית שלך") + " · ההתקדמות נשמרת במכשיר";
   try {
     const active = readWorkout(localStorage);
     if (active && !active.finishedAt) {
+      workoutAvailability = "active";
       link.href = "./workout.html";
       link.textContent = "המשך האימון השמור";
       byId("launch-workout-description").textContent = active.name + " · אימון שהתחלת וטרם סיימת";
     }
-  } catch { /* The workout page explains storage errors without replacing saved data. */ }
+  } catch {
+    workoutAvailability = "unknown";
+    byId("launch-workout-description").textContent = "לא ניתן לבדוק אימון שמור. פתחו את מסך האימון כדי לבדוק את מצב האחסון.";
+  }
+  updateCustomWorkout();
 }
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -73,6 +81,42 @@ function fillSelect(id, options, value) {
   }
   select.value = value;
 }
+function updateCustomWorkout() {
+  const count = customSelected.size;
+  const order = [...customSelected].map(id => LIBRARY[id].name);
+  const countLabel = byId("custom-selection-count");
+  countLabel.textContent = count ? count + " מתוך 8 תרגילים · סדר הביצוע: " + order.join(" ← ") : "בחרו לפחות תרגיל אחד כדי להתחיל.";
+  for (const checkbox of byId("custom-exercises").querySelectorAll("input[type=checkbox]")) {
+    checkbox.disabled = workoutAvailability !== "available" || (!checkbox.checked && count >= 8);
+  }
+  const start = byId("start-custom-workout");
+  start.disabled = count === 0 || workoutAvailability !== "available";
+  byId("custom-workout-status").textContent = workoutAvailability === "active"
+    ? "יש אימון פעיל. המשיכו אותו וסיימו לפני התחלת אימון חדש."
+    : workoutAvailability === "unknown" ? "לא ניתן לקרוא את האימון השמור, ולכן אי אפשר להתחיל אימון נוסף כרגע." : "";
+}
+function renderCustomExercises() {
+  const list = byId("custom-exercises");
+  for (const [id, exercise] of Object.entries(LIBRARY)) {
+    const row = element("div", undefined, "exercise custom-exercise");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.id = "custom-exercise-" + id;
+    input.checked = customSelected.has(id);
+    input.setAttribute("aria-label", "הוספת " + exercise.name + " לאימון האישי");
+    const label = document.createElement("label");
+    label.htmlFor = input.id;
+    label.append(element("strong", exercise.name), element("span", exercise.equipment + " · " + exercise.tip, "tip"));
+    input.addEventListener("change", () => {
+      if (input.checked && customSelected.size < 8) customSelected.add(id);
+      else customSelected.delete(id);
+      updateCustomWorkout();
+    });
+    row.append(input,label);
+    list.append(row);
+  }
+  updateCustomWorkout();
+}
 fillSelect("goal", GOALS, data.goal);
 fillSelect("level", LEVELS, data.level);
 for (const id of ["goal", "level"]) byId(id).addEventListener("change", async event => {
@@ -80,6 +124,14 @@ for (const id of ["goal", "level"]) byId(id).addEventListener("change", async ev
   await withTrainingLock(() => persist());
   renderPlan();
 });
+byId("start-custom-workout").addEventListener("click", () => {
+  if (workoutAvailability !== "available" || !customSelected.size) return;
+  const params = new URLSearchParams({start:"1",goal:data.goal,level:data.level,day:data.day,
+    name:byId("custom-workout-name").value.trim().slice(0,48)});
+  for (const id of customSelected) params.append("exercise", id);
+  window.location.href = "./workout.html?" + params.toString();
+});
+renderCustomExercises();
 function renderPlan() {
   const plan = generatePlan(data.goal, data.level);
   const day = plan.find(item => item.id === data.day) || plan[0];

@@ -57,3 +57,14 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 @media(max-width:600px){.fitness-art--detail .fitness-art-frames,.fitness-art--workout .fitness-art-frames{grid-template-columns:1fr}.fitness-art--detail img,.workout-media .fitness-art img{height:240px}.fitness-art--card img{height:180px}}
 
 .fitness-art-frames:has(>div:only-child){grid-template-columns:1fr}
+.custom-workout>label{display:block;max-width:420px;margin:14px 0 4px}
+.custom-workout>label input{display:block;width:100%;margin-top:6px;padding:12px;background:#0e1410;border:1px solid #526052;color:var(--ink);border-radius:10px;font:inherit}
+.custom-exercises{margin-top:10px}
+.custom-exercise{gap:14px}
+.custom-exercise label{display:block;flex:1;cursor:pointer}
+.custom-exercise label strong{display:block}
+.custom-exercise label .tip{display:block;margin-top:3px}
+.custom-selection-count{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.custom-workout-start{width:100%;max-width:420px;padding:13px 18px;border:1px solid var(--lime);border-radius:11px;background:var(--lime);color:#11190b;font:inherit;font-weight:800;cursor:pointer}
+.custom-workout-start:disabled{opacity:.5;cursor:not-allowed}
+.custom-workout>label input:focus-visible,.custom-workout-start:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
