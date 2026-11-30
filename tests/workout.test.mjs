@@ -536,6 +536,25 @@ test("a double-click on manual workout logging saves one record and keeps the su
   assert.equal(ui.elements.save.disabled,false);
 });
 
+test("manual workout logging keeps the selection and retries after a storage quota failure", async () => {
+  const storage=new Storage();
+  const ui=trainingScreen(storage);
+  const checkbox=ui.elements.exercises.children[0].children[0];
+  checkbox.checked=true;
+  storage.failKey=core.TRAINING_KEY;
+  await ui.elements.save.fire("click");
+  assert.equal(ui.elements.save.disabled,false);
+  assert.equal(checkbox.checked,true);
+  assert.equal(core.readTraining(storage).sessions.length,0);
+  assert.match(ui.elements["save-status"].textContent,/לא הצלחנו לשמור/);
+
+  storage.failKey=null;
+  await ui.elements.save.fire("click");
+  assert.equal(core.readTraining(storage).sessions.length,1);
+  assert.equal(checkbox.checked,false);
+  assert.match(ui.elements["save-status"].textContent,/נשמר/);
+});
+
 test("exercise details open from an active workout and provide a return to the saved workout", () => {
   const ui=trainingScreen(new Storage(),"?exercise=wall");
   assert.equal(ui.elements["exercise-dialog"].open,true);
