@@ -547,6 +547,36 @@ test("weekly training activity groups saved sessions by local calendar day", () 
   assert.match(ui.elements["weekly-activity-summary"].textContent,/3 אימונים נשמרו בשבוע הזה/);
 });
 
+test("exercise progress shows the newest measured workout and best completed-set value", () => {
+  const storage=new Storage();
+  const record=(id,value,at,key)=>{
+    let workout=core.createWorkout({exerciseId:id},at,key);
+    workout=core.changeWorkout(workout,{type:"set-value",index:0,value},at+1000);
+    workout=core.changeWorkout(workout,{type:"set",index:0,done:true},at+2000);
+    workout=core.changeWorkout(workout,{type:"finish"},at+92000);
+    core.saveFinishedWorkout(storage,workout);
+  };
+  record("wall",18,now-172800000,"older-measure");
+  record("wall",15,now-86400000,"newer-measure");
+  const ui=trainingScreen(storage);
+  const cards=ui.elements["exercise-progress"].children;
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].children[0].textContent,LIBRARY.wall.name);
+  assert.match(cards[0].children[1].textContent,/באימון האחרון עם מדידה: 15 שניות · הערך הגבוה ביותר: 18 שניות/);
+  assert.match(cards[0].children[2].textContent,/2 אימונים עם מדידה/);
+});
+
+test("exercise progress omits unmeasured and incomplete sets", () => {
+  const storage=new Storage();
+  storage.setItem(core.TRAINING_KEY,JSON.stringify({sessions:[{
+    id:"incomplete-measure",date:new Date(now).toISOString(),name:"Unfinished attempt",exercises:["wall"],
+    setResults:[{id:"wall",completedSets:0,plannedSets:3,unit:"sec",values:[30,null,null]}]
+  }]}));
+  const ui=trainingScreen(storage);
+  assert.equal(ui.elements["exercise-progress"].children.length,1);
+  assert.match(ui.elements["exercise-progress"].children[0].textContent,/כשתזינו חזרות או שניות/);
+});
+
 test("training screen resumes active work, displays completed history, and preserves it when changing plans or logging legacy work", async () => {
   const storage=new Storage();
   const ui=trainingScreen(storage);

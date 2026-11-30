@@ -232,6 +232,7 @@ function renderProgress() {
     card.append(element("strong", String(number)), element("span", label));
     stats.append(card);
   }
+  renderExerciseProgress(sessions);
   const history = byId("history");
   history.replaceChildren();
   if (!sessions.length) history.append(element("p", "כשתשמרו אימון הוא יופיע כאן.", "empty"));
@@ -262,6 +263,43 @@ function renderProgress() {
     history.append(item);
   }
   renderAnalysisProgress();
+}
+function renderExerciseProgress(sessions) {
+  const area=byId("exercise-progress");
+  area.replaceChildren();
+  const records=new Map();
+  for(const session of sessions){
+    if(!Array.isArray(session.setResults))continue;
+    const measuredThisSession=new Set();
+    for(const result of session.setResults){
+      if(!result||!Object.hasOwn(LIBRARY,result.id)||!Array.isArray(result.values)||!Number.isInteger(result.completedSets)||result.completedSets<1||measuredThisSession.has(result.id))continue;
+      const info=LIBRARY[result.id];
+      if(result.unit!==info.unit)continue;
+      const values=result.values.filter(value=>Number.isInteger(value)&&value>=1&&value<=1000);
+      if(!values.length||values.length>result.completedSets)continue;
+      measuredThisSession.add(result.id);
+      const latest=Math.max(...values);
+      const prior=records.get(result.id);
+      if(prior){
+        prior.best=Math.max(prior.best,latest);
+        prior.sessions++;
+      }else records.set(result.id,{latest,best:latest,sessions:1,date:session.date,info});
+    }
+  }
+  if(!records.size){
+    area.append(element("p","כשתזינו חזרות או שניות לצד סט שהושלם, המדידות יופיעו כאן.","empty"));
+    return;
+  }
+  for(const record of records.values()){
+    const unit=record.info.perSide
+      ? record.info.unit==="sec"?"שניות לכל צד":"חזרות לכל רגל"
+      : record.info.unit==="sec"?"שניות":"חזרות";
+    const item=element("article",undefined,"exercise-progress-item");
+    item.append(element("strong",record.info.name));
+    item.append(element("p","באימון האחרון עם מדידה: "+record.latest+" "+unit+" · הערך הגבוה ביותר: "+record.best+" "+unit));
+    item.append(element("p",record.sessions+" "+(record.sessions===1?"אימון עם מדידה":"אימונים עם מדידה")+" · "+dateFormatter.format(new Date(record.date)),"exercise-progress-date"));
+    area.append(item);
+  }
 }
 function renderAnalysisProgress() {
   const area = byId("analysis-progress");
