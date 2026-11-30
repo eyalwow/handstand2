@@ -1,3 +1,4 @@
+import {illustrationSlugs} from './exercise-media.js';
 // Premium Fitness Anatomy — MOVALYT. Only reviewed, local assets may render.
 import { ANALYSIS_CATALOG } from './analysis-catalog.js';
 export const MEDIA_STYLE = 'Premium Fitness Anatomy — MOVALYT';
@@ -57,10 +58,16 @@ export function analysisMediaFigure(id, {motion=false}={}) {
   const asset=ANALYSIS_MEDIA[id],media=approvedMedia(asset);
   function showPlaceholder(){
     const mark=document.createElement('span');mark.className='anatomy-monogram';mark.textContent='—';mark.setAttribute('aria-hidden','true');
-    const caption=document.createElement('figcaption');caption.textContent='איור בהכנה';figure.replaceChildren(mark,caption);
+    const caption=document.createElement('figcaption');caption.textContent='לתרגיל הזה יש הנחיה כתובה';figure.replaceChildren(mark,caption);
   }
   if(!media){
-    showPlaceholder();
+    const exercise=ANALYSIS_CATALOG.find(x=>x.id===id);
+    const slug=exercise?.source==='training'&&illustrationSlugs[exercise.name];
+    if(slug){
+      const img=document.createElement('img');img.alt=exercise.name;img.loading='lazy';img.src='./assets/exercises/'+slug+'/frame-1.svg';
+      const credit=document.createElement('figcaption');credit.textContent='Workout Guide / Everkinetic · CC BY-SA 4.0';
+      figure.append(img,credit);
+    }else showPlaceholder();
     return figure;
   }
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -71,7 +71,7 @@ const rect = element => { const r=element.getBoundingClientRect(); return {x:r.x
       }
       await p.evaluate(()=>document.documentElement.style.fontSize='100%');
       await p.locator('#librarySearch').fill('zzzzzz');assert.equal(await p.locator('#catalogCount').innerText(),'0 התאמות');
-      await p.locator('#librarySearch').fill('front lever');assert.equal(await p.locator('#catalogCount').innerText(),'התאמה אחת');
+      await p.locator('#librarySearch').fill('front lever');assert.equal(await p.locator('#catalogCount').innerText(),'2 התאמות');
       await p.locator('#librarySearch').fill('');await p.locator('#libraryFilter').selectOption('supported');
       assert.equal(await p.locator('#catalogCount').innerText(),'2 התאמות');
       await p.locator('#libraryFilter').selectOption('skills');

@@ -271,3 +271,8 @@ body[data-screen=catalog] #catalogGrid .anatomy-media img{max-height:110px;width
  .workout-page #exercise-name{font-size:1.375rem;margin-block:6px}
  .workout-page .prescription{margin-block:8px}
 }
+
+#attemptFrame{display:block;width:100%;height:auto;max-height:46svh;object-fit:contain;background:#101310;border-radius:12px}
+#exercise-detail-content img{max-width:100%;height:auto}
+body[data-screen] .history-entry.observation{grid-template-columns:minmax(0,1fr) auto}
+body[data-screen="onboarding"] .app-nav{display:none!important}

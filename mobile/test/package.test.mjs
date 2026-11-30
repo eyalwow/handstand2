@@ -18,7 +18,7 @@ test('native package preserves athlete engine, measurement and coaching code', a
     assert.ok(manifest.modules.some(m => m.file === required && m.adapter === 'identical'));
   }
   const files = await readdir(resolve(mobileRoot, 'www'));
-  assert.ok(!files.some(f => /^(api|training|workout|vercel|design-review)/.test(f)));
+  assert.ok(!files.some(f => /^(api|vercel|design-review)/.test(f)));
   assert.ok(!files.includes('coach.js'));
 });
 
@@ -71,11 +71,19 @@ test('native privacy configuration scopes video selection and preserves RTL/safe
   for (const key of ['NSCameraUsageDescription','NSMicrophoneUsageDescription','NSPhotoLibraryUsageDescription']) assert.ok(ios.includes(key));
 });
 
-test('fitness presentation is packaged without unavailable web training routes', async () => {
+test('fitness presentation is packaged with local training and workout routes', async () => {
   assert.equal(await text('www/fitness.css'), await readFile(resolve(sourceRoot, 'fitness.css'), 'utf8'));
   assert.equal(await text('www/fitness-ui.js'), await readFile(resolve(sourceRoot, 'fitness-ui.js'), 'utf8'));
   const html = await text('www/index.html');
   assert.doesNotMatch(html, /<a\b[^>]*data-web-only/);
-  assert.doesNotMatch(html, /href="\.\/training\.html/);
+  assert.match(html, /href="\.\/training\.html/);
+  for(const page of ["training","workout"])assert.match(await text("www/"+page+".html"), /connect-src 'self' blob:/);
+  assert.match(await text("www/workout.html"), /id="pause-rest"/);
+  const workoutUI = await text("www/workout-ui.js");
+  assert.match(workoutUI, /restPausedRemaining/);
+  assert.match(workoutUI, /type:"set-value"/);
+  assert.match(workoutUI, /setValues/);
+  assert.match(await text("www/training-core.js"), /perSide:true/);
+  assert.match(await text("www/workout.css"), /\.set-row/);
   assert.match(html, /href="#catalog"/);
 });

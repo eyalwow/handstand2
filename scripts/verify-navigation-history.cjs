@@ -23,7 +23,7 @@ const root=resolve(option('--source',resolve(__dirname,'..'))),out=resolve(optio
      if(!apply()){const o=new MutationObserver(()=>{if(apply())o.disconnect()});o.observe(document,{childList:true,subtree:true})}
     },scale);
     const wait=async screen=>{await p.waitForFunction(s=>s==='training'?location.pathname.endsWith('training.html'):document.body.dataset.screen===s,screen);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(150)};
-    const move=async(direction,screen)=>{await p.evaluate(d=>history[d](),direction);await wait(screen)};
+    const move=async(direction,screen)=>{await p.evaluate(d=>{setTimeout(()=>history[d](),0)},direction);await wait(screen)};
     const snap=()=>p.evaluate(()=>({y:scrollY,doc:performance.timeOrigin,query:document.querySelector('#librarySearch')?.value,filter:document.querySelector('#libraryFilter')?.value,sort:document.querySelector('#librarySort')?.value,open:document.querySelector('#catalogOptions')?.open,id:history.state?.movalytScrollEntry,persisted:window.navigationQA?.some(e=>e.persisted)}));
     const same=(before,after,label)=>{assert(Math.abs(before.y-after.y)<=1,label+' scroll');for(const k of['query','filter','sort','open','id'])assert.equal(after[k],before[k],label+' '+k)};
     const record=(kind,before,after)=>{report.cases.push({bfcache,width,height,scale,kind,before,after});if(after.persisted)report.persistedReturns++};

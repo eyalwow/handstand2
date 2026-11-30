@@ -15,12 +15,15 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Check AI module syntax
         run: node --check preview/ai-feedback.js
+      - name: Check coach report module syntax
+        run: node --check preview/coach-report.js
       - name: Check Vercel modules
         run: |
           node --check vercel-app/analysis-history.js

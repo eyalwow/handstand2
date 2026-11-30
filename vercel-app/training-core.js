@@ -11,7 +11,7 @@ export const LEVELS=[
  {id:"advanced",label:"מתקדם"}
 ];
 export const LIBRARY={
- plancheLean:{name:"הטיית פלאנץ׳",focus:"push",equipment:"רצפה",tip:"מעמידת פלאנק על ידיים ישרות, הטו כתפיים לפנים בהדרגה. שמרו גוף ישר ואצבעות רגליים על הרצפה, בטווח ללא כאב.",unit:"sec"},
+ plancheLean:{name:"הטיית פלאנץ׳",focus:"push",equipment:"רצפה",tip:"מעמידת פלאנק על ידיים ישרות, הטו כתפיים לפנים בהדרגה. שמרו גוף ישר ואצבעות רגליים על הרצפה, בטווח ללא כאב.",unit:"sec",defaultTarget:"10–15 שניות",defaultRest:90},
  wrist:{name:"חימום כפות ידיים",focus:"mobility",equipment:"רצפה",tip:"תנועות קטנות ללא כאב; להעמיס בהדרגה.",unit:"sec"},
  wall:{name:"עמידת ידיים עם הפנים לקיר",focus:"skill",equipment:"קיר",tip:"השאר מקום לירידה בטוחה; דחוף גבוה ושמור צלעות פנימה.",unit:"sec"},
  wallKick:{name:"עליות נשלטות ליד קיר",focus:"skill",equipment:"קיר",tip:"בעט בעדינות עם רגל מובילה; לא להיכנס לעמידה כשאין דרך לרדת.",unit:"reps"},
@@ -29,14 +29,30 @@ export const LIBRARY={
  dipAssisted:{name:"דיפס עם תמיכת רגליים",focus:"push",equipment:"מקבילים",tip:"אל תרד עמוק יותר מטווח הכתפיים הנוח.",unit:"reps"},
  dip:{name:"דיפס",focus:"push",equipment:"מקבילים",tip:"כתפיים בשליטה, בלי עומס כאב או עומק מוגזם.",unit:"reps"},
  squat:{name:"סקוואט משקל גוף",focus:"legs",equipment:"רצפה",tip:"ברכיים נעות בכיוון אצבעות הרגליים; שלוט בירידה.",unit:"reps"},
- lunge:{name:"מכרע לאחור",focus:"legs",equipment:"רצפה",tip:"שמור יציבות וצלול לטווח שנוח לברכיים.",unit:"reps"},
- split:{name:"סקוואט מפוצל",focus:"legs",equipment:"רצפה",tip:"עקוב אחר יישור הברך ובצע לאט.",unit:"reps"},
+ lunge:{name:"מכרע לאחור",focus:"legs",equipment:"רצפה",tip:"שמור יציבות וצלול לטווח שנוח לברכיים.",unit:"reps",perSide:true},
+ split:{name:"סקוואט מפוצל",focus:"legs",equipment:"רצפה",tip:"עקוב אחר יישור הברך ובצע לאט.",unit:"reps",perSide:true},
  calf:{name:"עליות תאומים",focus:"legs",equipment:"מדרגה בטוחה / רצפה",tip:"עלה ורד בקצב מבוקר; אפשר להיתמך.",unit:"reps"},
  bridge:{name:"גשר ישבן",focus:"legs",equipment:"רצפה",tip:"כווץ ישבן בלי להקשת את הגב התחתון.",unit:"reps"},
  superman:{name:"הרמות גב עדינות",focus:"core",equipment:"רצפה",tip:"טווח קצר ונוח, בלי מתח בצוואר.",unit:"reps"},
  hangingKnee:{name:"הרמות ברכיים בתלייה",focus:"core",equipment:"מתקן מתח",tip:"בלי תנופה, עם הורדה איטית.",unit:"reps"},
  shoulder:{name:"תנועתיות כתפיים לקיר",focus:"mobility",equipment:"קיר",tip:"תנועה איטית ללא כאב; אל תכפה טווח.",unit:"sec"},
- sidePlank:{name:"פלאנק צד",focus:"core",equipment:"רצפה",tip:"אגן בגובה אחיד, נשימה רגילה.",unit:"sec"}
+ sidePlank:{name:"פלאנק צד",focus:"core",equipment:"רצפה",tip:"אגן בגובה אחיד, נשימה רגילה.",unit:"sec",perSide:true},
+ highPlank:{name:"פלאנק גבוה",focus:"core",equipment:"רצפה",tip:"דחפו את הרצפה, שמרו אגן יציב ונשמו לאורך ההחזקה.",unit:"sec",defaultTarget:"15–30 שניות"},
+ activeHang:{name:"תלייה פעילה",focus:"pull",equipment:"מתקן מתח",tip:"תלו על מוט יציב, משכו כתפיים מעט מטה והשאירו מרפקים ישרים.",unit:"sec",defaultTarget:"10–20 שניות",defaultRest:90},
+ wallBackHandstand:{name:"עמידת ידיים עם הגב לקיר",focus:"skill",equipment:"קיר",tip:"בעטו בעדינות לעמידה מול הקיר והחזירו רגל אחת בכל פעם. שמרו דרך ירידה פנויה.",unit:"sec",defaultTarget:"5–10 שניות",defaultRest:90},
+ toePullWall:{name:"ניתוק אצבעות מקיר עם הפנים לקיר",focus:"skill",equipment:"קיר",tip:"נתקו רגל אחת מעט מהקיר והחזירו בשקט. שמרו מרחב ודרך ירידה פנויה.",unit:"reps",defaultTarget:"3–5",defaultRest:90},
+ handstandWeightShift:{name:"העברת משקל בעמידת ידיים ליד קיר",focus:"skill",equipment:"קיר",tip:"העבירו מעט משקל ליד אחת והחזירו למרכז לפני החלפת הצד.",unit:"reps",defaultTarget:"3–5",defaultRest:90},
+ freeHandstand:{name:"עמידת ידיים חופשית",focus:"skill",equipment:"רצפה",tip:"פנו מרחב והשתמשו רק בדרך ירידה מוכרת. נסו החזקות קצרות ועצרו לפני אובדן שליטה.",unit:"sec",defaultTarget:"1–3 שניות",defaultRest:120},
+ plancheTuck:{name:"החזקת טאק פלאנץ׳",focus:"push",equipment:"מקבילונים",tip:"עלו לתמיכה יציבה, הטו כתפיים קדימה וכנסו ברכיים רק כשהמרפקים נשארים ישרים.",unit:"sec",defaultTarget:"3–5 שניות",defaultRest:120},
+ plancheAdvTuck:{name:"החזקת טאק פתוח בפלאנץ׳",focus:"push",equipment:"מקבילונים",tip:"מרפקים ישרים ואגן יציב; פתחו את הטאק רק בטווח נשלט.",unit:"sec",defaultTarget:"3–5 שניות",defaultRest:120},
+ plancheSingleLeg:{name:"החזקת פלאנץ׳ רגל אחת",focus:"push",equipment:"מקבילונים",tip:"החזירו לטאק בין צד לצד. עצרו לפני שהאגן שוקע.",unit:"sec",perSide:true,defaultTarget:"2–4 שניות",defaultRest:120},
+ plancheStraddle:{name:"החזקת פלאנץ׳ סטרדל",focus:"push",equipment:"מקבילונים",tip:"שמרו מרפקים ישרים ופתחו רגליים רק בטווח שבו הגוף נשאר יציב.",unit:"sec",defaultTarget:"2–4 שניות",defaultRest:120},
+ plancheFull:{name:"החזקת פלאנץ׳ מלא",focus:"push",equipment:"מקבילונים",tip:"החזקה מתקדמת מאוד; נדרשים שליטה בשלבים הקודמים ומרחב בטוח.",unit:"sec",defaultTarget:"1–3 שניות",defaultRest:150},
+ frontLeverTuck:{name:"החזקת טאק פרונט לבר",focus:"pull",equipment:"מתקן מתח",tip:"מתלו באופן פעיל, הרימו אגן לטאק בלי תנופה והורידו בשליטה.",unit:"sec",defaultTarget:"3–5 שניות",defaultRest:120},
+ frontLeverAdvTuck:{name:"החזקת טאק פתוח פרונט לבר",focus:"pull",equipment:"מתקן מתח",tip:"פתחו ירכיים בהדרגה, בלי תנופה ובלי להוריד את האגן.",unit:"sec",defaultTarget:"3–5 שניות",defaultRest:120},
+ frontLeverSingleLeg:{name:"החזקת רגל אחת פרונט לבר",focus:"pull",equipment:"מתקן מתח",tip:"החליפו רגל לאחר חזרה לטאק יציב. הימנעו מפיתול בגו.",unit:"sec",perSide:true,defaultTarget:"2–4 שניות",defaultRest:120},
+ frontLeverStraddle:{name:"החזקת סטרדל פרונט לבר",focus:"pull",equipment:"מתקן מתח",tip:"פתחו רגליים בהדרגה ושמרו את הגו בשליטה ללא תנופה.",unit:"sec",defaultTarget:"2–4 שניות",defaultRest:120},
+ frontLeverFull:{name:"החזקת פרונט לבר מלא",focus:"pull",equipment:"מתקן מתח",tip:"התקדמות מתקדמת מאוד; שמרו מרחב פנוי וחזרו לטאק לפני אובדן שליטה.",unit:"sec",defaultTarget:"1–3 שניות",defaultRest:150}
 };
 const ex=(id,sets,reps,rest=75)=>({id,sets,target:reps,rest});
 const W={

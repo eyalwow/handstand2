@@ -1,0 +1,421 @@
+/* Application surfaces. The accent signals an action, selection, or a recorded value. */
+:root {
+  --fit-bg: #101214;
+  --fit-panel: #191c1f;
+  --fit-raised: #22262a;
+  --fit-line: #383e43;
+  --fit-ink: #f4f5f2;
+  --fit-muted: #afb7bd;
+  --fit-lime: #ceef71;
+  --fit-amber: #edc082;
+  --fit-radius: 10px;
+  --fit-nav: 66px;
+  --product-space: clamp(16px, 4vw, 32px);
+  --product-action: #182107;
+}
+body[data-screen] .app-nav, body.training-page .app-nav {
+  inset-inline: 0;
+  bottom: 0;
+  max-width: none;
+  min-height: 62px;
+  padding: 0 max(10px, calc((100vw - 760px) / 2)) env(safe-area-inset-bottom);
+  gap: 0;
+  border: 0;
+  border-block-start: 1px solid var(--fit-line);
+  border-radius: 0;
+  background: var(--fit-bg);
+  box-shadow: none;
+}
+body[data-screen] .app-nav a, body.training-page .app-nav a {
+  border-radius: 0;
+  min-height: 60px;
+  border-block-start: 2px solid transparent;
+}
+body[data-screen] .app-nav a[aria-current=page], body.training-page .app-nav a[aria-current=page] {
+  background: transparent;
+  border-color: var(--fit-lime);
+  color: var(--fit-lime);
+}
+body[data-screen] :is(.primary,.secondary,.icon-button) { border-radius: var(--fit-radius); box-shadow: none; }
+body[data-screen] .primary { color: var(--product-action); background: var(--fit-lime); }
+body[data-screen] .secondary { background: var(--fit-panel); }
+body[data-screen] dialog {
+  border-radius: var(--fit-radius);
+  background: var(--fit-panel);
+  border-color: var(--fit-line);
+}
+body[data-screen] dialog::backdrop { background: #090b0cbd; backdrop-filter: none; }
+body[data-screen=home] #homeView { max-width: 1000px; }
+body[data-screen=home] #homeView .home-page { padding-inline: var(--product-space); }
+body[data-screen=home] #homeView .floating-header { margin: 0 0 28px; }
+.dashboard-title p, .section-caption {
+  font-size: .8125rem;
+  color: var(--fit-muted);
+  margin: 0 0 6px;
+}
+body[data-screen=home] #home-title { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 20px; }
+.dashboard-grid { display: grid; gap: 22px; }
+body[data-screen=home] #homeView .home-hero {
+  display: block;
+  padding: var(--product-space);
+  border: 0;
+  border-inline-start: 3px solid var(--fit-lime);
+  border-radius: var(--fit-radius);
+  background: var(--fit-panel);
+  margin: 0;
+  min-height: 0;
+}
+.home-hero h2 { margin: 0; font-size: 1.38rem; }
+#home-workout-meta { color: var(--fit-muted); margin: 8px 0 14px; }
+#home-workout-exercises { margin: 0 0 16px; padding: 0; list-style: none; }
+#home-workout-exercises li {
+  padding: 8px 0;
+  border-block-start: 1px solid var(--fit-line);
+  font-size: .9rem;
+}
+#home-workout-start { display: flex; justify-content: center; width: 100%; }
+.dashboard-section {
+  display: flow-root;
+  border-block-start: 1px solid var(--fit-line);
+  padding-block: 16px;
+  text-align: start;
+}
+.dashboard-section h2 { margin: 0 0 5px; font-size: 1.1rem; }
+.dashboard-section p { margin: 0; font-size: .9rem; color: var(--fit-muted); }
+body[data-screen=home] #homeView .dashboard-section .home-photo {
+  float: inline-end;
+  width: 65px;
+  max-width: 65px;
+  height: 80px;
+  margin-inline-start: 12px;
+  mix-blend-mode: normal;
+}
+body[data-screen=home] #homeView .home-primary {
+  display: inline-flex;
+  justify-content: center;
+  width: auto;
+  min-height: 46px;
+  margin-block-start: 12px;
+  padding: 8px 12px;
+  border-radius: var(--fit-radius);
+}
+.dashboard-grid .quiet-link, body[data-screen=home] #homeView .home-recent > .quiet-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--fit-lime);
+  font-size: .9rem;
+}
+body[data-screen=home] #homeView .home-recent { padding-inline: 0; margin: 0; }
+#aboutDialog > img { display: none; }
+#aboutDialog .cloud-choice { border: 0; padding-inline: 0; }
+body[data-screen=onboarding] .welcome-copy h1 { font-size: clamp(1.95rem, 5vw, 3rem); line-height: 1.15; }
+body[data-screen=onboarding] .welcome-copy p { max-width: 30ch; }
+body[data-screen=onboarding] :is(.onboard-body h1,.onboard-step h1) { letter-spacing: normal; }
+body[data-screen=onboarding] .finish-art { display: none; }
+@media (min-width: 760px) {
+  .dashboard-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; }
+  body[data-screen=home] #homeView .home-recent { margin-block-start: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button,a,input,select,summary) { transition: none; }
+}
+.home-best { display: block; margin-block-start: 8px; color: var(--fit-ink); }
+
+/* Training uses full-width sections. The builder gets its own two-column grid. */
+body.training-page, body.workout-page {
+  padding-block-start: max(16px, env(safe-area-inset-top));
+}
+.training-page .shell { display: block; max-width: 1000px; }
+.training-page .header, .workout-page .header {
+  border-block-end: 1px solid var(--fit-line);
+  padding-block-end: 12px;
+  margin-block-end: 18px;
+}
+:is(.training-page,.workout-page) .brand-copy small { display: none; }
+:is(.training-page,.workout-page) .brand-mark {
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+:is(.training-page,.workout-page) .panel {
+  border: 0;
+  border-block-start: 1px solid var(--fit-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 22px 0;
+}
+.training-page .training-launch { border: 0; padding-block: 6px 12px; }
+.training-page .training-launch h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); }
+.training-page .start-workout { max-width: 24rem; border-radius: var(--fit-radius); }
+.training-page .training-shortcuts {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.training-page .training-shortcuts a {
+  background: transparent;
+  border: 0;
+  border-block-end: 1px solid var(--fit-line);
+  border-radius: 0;
+  text-align: center;
+  padding-inline: 2px;
+  color: var(--fit-muted);
+}
+.training-page .training-shortcuts a:hover { border-color: var(--fit-lime); color: var(--fit-ink); }
+.training-page :is(select,input[type=search],input[type=text]), .workout-page select {
+  background: var(--fit-panel);
+  border-color: var(--fit-line);
+  border-radius: var(--fit-radius);
+}
+.builder-grid { display: grid; gap: 20px; }
+.builder-grid > * { min-width: 0; }
+.builder-grid input[type=text] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-block-start: 6px;
+  padding: 10px;
+  border: 1px solid var(--fit-line);
+  color: var(--fit-ink);
+}
+.training-page .custom-exercises {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-block-size: min(42vh, 320px);
+  padding: 0 10px;
+  background: var(--fit-panel);
+  border: 1px solid var(--fit-line);
+  border-radius: var(--fit-radius);
+}
+.training-page .custom-exercise { padding-block: 8px; }
+.training-page .custom-exercise label { min-height: 44px; }
+.training-page .custom-exercise input { margin-block: 8px 0; }
+.training-page .custom-workout-order { list-style: none; padding: 0; counter-reset: order; }
+.custom-order-item { counter-increment: order; }
+.custom-order-item strong::before {
+  content: counter(order);
+  display: inline-block;
+  margin-inline-end: 8px;
+  color: var(--fit-muted);
+  font-variant-numeric: tabular-nums;
+}
+.training-page .custom-order-controls button { min-width: 44px; min-height: 44px; }
+.training-page .custom-workout-start { border-radius: var(--fit-radius); min-height: 50px; }
+.training-page .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.training-page .stat, .workout-page #summary .stat {
+  padding: 10px 4px;
+  border: 0;
+  border-block-start: 1px solid var(--fit-line);
+  border-radius: 0;
+  background: transparent;
+}
+.training-page .stat + .stat { border-inline-start: 1px solid var(--fit-line); padding-inline-start: 8px; }
+.training-page .stat strong { font-size: 1.5rem; }
+.training-page :is(.exercise-progress-item,.analysis-progress) {
+  background: var(--fit-panel);
+  border-radius: var(--fit-radius);
+}
+.exercise-record-history { margin-block-start: 6px; font-size: .85rem; }
+.exercise-record-history ol { margin-block-start: 0; padding-inline-start: 22px; color: var(--fit-muted); }
+.training-page .activity-track { background: var(--fit-panel); border-color: var(--fit-line); border-radius: 4px; }
+.training-page .activity-bar { border-radius: 3px 3px 0 0; }
+
+.workout-page .workout-shell { max-width: 660px; }
+.workout-page #ready-exercises { padding-inline-start: 24px; margin-block: 16px; color: var(--fit-muted); }
+.workout-page #ready-exercises li { padding-block: 7px; border-block-end: 1px solid var(--fit-line); }
+.workout-page #workout-progress { height: 5px; }
+.workout-page #elapsed { border: 0; color: var(--fit-muted); }
+.workout-page #exercise-name { margin-block: 2px 5px; }
+.workout-page #prescription { margin-block-end: 16px; color: var(--fit-muted); }
+.workout-page .set-list { gap: 0; }
+.workout-page .set-row {
+  grid-template-columns: minmax(88px, 1fr) minmax(0, 1.5fr);
+  border-block-start: 1px solid var(--fit-line);
+  gap: 4px;
+  padding-block: 4px;
+}
+.workout-page .set-row:has(input:checked) { background: #ceef7110; }
+.workout-page :is(.set-choice,.set-measurement), .workout-page .set-choice:has(input:checked) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.workout-page .set-choice { justify-content: start; }
+.workout-page .set-measurement input {
+  min-height: 44px;
+  width: min(80px, 50%);
+  font-size: 1rem;
+  background: var(--fit-panel);
+  border-color: var(--fit-line);
+}
+.workout-page .rest-panel {
+  background: var(--fit-panel);
+  border: 0;
+  border-radius: var(--fit-radius);
+}
+.workout-page .rest-actions button { background: var(--fit-raised); border-color: var(--fit-line); }
+.workout-page .auto-rest { display: flex; align-items: center; gap: 8px; min-height: 44px; grid-column: 1 / -1; cursor: pointer; }
+.workout-page .auto-rest input { margin: 0; width: 20px; height: 20px; }
+.workout-page .workout-operations .exercise-navigation { gap: 8px; }
+.workout-page #finish-dialog { border-radius: var(--fit-radius); border-color: var(--fit-line); }
+@media (min-width: 760px) {
+  .builder-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
+}
+
+.training-page #library .library-list { gap: 0 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px),1fr)); }
+.training-page .library-card {
+  display: grid;
+  align-content: start;
+  border: 0;
+  border-block-start: 1px solid var(--fit-line);
+  border-radius: 0;
+  padding: 14px 0;
+  background: transparent;
+}
+.training-page .library-detail-button { justify-self: start; margin-block-start: 4px; border-radius: var(--fit-radius); }
+.training-page #exercise-dialog { border-radius: var(--fit-radius); background: var(--fit-panel); border-color: var(--fit-line); }
+.training-page #exercise-dialog .detail-head .kicker { color: var(--fit-muted); }
+.training-page #exercise-dialog .detail-meta span {
+  background: none;
+  color: var(--fit-muted);
+  padding: 0;
+}
+.training-page #exercise-dialog .detail-meta span + span::before { content: '·'; padding-inline-end: 6px; }
+.training-page #exercise-dialog h3 { font-size: .95rem; }
+.training-page #exercise-dialog .progression-path {
+  border-radius: 0;
+  border: 0;
+  border-block-start: 1px solid var(--fit-line);
+  padding-inline: 0;
+  background: none;
+}
+.training-page #exercise-dialog .detail-return {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--fit-radius);
+  border: 1px solid var(--fit-lime);
+  font: inherit;
+  font-weight: 600;
+}
+.training-page #exercise-dialog .detail-return:disabled { opacity: .55; }
+.workout-page .rest-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 82px), 1fr)); }
+.workout-page .rest-actions button { padding-inline: 6px; min-height: 46px; }
+.workout-page .workout-operations .exercise-navigation {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-block: 8px max(8px, env(safe-area-inset-bottom));
+  background: var(--fit-bg);
+}
+.workout-page:has(.set-measurement input:focus) .workout-operations .exercise-navigation { position: static; }
+
+/* Analysis keeps preparation, measured output and playback visually distinct. */
+body[data-screen=catalog] #catalogGrid { gap: 10px 16px; }
+body[data-screen=catalog] #catalogGrid .library-card {
+  border-radius: var(--fit-radius);
+  background: var(--fit-panel);
+}
+body[data-screen=catalog] #catalogGrid .library-card[data-availability=active] {
+  background: var(--fit-panel);
+  border-color: var(--fit-line);
+  border-inline-start: 3px solid var(--fit-lime);
+}
+body[data-screen=analyze] #uploadReview,
+body[data-screen=processing] .processing-card,
+body[data-screen=replay] :is(.player-surface,.playback-controls),
+body[data-screen=results] #holdSec {
+  border-radius: var(--fit-radius);
+}
+body[data-screen=results] .report-focus,
+body[data-screen=results] #advancedReport {
+  padding-inline: 0;
+  border: 0;
+  border-block-start: 1px solid var(--fit-line);
+  border-radius: 0;
+  background: transparent;
+}
+body[data-screen=results] #measurementNotice,
+body[data-screen=replay] #handstandTimingOnly {
+  border: 0;
+  border-inline-start: 3px solid var(--fit-amber);
+  border-radius: var(--fit-radius);
+  color: var(--fit-ink);
+  background: #25221d;
+}
+body[data-screen=replay] .playback-controls { padding: 12px; }
+body[data-screen] #historyView .history-entry {
+  border: 0;
+  border-block-start: 1px solid var(--fit-line);
+  border-radius: 0;
+  background: transparent;
+}
+.attempt-comparison { margin-block: 18px; border-block: 1px solid var(--fit-line); padding-block: 4px; }
+.attempt-comparison summary { cursor: pointer; font-weight: 600; align-content: center; }
+.attempt-comparison p { font-size: .875rem; color: var(--fit-muted); }
+.comparison-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: 12px; }
+.comparison-controls label { min-width: 0; font-size: .9rem; }
+.comparison-controls select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-block-start: 6px;
+  border: 1px solid var(--fit-line);
+  border-radius: var(--fit-radius);
+  padding: 6px;
+  background: var(--fit-panel);
+  color: var(--fit-ink);
+}
+#compare-output strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+#compare-output .comparison-controls > div { border-block-start: 1px solid var(--fit-line); padding-block-start: 8px; }
+
+/* Keep the tab rail aligned with the page at desktop and edge to edge on phones. */
+body[data-screen][data-screen] .app-nav, body.training-page .app-nav {
+  width: auto;
+  background: var(--fit-bg);
+}
+body[data-screen][data-screen] .app-nav a[aria-current=page] { background: transparent; }
+@media (max-width: 600px) {
+  html { scrollbar-gutter: auto; }
+}
+body[data-screen=onboarding] #onboardingWelcome:not([hidden]) {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  max-width: 700px;
+  min-height: min(620px, 100svh);
+  margin-inline: auto;
+  padding: max(12px, env(safe-area-inset-top)) var(--product-space) max(24px, env(safe-area-inset-bottom));
+  background: transparent;
+}
+body[data-screen=onboarding] #onboardingWelcome .floating-header {
+  position: static;
+  padding: 8px 0 14px;
+  border-block-end: 1px solid var(--fit-line);
+}
+body[data-screen=onboarding] #onboardingWelcome :is(.welcome-copy,.welcome-actions) {
+  position: static;
+  text-align: start;
+}
+body[data-screen=onboarding] #onboardingWelcome h1 {
+  font-size: clamp(1.9rem, 6vw, 3.15rem);
+  margin-block-start: 12px;
+  border-inline-start: 3px solid var(--fit-lime);
+  padding-inline-start: 14px;
+}
+body[data-screen=onboarding] #onboardingWelcome .welcome-copy p { font-size: 1rem; max-width: none; }
+.welcome-practice { margin: 0; }
+.welcome-practice > div { padding-block: 12px; border-block-start: 1px solid var(--fit-line); }
+.welcome-practice dt { font-weight: 600; }
+.welcome-practice dd { margin: 5px 0 0; color: var(--fit-muted); font-size: .9375rem; }
+body[data-screen=onboarding] #onboardingWelcome .welcome-actions .skip { color: var(--fit-muted); font-size: .9375rem; }
+#custom-draft-status:empty { display: none; }
+.training-page .custom-order-controls button:last-child { color: var(--fit-muted); }
+.training-page .custom-order-controls button:last-child:hover { color: var(--fit-ink); }
+
+/* Replay has its own screen. Place the measured result and feedback in the two report columns. */
+@media (min-width: 760px) {
+  body[data-screen=results] #out { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  body[data-screen=results] #holdSec { grid-column: 1; grid-row: 1; }
+  body[data-screen=results] #coachPanel { grid-column: 2; grid-row: 1; }
+}

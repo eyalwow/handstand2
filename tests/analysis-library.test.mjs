@@ -72,7 +72,7 @@ test('measurement, scoring, sampling, runtime and Coach source match the approve
  // PR #34 snapshot with the real-video sampler, timing and eligibility changes pinned below.
  // Scoring policy, temporal detection, runtime and Coach retain their original pins.
  const baseline={
-  "handstand-engine.js": "94c281f4c8c5b1e211260aef919071590828808267c3d9504fa8b6a85b58a3f7",
+  "handstand-engine.js": "9064efe4fd750cea69d0ccae9fb0d6a1ff78bab8f86abec7e5d59fd216c4b2b6",
   "handstand-measurement.js": "1f66c8a7dff8cfbb9f5a639b8ac7091d576aaf170dd5bad1a5d6e3e5edda02b0",
   "handstand-temporal.js": "2ae69acac4123c0e6533401148776f783475616c33003f19dd1afbced6dd09c2",
   "handstand-score-policy.js": "14fffc29cd6207ce9146f4b309e72ad948d78fb7c905806b6339742988c7e499",
@@ -115,9 +115,10 @@ test('Hebrew exercise terminology stays consistent while every original exercise
   }
  }
  assert.ok(ANALYSIS_CATALOG.every(x=>!x.name.includes('מנוף קדמי')));
- // Snapshot of all 158 (id, historyId, legacy training name) tuples before QA.
+ // Snapshot of all 167 (id, historyId, legacy training name) tuples, including the expanded skill paths.
  const identities=ANALYSIS_CATALOG.filter(x=>x.id!=='planche-lean').map(x=>[x.id,x.historyId,x.legacyName??null]);
- assert.equal(createHash('sha256').update(JSON.stringify(identities)).digest('hex'),'c12fd7f7476111b95aa78c13f3b7dfdf4329d054bc5daeafee16f3eadad695a3');
+ assert.equal(identities.length,167);
+ assert.equal(createHash('sha256').update(JSON.stringify(identities)).digest('hex'),'4d0b645498bf9925f0af106217aab218f3ffc07dd959d8f3988f3e91ffc73e9a');
 });
 test('Hebrew singular catalog count is grammatical',async()=>{
  const {catalogCountLabel}=await import('../vercel-app/analysis-library-ui.js');

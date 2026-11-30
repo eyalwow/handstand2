@@ -1,3 +1,4 @@
+import {normalizeSearch} from './exercise-library.js';
 import {exerciseEnglish,instructionsFor} from './analysis-copy.js';
 import {ANALYSIS_CATALOG,exerciseById} from './analysis-catalog.js';
 import {analysisFor,analysisAvailability,analysisAvailabilityLabel,variationsFor} from './analysis-registry.js';
@@ -37,16 +38,16 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
     const button=node('button',null,'library-card');button.type='button';button.dataset.exercise=x.id;
     button.append(variation?analysisMediaFigure(x.id):catalogArtwork(x.id));
     const content=node('span',null,'library-card-content');
-    content.append(node('span',x.difficulty,'library-difficulty'),node('strong',variation?x.variationLabel:x.name),node('span',exerciseEnglish(x),'library-english'),...(!variation?[node('span',x.measurement,'library-measurement')]:[]),node('span',analysisAvailability(x.id).status==='experimental'?'ניסיוני · ללא ציון':availabilityLabel(x),'library-status'));
+    content.append(node('span',x.difficulty,'library-difficulty'),node('strong',variation?x.variationLabel:x.name),node('span',exerciseEnglish(x),'library-english'),...(!variation?[node('span',analysisAvailability(x.id).status==='unavailable'?'הדרכת תרגיל':x.experimental||x.id==='front-lever'?'חלון החזקה אפשרי':x.measurement,'library-measurement')]:[]),node('span',analysisAvailability(x.id).status==='experimental'?'ניסיוני · ללא ציון':availabilityLabel(x),'library-status'));
     if(variation){button.setAttribute('aria-pressed',String(x.id===selected));button.onclick=()=>{if(choose(x.id)){renderVariations();$('variationGrid').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});}};}
     else {content.append(node('span',variationsFor(x.id).length?'בחירת וריאציה ←':'הנחיות ופרטים ←','library-action'));button.onclick=()=>open(x);}
     const availability=analysisAvailability(x.id);button.dataset.availability=availability.status;
     button.append(content);return button;
   }
   function renderCatalog(){
-    const query=$('librarySearch').value.trim().toLocaleLowerCase('he'),filter=$('libraryFilter').value;
+    const query=normalizeSearch($('librarySearch').value),filter=$('libraryFilter').value;
     const bases=ANALYSIS_CATALOG.filter(x=>!x.variation || x.id==='handstand');
-    const matches=bases.filter(x=>(!query || [x.name,x.english,x.category,x.equipment,...variationsFor(x.id).flatMap(v=>[v.name,v.english])].filter(Boolean).join(' ').toLocaleLowerCase('he').includes(query)) &&
+    const matches=bases.filter(x=>(!query || normalizeSearch([x.name,x.english,x.category,x.equipment,...variationsFor(x.id).flatMap(v=>[v.name,v.english])].filter(Boolean).join(' ')).includes(query)) &&
       (filter==='all'||(filter==='supported'?analysisAvailability(x.id).status!=='unavailable':filter==='training'?x.source==='training':x.source!=='training')));
     const sort=$('librarySort').value,order=['handstand','front-lever','planche','pull-up','muscle-up','dip','l-sit'];
     if(sort==='name')matches.sort((a,b)=>a.name.localeCompare(b.name,'he'));
@@ -78,25 +79,33 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
   }
   function renderGuide(){
     const x=exerciseById(selected),config=analysisFor(x.id,{allowExperimental:true});
-    $('guide-title').textContent='הנחיות צילום';
+    $('guide-title').textContent=config?'הנחיות צילום':'הדרכת תרגיל';
+    const guide=$('guideView'),details=guide.querySelector('.guide-more');
+    if(details.dataset.exercise!==x.id){
+      details.open=!config;
+      details.dataset.exercise=x.id;
+    }
+    $('guideChecklist').hidden=!config;
+    guide.querySelector('.filming-complete').hidden=!config;
     $('guideSelection').textContent=x.name;
     $('guideSelection').href=variationsFor(x.familyId).length?'#variations':'#catalog';
     if($('guideChecklist').dataset.checklistExercise!==x.id){
       for(const checkbox of $('guideChecklist').querySelectorAll('input'))checkbox.checked=false;
       $('guideChecklist').dataset.checklistExercise=x.id;
     }
-    $('guideWorkout').hidden=true; // Training remains available in its legacy routes, outside the analysis flow.
+    $('guideWorkout').hidden=x.id!=='planche-lean';
     $('guideEnglish').textContent=exerciseEnglish(x);
     $('guideInstructions').replaceChildren(...instructionsFor(x).map(text=>node('li',text)));
     $('guideBack').href=variationsFor(x.familyId).length?'#variations':'#catalog';
     $('guideArtwork').replaceChildren(presentationArtwork(x.id));
     $('guideView').dataset.availability=analysisAvailability(x.id).status;
-    $('guideDefinition').textContent=x.definition || 'צילום ברור הוא הבסיס למדידה שימושית.';
+    $('guideDefinition').textContent=x.variation?x.definition||'':'';
+    $('guideDefinition').hidden=!$('guideDefinition').textContent;
     $('guideAvailability').textContent=x.experimental?'ניסיוני · ללא ציון':availabilityLabel(x);
     $('guideFilming').textContent=x.filming;
     $('guideCriteria').replaceChildren(...x.criteria.map(text=>node('li',text)));
-    $('guideLimit').textContent=x.id==='handstand'?'זמן ההחזקה ומדד הטכניקה מוצגים בנפרד. הניתוח מבוסס על היטל דו־ממדי ותלוי באיכות המעקב; המדד אינו ציון מאמן מכויל.':x.experimental?'בדיקה ניסיונית בלבד. מנח הווריאציה, האחיזה והיעדר תמיכה אינם מאומתים אוטומטית. אין ציון טכניקה.':'מנוע ניתוח לתרגיל זה עדיין לא מומש ואומת. הנחיות אלה הן הכנה לצילום; כרגע לא ניתן להעלות סרטון לניתוח התרגיל.';
-    $('guideLimitDetail').textContent=$('guideLimit').textContent;
+    $('guideLimit').textContent=x.id==='handstand'?'זמן ההחזקה ומדד הטכניקה מוצגים בנפרד. הניתוח מבוסס על היטל דו־ממדי ותלוי באיכות המעקב; המדד אינו ציון מאמן מכויל.':x.experimental?'בדיקה ניסיונית בלבד. מנח הווריאציה, האחיזה והיעדר תמיכה אינם מאומתים אוטומטית. אין ציון טכניקה.':'התרגיל זמין לתרגול לפי ההנחיות. ניתוח וידאו עדיין אינו זמין.';
+    $('guideLimitDetail').hidden=true;
     if(x.experimental)$('guideLimit').textContent='בדיקה ניסיונית, ללא ציון. הווריאציה, האחיזה והיעדר תמיכה אינם מאומתים אוטומטית.';
     const button=$('guideAnalyze');button.disabled=!config;button.textContent=config?'להעלאת סרטון':'ניתוח עדיין לא זמין';
     $('guideHistory').textContent='היסטוריית הבחירה הזו';

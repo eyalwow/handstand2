@@ -1,0 +1,67 @@
+{
+  "runs": [
+    {
+      "name": "hold",
+      "cancel": false,
+      "outcome": "unreliable"
+    },
+    {
+      "name": "double",
+      "cancel": false,
+      "outcome": "unreliable",
+      "hold": {
+        "start": 4.04,
+        "end": 7.84,
+        "seconds": 3.8,
+        "startObserved": false,
+        "endObserved": false
+      }
+    },
+    {
+      "name": "exit",
+      "cancel": false,
+      "outcome": "unreliable",
+      "hold": {
+        "start": 0.04,
+        "end": 2.44,
+        "seconds": 2.4,
+        "startObserved": false,
+        "endObserved": false
+      }
+    },
+    {
+      "name": "pullup",
+      "cancel": false,
+      "outcome": "no-pose"
+    },
+    {
+      "name": "blank",
+      "cancel": false,
+      "outcome": "no-pose"
+    },
+    {
+      "name": "hold",
+      "cancel": true,
+      "outcome": "cancelled"
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "hold": {
+    "id": "a5d87379-5085-441d-9d81-2abba9a2a6c0",
+    "exerciseId": "handstand",
+    "variation": "standard",
+    "date": "2026-11-29T16:53:51.235Z",
+    "model": "handstand-v4-observed",
+    "evidence": [],
+    "hold": {
+      "start": 0.04,
+      "end": 3.84,
+      "seconds": 3.8,
+      "startObserved": false,
+      "endObserved": false
+    },
+    "scope": "hold"
+  },
+  "passed": true
+}

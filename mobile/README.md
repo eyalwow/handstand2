@@ -1,8 +1,6 @@
 # MOVALYT athlete — Capacitor preparation
 
-Native wrapper of `../vercel-app/index.html`. The website keeps its own deployment;
-this directory is never Vercel's web root. No Coach API, training/workout pages,
-server functions or credentials are copied into the native package.
+The athlete package includes the local analysis, training plan and active workout pages from `../vercel-app/`, their assets, and the pinned MediaPipe runtime and model. The Coach demo and server functions have separate entry points.
 
 - Capacitor **8.6.0**, Node **22+**, Android JDK21 / SDK36 (minimum API24).
 - iOS minimum15; macOS + **Xcode26+** needed to compile (local or cloud).

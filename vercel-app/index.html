@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="./premium-analysis.css" />
     <link rel="stylesheet" href="./analysis-experience.css" />
     <link rel="stylesheet" href="./fitness.css" />
+    <link rel="stylesheet" href="./product.css" />
   </head>
   <body>
     <svg
@@ -145,14 +146,6 @@
           class="onboard-step welcome"
           id="onboardingWelcome"
         >
-          <img
-            alt="צילום AI מקורי: ספורטאית מבצעת פרונט לבר בחדר כושר תעשייתי"
-            class="welcome-photo"
-            height="1536"
-            src="assets/campaign/front-lever.webp"
-            width="1024"
-          />
-          <div class="welcome-shade"></div>
           <header class="floating-header">
             <a
               aria-label="MOVALYT"
@@ -165,18 +158,16 @@
                 src="./assets/brand/movalyt-mark.svg"
                 width="34"
               /><span>MOVALYT</span></a
-            ><span class="micro-label">MOVE. ANALYZE. IMPROVE.</span>
+            >
           </header>
-          <div class="welcome-caption">
-            <span class="small-line"></span> פרונט לבר <span>· ניסיוני ללא ציון</span>
-          </div>
           <div class="welcome-copy">
-            <span class="eyebrow">כל תנועה מתחילה בהחלטה.</span>
-            <h1 id="welcome-title" tabindex="-1">
-              כל תנועה.<br /><em>יותר מדויקת.</em>
-            </h1>
-            <p>לראות את הטכניקה שלך.<br />להבין מה לשפר. להתקדם בביטחון.</p>
+            <h1 id="welcome-title" tabindex="-1">אימוני קליסטניקס</h1>
+            <p>בנו תוכנית, תעדו סטים ובדקו טכניקה בסרטון.</p>
           </div>
+          <dl class="welcome-practice">
+            <div><dt>אימון</dt><dd>תרגילים לפי רמה, יומן סטים וטיימר מנוחה.</dd></div>
+            <div><dt>ניתוח תנועה</dt><dd>צפייה בהחזקה ובהדגשת נקודות הגוף. הסרטון נשאר במכשיר.</dd></div>
+          </dl>
           <div class="welcome-actions">
             <button class="primary" id="welcomeStart" type="button">
               מתחילים<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
@@ -184,13 +175,13 @@
               </svg></button
             ><button class="skip" id="welcomeSkip" type="button">
               דלגו לאפליקציה</button
-            ><small>בלי הרשמה. בלי מנוי. מתחילים בעמידת ידיים.</small>
+            >
           </div>
         </section>
         <article id="onboardingGoals" class="onboard-step" hidden="">
           <div class="onboard-body">
-            <span class="eyebrow">הכיוון שלך</span>
-            <h1 tabindex="-1">לאן תרצה<br /><em>לקחת את התנועה?</em></h1>
+
+            <h1 tabindex="-1">מה מטרת התרגול שלך?</h1>
             <p class="subline">בחר מטרה שתלווה את התרגול שלך.</p>
             <fieldset id="goalChoices" class="goal-choices">
               <legend class="visually-hidden">בחירת מטרה</legend>
@@ -199,8 +190,8 @@
         </article>
         <article id="onboardingExercises" class="onboard-step" hidden="">
           <div class="onboard-body">
-            <span class="eyebrow">התרגול שלך</span>
-            <h1 tabindex="-1">מה היית רוצה<br /><em>לדייק או ללמוד?</em></h1>
+
+            <h1 tabindex="-1">מה תרצו לתרגל?</h1>
             <p class="subline">
               אפשר לבחור כמה תרגילים כתחומי עניין. כרגע ניתן לנתח עמידת ידיים
               ופרונט לבר בבדיקה ניסיונית ללא ציון; הניתוח לשאר התרגילים עדיין אינו זמין.
@@ -212,8 +203,8 @@
         </article>
         <article id="onboardingExplain" class="onboard-step" hidden="">
           <div class="onboard-body">
-            <span class="eyebrow">התנועה שלך, במבט חדש</span>
-            <h1 tabindex="-1">לראות את הפרטים.<br /><em>להבין מה לשפר.</em></h1>
+
+            <h1 tabindex="-1">איך ניתוח עובד</h1>
             <div class="explain-visual">
               <img
                 src="./assets/campaign/capture-handstand.webp"
@@ -260,16 +251,8 @@
         </article>
         <article id="onboardingFinish" class="onboard-step" hidden="">
           <div class="onboard-body">
-            <span class="eyebrow">מוכנים לניסיון הראשון</span>
-            <h1 tabindex="-1">הצעד הבא<br /><em>הוא שלך.</em></h1>
-            <div class="finish-art">
-              <img
-                src="./assets/campaign/planche.webp"
-                width="1024"
-                height="1536"
-                alt="צילום AI מקורי של פלאנץ׳"
-              /><span>פלאנץ׳ · ניתוח לא זמין</span>
-            </div>
+
+            <h1 tabindex="-1">העדפות התרגול שלך</h1>
             <p id="onboardingSummary" class="subline"></p>
             <div id="chosenInterests" class="interest-chips"></div>
             <div class="available-note">
@@ -301,20 +284,35 @@
             <a aria-label="MOVALYT" class="brand" href="#home"><img alt="" height="28" src="./assets/brand/movalyt-mark.svg" width="28" /><span>MOVALYT</span></a>
             <button aria-label="הגדרות ופרטיות" class="icon-button" id="aboutButton" type="button"><svg class="icon" aria-hidden="true"><use href="#i-gear"></use></svg></button>
           </header>
-          <div class="home-hero">
-            <div class="home-copy"><p class="eyebrow">מרחב התרגול שלך</p><h1 id="home-title" tabindex="-1">כל ניסיון הוא<br /><em>צעד קדימה.</em></h1>
-            <p>מבט על התנועה שלך. כיוון לתרגול הבא.</p></div>
-            <img class="home-photo" src="./assets/catalog/handstand-corrected.webp" width="720" height="720" alt="איור עמידת ידיים ישרה מאחור, ללא קיר" decoding="async" />
+          <div class="dashboard-title">
+            <p id="home-date"></p>
+            <h1 id="home-title" tabindex="-1">האימון שלי</h1>
           </div>
-          <a class="primary home-primary" href="#catalog">ניתוח ניסיון חדש<svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></a>
-          <p class="home-privacy">הסרטון נשאר במכשיר</p>
-          <div class="home-shortcuts" aria-label="כלים לתרגול">
-            <a data-web-only href="./training.html" class="shortcut-card"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><strong>האימון שלך</strong><span>תוכנית, סטים ומנוחה</span></a>
-            <a href="#catalog" class="shortcut-card"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h7v14H4zm9 0h7v14h-7z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><strong>קטלוג לניתוח</strong><span>תרגילים והנחיות צילום</span></a>
+          <div class="dashboard-grid">
+            <section class="home-hero" aria-labelledby="home-workout-name">
+              <p id="home-workout-label" class="section-caption">האימון הבא</p>
+              <h2 id="home-workout-name">התוכנית שלי</h2>
+              <p id="home-workout-meta"></p>
+              <ul id="home-workout-exercises"></ul>
+              <a id="home-workout-start" class="primary" href="./training.html">לתוכנית האימון</a>
+              <a class="quiet-link" href="./training.html#plan">שינוי תוכנית</a>
+            </section>
+            <div class="dashboard-side">
+              <section class="dashboard-section" aria-labelledby="home-analysis-title">
+                <img class="home-photo" src="./assets/catalog/handstand-corrected.webp" width="720" height="720" alt="" decoding="async" />
+                <h2 id="home-analysis-title">ניתוח תנועה</h2>
+                <p>בדיקת טכניקה וזמן החזקה מסרטון. הווידאו נשאר במכשיר.</p>
+                <a class="secondary home-primary" href="#catalog">בחירת תרגיל לניתוח</a>
+              </section>
+              <section class="dashboard-section" aria-labelledby="home-progress-title">
+                <h2 id="home-progress-title">התקדמות באימון</h2>
+                <p id="home-workout-progress"></p>
+                <a class="quiet-link" href="./training.html#progress-title">אימונים ומדידות שמורות</a>
+              </section>
+            </div>
           </div>
-          <div class="home-analysis-scope"><span class="scope-active">עמידת ידיים · זמן נצפה ומדד ניסיוני</span><span class="scope-experimental">פרונט לבר · ניסיוני ללא ציון</span></div>
+          <section aria-labelledby="recent-heading" class="home-recent dashboard-section"><h2 id="recent-heading">ניתוחים אחרונים</h2><div id="home-analysis-history"></div><a class="quiet-link" href="#history">כל הניתוחים</a></section>
         </div>
-        <section aria-labelledby="recent-heading" class="home-recent"><h2 id="recent-heading">הניתוח האחרון שלך</h2><div id="home-analysis-history"></div><a class="quiet-link" href="#history">כל הניתוחים ←</a></section>
       </section>
       <section id="catalogView" class="view catalog-view" hidden="">
         <span id="catalog"></span>
@@ -328,7 +326,7 @@
         </header>
         <div class="view-body">
           <span id="catalogCount" class="eyebrow"></span>
-          <p class="subline catalog-intro">הטכניקה מתחילה בבחירה הנכונה.</p>
+          <p class="subline catalog-intro">בחרו תרגיל עם ניתוח זמין או עיינו בהנחיות הצילום.</p>
           <p id="libraryNotice" class="storage-notice" role="status" hidden></p>
           <div class="library-tools">
             <label class="catalog-search"><span>חיפוש תרגיל בעברית או באנגלית</span><input id="librarySearch" type="search" placeholder="חיפוש תרגיל" autocomplete="off" /></label>
@@ -403,7 +401,7 @@
             <p id="exerciseFilming"></p>
             <label id="frontLeverConsent" hidden><input type="checkbox" id="frontLeverSideView" /> הסרטון צולם מהצד במצלמה קבועה. ברור לי שזה ניתוח ניסיוני, ללא ציון וללא אימות הווריאציה.</label>
             <span class="eyebrow">עמידת ידיים · ניתוח במכשיר</span>
-            <h2 id="upload-title">נתחיל מהתנועה שלך.</h2>
+            <h2 id="upload-title">בדיקת סרטון תרגול</h2>
             <p class="upload-description">צלמו מהצד, כשכל הגוף בפריים.</p>
           </div>
           <div id="uploadArtwork" class="upload-artwork capture-only" aria-label="איור התרגיל להמחשה"></div>
@@ -539,6 +537,7 @@
             ביטול הניתוח</button
           ><video id="v" muted="" playsinline="" preload="auto"></video>
         </section>
+        <div id="attemptSave"></div>
         <section id="frontLeverReport" class="front-lever-report" hidden aria-live="polite"></section>
         <section id="out" aria-label="דוח המדידה והמשוב">
           <div id="replaySec">
@@ -547,7 +546,7 @@
                 ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <use href="#i-arrow"></use></svg
               ></a>
-              <h1 id="playerTitle" tabindex="-1">הסרטון עם השלד</h1>
+              <h1 id="playerTitle" tabindex="-1">צפייה בניסיון</h1>
               <button
                 id="expandPlayer"
                 class="icon-button"
@@ -673,6 +672,7 @@
             <canvas id="tl"></canvas>
           </div>
           <div id="holdSec" style="display: none">
+            <canvas id="attemptFrame" aria-label="פריים מלא מהניסיון שנמדד"></canvas>
             <div class="result-summary">
               <div aria-label="ציון הטכניקה" class="score-ring" role="img">
                 <span class="score-label">מדד טכניקה ניסיוני</span>
@@ -730,6 +730,7 @@
             </div>
             <h2 class="visually-hidden">ניתוח הביצוע</h2>
             <section class="report-section report-focus">
+              <button id="resultMoment" class="secondary" type="button" hidden></button>
               <h3>מה אפשר לבדוק בניסיון הבא</h3>
               <p class="coach-summary" id="coachSummary"></p>
             </section>
@@ -786,7 +787,7 @@
             <path d="m14 5-7 7 7 7"></path></svg
         ></a>
         <h1 id="history-title" tabindex="-1">ההיסטוריה שלך</h1>
-        <nav class="history-destinations" aria-label="סוג היסטוריה"><a href="#history" aria-current="page">ניתוחי וידאו</a><a data-web-only href="./training.html#progress-title">אימונים שמורים</a></nav>
+        <nav class="history-destinations" aria-label="סוג היסטוריה"><a href="#history" aria-current="page">ניתוחי וידאו</a><a href="./training.html#progress-title">אימונים שמורים</a></nav>
         <p class="history-note">
           מדידות שנשמרו במכשיר הזה. הסרטונים אינם נשמרים. תנאי הצילום לא נשמרו, ולכן שינוי בציון אינו הוכחה להתקדמות.
         </p>
@@ -798,6 +799,15 @@
           </button>
         </div>
         <div class="history-chart" id="historyChart"></div>
+        <details id="attempt-comparison" class="attempt-comparison" hidden>
+          <summary>השוואת זמני החזקה</summary>
+          <p>השוו את מקטעי ההחזקה שנמדדו. אם תחילת ההחזקה או סופה אינם נראים, הזמן המלא עשוי להיות ארוך יותר.</p>
+          <div id="comparison-controls" class="comparison-controls">
+            <label>ניסיון אחד<select id="compare-first"></select></label>
+            <label>ניסיון נוסף<select id="compare-second"></select></label>
+          </div>
+          <div id="compare-output" role="status" aria-live="polite"></div>
+        </details>
         <h2>הניתוחים האחרונים</h2>
         <div aria-live="polite" id="history-list"></div>
         <details class="experimental-history"><summary id="variationHistoryTitle">מדידות פרונט לבר ניסיוניות</summary>
@@ -822,14 +832,15 @@
         height="42"
         alt=""
       />
-      <h2 id="aboutTitle">הגדרות ופרטיות</h2>
+      <h2 id="aboutTitle">הפרופיל שלי</h2>
       <div id="savedPreferences"></div>
       <p id="preferencesError" class="note" role="status"></p>
       <button id="restartOnboarding" class="secondary" type="button">
-        פתיחת ההיכרות והעדפות התרגול</button
+        עריכת מטרות ותחומי עניין</button
       ><a href="#catalog" id="settingsCatalog" class="secondary"
         >קטלוג התרגילים</a
       >
+      <a href="./training.html#plan" class="secondary">הגדרות תוכנית האימון</a>
       <details class="privacy-details">
         <summary>פרטיות ונתונים</summary>
         <p>
@@ -871,7 +882,7 @@
           <rect height="14" rx="3" width="18" x="3" y="5"></rect>
           <path d="m10 9 5 3-5 3z"></path></svg
         ><span>ניתוח</span></a
-      ><a data-web-only href="./training.html" id="navTraining"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"></path></svg><span>אימונים</span></a><a href="#history" id="navHistory"
+      ><a href="./training.html" id="navTraining"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"></path></svg><span>אימונים</span></a><a href="#history" id="navHistory"
         ><svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M4 4v6h6M4 10a8 8 0 1 1 0 5m8-8v5l3 2"></path></svg
         ><span>היסטוריה</span></a
@@ -882,5 +893,7 @@
     <script type="module" src="./home-ui.js"></script>
     <script type="module" src="./fitness-ui.js"></script>
     <script type="module" src="./variation-history-ui.js"></script>
+    <script type="module" src="./dashboard-ui.js"></script>
+    <script type="module" src="./attempt-comparison.js"></script>
   </body>
 </html>
