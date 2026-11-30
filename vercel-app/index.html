@@ -146,14 +146,6 @@
           class="onboard-step welcome"
           id="onboardingWelcome"
         >
-          <img
-            alt="צילום AI מקורי: ספורטאית מבצעת פרונט לבר בחדר כושר תעשייתי"
-            class="welcome-photo"
-            height="1536"
-            src="assets/campaign/front-lever.webp"
-            width="1024"
-          />
-          <div class="welcome-shade"></div>
           <header class="floating-header">
             <a
               aria-label="MOVALYT"
@@ -168,16 +160,14 @@
               /><span>MOVALYT</span></a
             >
           </header>
-          <div class="welcome-caption">
-            פרונט לבר · תמונת המחשה
-          </div>
           <div class="welcome-copy">
-
-            <h1 id="welcome-title" tabindex="-1">
-              אימון קליסטניקס.<br /><em>עם משוב מהווידאו.</em>
-            </h1>
-            <p>מתכננים אימונים, מתעדים סטים ובודקים טכניקה לאורך הדרך.</p>
+            <h1 id="welcome-title" tabindex="-1">אימוני קליסטניקס</h1>
+            <p>בנו תוכנית, תעדו סטים ובדקו טכניקה בסרטון.</p>
           </div>
+          <dl class="welcome-practice">
+            <div><dt>אימון</dt><dd>תרגילים לפי רמה, יומן סטים וטיימר מנוחה.</dd></div>
+            <div><dt>ניתוח תנועה</dt><dd>צפייה בהחזקה ובהדגשת נקודות הגוף. הסרטון נשאר במכשיר.</dd></div>
+          </dl>
           <div class="welcome-actions">
             <button class="primary" id="welcomeStart" type="button">
               מתחילים<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
@@ -263,14 +253,6 @@
           <div class="onboard-body">
 
             <h1 tabindex="-1">העדפות התרגול שלך</h1>
-            <div class="finish-art">
-              <img
-                src="./assets/campaign/planche.webp"
-                width="1024"
-                height="1536"
-                alt="צילום AI מקורי של פלאנץ׳"
-              /><span>פלאנץ׳ · ניתוח לא זמין</span>
-            </div>
             <p id="onboardingSummary" class="subline"></p>
             <div id="chosenInterests" class="interest-chips"></div>
             <div class="available-note">
@@ -344,7 +326,7 @@
         </header>
         <div class="view-body">
           <span id="catalogCount" class="eyebrow"></span>
-          <p class="subline catalog-intro">הטכניקה מתחילה בבחירה הנכונה.</p>
+          <p class="subline catalog-intro">בחרו תרגיל עם ניתוח זמין או עיינו בהנחיות הצילום.</p>
           <p id="libraryNotice" class="storage-notice" role="status" hidden></p>
           <div class="library-tools">
             <label class="catalog-search"><span>חיפוש תרגיל בעברית או באנגלית</span><input id="librarySearch" type="search" placeholder="חיפוש תרגיל" autocomplete="off" /></label>
@@ -419,7 +401,7 @@
             <p id="exerciseFilming"></p>
             <label id="frontLeverConsent" hidden><input type="checkbox" id="frontLeverSideView" /> הסרטון צולם מהצד במצלמה קבועה. ברור לי שזה ניתוח ניסיוני, ללא ציון וללא אימות הווריאציה.</label>
             <span class="eyebrow">עמידת ידיים · ניתוח במכשיר</span>
-            <h2 id="upload-title">נתחיל מהתנועה שלך.</h2>
+            <h2 id="upload-title">בדיקת סרטון תרגול</h2>
             <p class="upload-description">צלמו מהצד, כשכל הגוף בפריים.</p>
           </div>
           <div id="uploadArtwork" class="upload-artwork capture-only" aria-label="איור התרגיל להמחשה"></div>
@@ -564,7 +546,7 @@
                 ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <use href="#i-arrow"></use></svg
               ></a>
-              <h1 id="playerTitle" tabindex="-1">הסרטון עם השלד</h1>
+              <h1 id="playerTitle" tabindex="-1">צפייה בניסיון</h1>
               <button
                 id="expandPlayer"
                 class="icon-button"
@@ -817,6 +799,15 @@
           </button>
         </div>
         <div class="history-chart" id="historyChart"></div>
+        <details id="attempt-comparison" class="attempt-comparison" hidden>
+          <summary>השוואת זמני החזקה</summary>
+          <p>השוו את מקטעי ההחזקה שנמדדו. אם תחילת ההחזקה או סופה אינם נראים, הזמן המלא עשוי להיות ארוך יותר.</p>
+          <div id="comparison-controls" class="comparison-controls">
+            <label>ניסיון אחד<select id="compare-first"></select></label>
+            <label>ניסיון נוסף<select id="compare-second"></select></label>
+          </div>
+          <div id="compare-output" role="status" aria-live="polite"></div>
+        </details>
         <h2>הניתוחים האחרונים</h2>
         <div aria-live="polite" id="history-list"></div>
         <details class="experimental-history"><summary id="variationHistoryTitle">מדידות פרונט לבר ניסיוניות</summary>
@@ -902,5 +893,7 @@
     <script type="module" src="./home-ui.js"></script>
     <script type="module" src="./fitness-ui.js"></script>
     <script type="module" src="./variation-history-ui.js"></script>
+    <script type="module" src="./dashboard-ui.js"></script>
+    <script type="module" src="./attempt-comparison.js"></script>
   </body>
 </html>

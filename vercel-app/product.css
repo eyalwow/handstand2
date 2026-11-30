@@ -309,3 +309,103 @@ body.training-page, body.workout-page {
   background: var(--fit-bg);
 }
 .workout-page:has(.set-measurement input:focus) .workout-operations .exercise-navigation { position: static; }
+
+/* Analysis keeps preparation, measured output and playback visually distinct. */
+body[data-screen=catalog] #catalogGrid { gap: 10px 16px; }
+body[data-screen=catalog] #catalogGrid .library-card {
+  border-radius: var(--fit-radius);
+  background: var(--fit-panel);
+}
+body[data-screen=catalog] #catalogGrid .library-card[data-availability=active] {
+  background: var(--fit-panel);
+  border-color: var(--fit-line);
+  border-inline-start: 3px solid var(--fit-lime);
+}
+body[data-screen=analyze] #uploadReview,
+body[data-screen=processing] .processing-card,
+body[data-screen=replay] :is(.player-surface,.playback-controls),
+body[data-screen=results] #holdSec {
+  border-radius: var(--fit-radius);
+}
+body[data-screen=results] .report-focus,
+body[data-screen=results] #advancedReport {
+  padding-inline: 0;
+  border: 0;
+  border-block-start: 1px solid var(--fit-line);
+  border-radius: 0;
+  background: transparent;
+}
+body[data-screen=results] #measurementNotice,
+body[data-screen=replay] #handstandTimingOnly {
+  border: 0;
+  border-inline-start: 3px solid var(--fit-amber);
+  border-radius: var(--fit-radius);
+  color: var(--fit-ink);
+  background: #25221d;
+}
+body[data-screen=replay] .playback-controls { padding: 12px; }
+body[data-screen] #historyView .history-entry {
+  border: 0;
+  border-block-start: 1px solid var(--fit-line);
+  border-radius: 0;
+  background: transparent;
+}
+.attempt-comparison { margin-block: 18px; border-block: 1px solid var(--fit-line); padding-block: 4px; }
+.attempt-comparison summary { cursor: pointer; font-weight: 600; align-content: center; }
+.attempt-comparison p { font-size: .875rem; color: var(--fit-muted); }
+.comparison-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: 12px; }
+.comparison-controls label { min-width: 0; font-size: .9rem; }
+.comparison-controls select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-block-start: 6px;
+  border: 1px solid var(--fit-line);
+  border-radius: var(--fit-radius);
+  padding: 6px;
+  background: var(--fit-panel);
+  color: var(--fit-ink);
+}
+#compare-output strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+#compare-output .comparison-controls > div { border-block-start: 1px solid var(--fit-line); padding-block-start: 8px; }
+
+/* Keep the tab rail aligned with the page at desktop and edge to edge on phones. */
+body[data-screen][data-screen] .app-nav, body.training-page .app-nav {
+  width: auto;
+  background: var(--fit-bg);
+}
+body[data-screen][data-screen] .app-nav a[aria-current=page] { background: transparent; }
+@media (max-width: 600px) {
+  html { scrollbar-gutter: auto; }
+}
+body[data-screen=onboarding] #onboardingWelcome:not([hidden]) {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  max-width: 700px;
+  min-height: min(620px, 100svh);
+  margin-inline: auto;
+  padding: max(12px, env(safe-area-inset-top)) var(--product-space) max(24px, env(safe-area-inset-bottom));
+  background: transparent;
+}
+body[data-screen=onboarding] #onboardingWelcome .floating-header {
+  position: static;
+  padding: 8px 0 14px;
+  border-block-end: 1px solid var(--fit-line);
+}
+body[data-screen=onboarding] #onboardingWelcome :is(.welcome-copy,.welcome-actions) {
+  position: static;
+  text-align: start;
+}
+body[data-screen=onboarding] #onboardingWelcome h1 {
+  font-size: clamp(1.9rem, 6vw, 3.15rem);
+  margin-block-start: 12px;
+  border-inline-start: 3px solid var(--fit-lime);
+  padding-inline-start: 14px;
+}
+body[data-screen=onboarding] #onboardingWelcome .welcome-copy p { font-size: 1rem; max-width: none; }
+.welcome-practice { margin: 0; }
+.welcome-practice > div { padding-block: 12px; border-block-start: 1px solid var(--fit-line); }
+.welcome-practice dt { font-weight: 600; }
+.welcome-practice dd { margin: 5px 0 0; color: var(--fit-muted); font-size: .9375rem; }
+body[data-screen=onboarding] #onboardingWelcome .welcome-actions .skip { color: var(--fit-muted); font-size: .9375rem; }

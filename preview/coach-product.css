@@ -1,0 +1,66 @@
+/* The coach preview is deployed as its own static root. Match the athlete tokens here. */
+:root {
+  --bg: #101214;
+  --ink: #f4f5f2;
+  --mute: #afb7bd;
+  --card: #191c1f;
+  --line: #383e43;
+  --soft: #22262a;
+  --acc: #ceef71;
+  --acc-ink: #182107;
+  --radius: 10px;
+}
+body { background: var(--bg); }
+main { max-width: 800px; }
+.brand {
+  direction: ltr;
+  margin: 0 0 28px;
+  padding-block-end: 14px;
+  border-block-end: 1px solid var(--line);
+}
+.brand-mark { border-radius: 5px; }
+.brand-status { direction: rtl; white-space: normal; }
+.brand-status::before, .hero::after { display: none; }
+.hero { padding: 0 0 20px; background: none; border: 0; margin: 0; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); letter-spacing: normal; }
+.sub { color: var(--mute); }
+#clipHeading { border-block-start: 1px solid var(--line); padding-block-start: 16px; margin-block-start: 5px; }
+.tips { padding: 0; background: transparent; border: 0; }
+.pick {
+  width: min(100%, 24rem);
+  min-height: 50px;
+  padding-block: 8px;
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+.pick:hover { transform: none; }
+#clipReview { margin-block-start: 16px; border-block-start: 1px solid var(--line); padding-block-start: 12px; }
+#clipName { margin-block: 0 10px; text-align: start; overflow-wrap: anywhere; color: var(--mute); font-size: .9rem; }
+#clipPreview { position: static; display: block; width: 100%; height: auto; max-height: 45dvh; opacity: 1; pointer-events: auto; background: #090b0c; }
+.clip-actions { display: flex; gap: 8px; margin-block-start: 12px; }
+.clip-actions #runReview { background: var(--acc); color: var(--acc-ink); }
+.ctl:disabled { opacity: .55; cursor: wait; }
+.gemini-setup, .gemini-setup-content { background: var(--card); border-color: var(--line); border-radius: var(--radius); }
+.gemini-setup > summary { min-height: 48px; }
+#entrySec, #holdSec, #replaySec, .coach-panel {
+  padding: 18px 0;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.coach-observation, .coach-drill, canvas, .ctl { background: var(--card); border-color: var(--line); border-radius: var(--radius); }
+.coach-badge { color: var(--mute); background: transparent; padding: 0; }
+.coach-panel h2 { font-size: 1.3rem; }
+.score { font-size: 3rem; letter-spacing: -1px; }
+.footer { justify-content: start; text-align: start; }
+#coachResultHeading { margin-block: 20px 8px; font-size: 1.5rem; }
+.result-jumps { display: flex; flex-wrap: wrap; gap: 0 16px; margin-block-end: 10px; }
+.result-jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--acc);
+  font-size: .9rem;
+  text-underline-offset: 3px;
+}
