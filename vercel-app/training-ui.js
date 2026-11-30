@@ -182,10 +182,46 @@ function validSessions() {
 }
 function renderProgress() {
   const sessions = validSessions().slice().sort((a,b) => Date.parse(b.date)-Date.parse(a.date));
-  const since = Date.now()-7*24*60*60*1000;
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const dayKey = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+  const weekStart = new Date(today);
+  weekStart.setDate(weekStart.getDate()-6);
+  const firstWeekDay = dayKey(weekStart);
+  const lastWeekDay = dayKey(today);
+  const dailyCounts = new Map();
+  for (const session of sessions) {
+    const key = dayKey(new Date(session.date));
+    if (key >= firstWeekDay && key <= lastWeekDay) dailyCounts.set(key,(dailyCounts.get(key) || 0)+1);
+  }
+  const week = Array.from({length:7},(_,index) => {
+    const date = new Date(weekStart);
+    date.setDate(weekStart.getDate()+index);
+    return {date,key:dayKey(date),count:dailyCounts.get(dayKey(date)) || 0};
+  });
+  const maxDailyCount = Math.max(1,...week.map(day=>day.count));
+  const weekChart = byId("weekly-activity");
+  weekChart.replaceChildren();
+  const weekdayFormat = new Intl.DateTimeFormat("he-IL",{weekday:"short"});
+  const fullDateFormat = new Intl.DateTimeFormat("he-IL",{dateStyle:"full"});
+  for (const day of week) {
+    const item = element("div",undefined,"activity-day");
+    item.setAttribute("role","listitem");
+    item.setAttribute("aria-label",fullDateFormat.format(day.date)+": "+(day.count === 1 ? "אימון אחד נשמר" : day.count+" אימונים נשמרו"));
+    const track = element("span",undefined,"activity-track");
+    track.setAttribute("aria-hidden","true");
+    const intensity = day.count ? Math.max(1,Math.ceil(day.count/maxDailyCount*4)) : 0;
+    track.append(element("span",undefined,"activity-bar activity-bar--"+intensity));
+    item.append(element("span",weekdayFormat.format(day.date)),track,element("span",String(day.count),"activity-count"));
+    weekChart.append(item);
+  }
+  const weeklyTotal = week.reduce((sum,day)=>sum+day.count,0);
+  byId("weekly-activity-summary").textContent = weeklyTotal
+    ? (weeklyTotal === 1 ? "אימון אחד נשמר" : weeklyTotal+" אימונים נשמרו")+" בשבוע הזה. אפשר לראות באילו ימים קל לכם להתמיד."
+    : "עוד אין אימונים שמורים בשבוע הזה. כשיתווסף אימון, הוא יופיע כאן לפי היום שבו נשמר.";
   const metrics = [
     [sessions.length, "אימונים שנשמרו"],
-    [sessions.filter(s => Date.parse(s.date)>=since && Date.parse(s.date)<=Date.now()).length, "בשבעת הימים האחרונים"],
+    [weeklyTotal, "בשבעת הימים האחרונים"],
     [sessions.reduce((sum,s) => sum + s.exercises.length, 0), "תרגילים שבוצעו"]
   ];
   const stats = byId("stats");

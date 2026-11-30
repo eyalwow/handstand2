@@ -68,3 +68,16 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .custom-workout-start{width:100%;max-width:420px;padding:13px 18px;border:1px solid var(--lime);border-radius:11px;background:var(--lime);color:#11190b;font:inherit;font-weight:800;cursor:pointer}
 .custom-workout-start:disabled{opacity:.5;cursor:not-allowed}
 .custom-workout>label input:focus-visible,.custom-workout-start:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.weekly-heading{margin:24px 0 10px;font-size:15px}
+.weekly-activity{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.activity-day{display:flex;min-width:0;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:11px}
+.activity-track{display:flex;width:min(100%,48px);height:76px;align-items:end;justify-content:center;overflow:hidden;border:1px solid #303a32;border-radius:8px 8px 4px 4px;background:#101612}
+.activity-bar{display:block;width:100%;border-radius:5px 5px 0 0;background:var(--lime)}
+.activity-bar--0{height:2px;background:#526052}
+.activity-bar--1{height:25%}
+.activity-bar--2{height:50%}
+.activity-bar--3{height:75%}
+.activity-bar--4{height:100%}
+.activity-count{min-height:1em;color:var(--ink);font-variant-numeric:tabular-nums}
+.weekly-activity-summary{margin:10px 0 0;color:var(--muted);font-size:12px}
+@media(max-width:360px){.weekly-activity{gap:4px}.activity-day{font-size:10px}.activity-track{height:62px}}

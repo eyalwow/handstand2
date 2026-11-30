@@ -519,6 +519,26 @@ test("training screen builds an ordered custom workout and gates it while anothe
   assert.match(resumed.elements["custom-workout-status"].textContent,/יש אימון פעיל/);
 });
 
+test("weekly training activity groups saved sessions by local calendar day", () => {
+  const storage=new Storage();
+  const atOffset=days=>{const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()-days);return date.toISOString();};
+  storage.setItem(core.TRAINING_KEY,JSON.stringify({sessions:[
+    {id:"today-a",date:atOffset(0),name:"Today A",exercises:["wall"]},
+    {id:"today-b",date:atOffset(0),name:"Today B",exercises:["push"]},
+    {id:"yesterday",date:atOffset(1),name:"Yesterday",exercises:["wrist"]},
+    {id:"older",date:atOffset(8),name:"Older",exercises:["squat"]}
+  ]}));
+  const ui=trainingScreen(storage);
+  const chart=ui.elements["weekly-activity"];
+  assert.equal(chart.children.length,7);
+  assert.equal(chart.children[0].attributes.role,"listitem");
+  assert.equal(chart.children.reduce((sum,day)=>sum+Number(day.children[2].textContent),0),3);
+  assert.equal(chart.children.at(-1).children[2].textContent,"2");
+  assert.match(chart.children.at(-1).attributes["aria-label"],/2 אימונים נשמרו/);
+  assert.equal(ui.elements.stats.children[1].children[0].textContent,"3");
+  assert.match(ui.elements["weekly-activity-summary"].textContent,/3 אימונים נשמרו בשבוע הזה/);
+});
+
 test("training screen resumes active work, displays completed history, and preserves it when changing plans or logging legacy work", async () => {
   const storage=new Storage();
   const ui=trainingScreen(storage);
