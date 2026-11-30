@@ -526,6 +526,16 @@ test("training preferences changed in another tab are not reverted when this tab
   assert.equal(saved.sessions[0].name,generatePlan("strength","advanced").find(item=>item.id==="C").name);
 });
 
+test("a double-click on manual workout logging saves one record and keeps the success message", async () => {
+  const storage=new Storage();
+  const ui=trainingScreen(storage);
+  ui.elements.exercises.children[0].children[0].checked=true;
+  await Promise.all([ui.elements.save.fire("click"),ui.elements.save.fire("click")]);
+  assert.equal(core.readTraining(storage).sessions.length,1);
+  assert.match(ui.elements["save-status"].textContent,/נשמר/);
+  assert.equal(ui.elements.save.disabled,false);
+});
+
 test("exercise details open from an active workout and provide a return to the saved workout", () => {
   const ui=trainingScreen(new Storage(),"?exercise=wall");
   assert.equal(ui.elements["exercise-dialog"].open,true);

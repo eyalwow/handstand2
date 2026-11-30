@@ -197,18 +197,25 @@ function renderAnalysisProgress() {
   const message = change > 0 ? "עלייה של " + change + " נקודות" : change < 0 ? "ירידה של " + Math.abs(change) + " נקודות" : "ללא שינוי בציון";
   area.append(element("span", message + " לעומת הניתוח הקודם. נסו לצלם באותה זווית ובתנאים דומים; זו הערכה בלבד."));
 }
-byId("save").addEventListener("click", async () => {
+const saveButton = byId("save");
+saveButton.addEventListener("click", async () => {
+  if (saveButton.disabled) return;
+  saveButton.disabled = true;
   const saveRecord = () => {
-  const checked = [...byId("exercises").querySelectorAll("input:checked")].map(input => input.value);
-  if (!checked.length) { byId("save-status").textContent = "סמנו לפחות תרגיל אחד שביצעתם."; return; }
-  const day = generatePlan(data.goal,data.level).find(item => item.id === data.day);
-  const record = {id:crypto.randomUUID(),date:new Date().toISOString(), name:day.name, goal:data.goal, level:data.level, exercises:checked};
-  if (!persist(record)) return;
-  byId("save-status").textContent = "האימון נשמר. כל הכבוד על ההתמדה!";
-  byId("exercises").querySelectorAll("input:checked").forEach(input => { selected.delete(selectedKey(input.value)); input.checked=false; });
-  renderProgress();
+    const checked = [...byId("exercises").querySelectorAll("input:checked")].map(input => input.value);
+    if (!checked.length) { byId("save-status").textContent = "סמנו לפחות תרגיל אחד שביצעתם."; return; }
+    const day = generatePlan(data.goal,data.level).find(item => item.id === data.day);
+    const record = {id:crypto.randomUUID(),date:new Date().toISOString(), name:day.name, goal:data.goal, level:data.level, exercises:checked};
+    if (!persist(record)) return;
+    byId("save-status").textContent = "האימון נשמר. כל הכבוד על ההתמדה!";
+    byId("exercises").querySelectorAll("input:checked").forEach(input => { selected.delete(selectedKey(input.value)); input.checked=false; });
+    renderProgress();
   };
-  await withTrainingLock(saveRecord);
+  try {
+    await withTrainingLock(saveRecord);
+  } finally {
+    saveButton.disabled = false;
+  }
 });
 renderPlan();
 renderProgress();
