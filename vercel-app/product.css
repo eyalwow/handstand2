@@ -409,3 +409,6 @@ body[data-screen=onboarding] #onboardingWelcome .welcome-copy p { font-size: 1re
 .welcome-practice dt { font-weight: 600; }
 .welcome-practice dd { margin: 5px 0 0; color: var(--fit-muted); font-size: .9375rem; }
 body[data-screen=onboarding] #onboardingWelcome .welcome-actions .skip { color: var(--fit-muted); font-size: .9375rem; }
+#custom-draft-status:empty { display: none; }
+.training-page .custom-order-controls button:last-child { color: var(--fit-muted); }
+.training-page .custom-order-controls button:last-child:hover { color: var(--fit-ink); }

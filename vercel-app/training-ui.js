@@ -15,6 +15,30 @@ let storageWritable = true;
 let workoutAvailability = "available";
 const selected = new Set();
 const customSelected = new Set();
+const DRAFT_KEY = "movalyt-custom-workout-draft-v1";
+const customName = byId("custom-workout-name");
+const defaultCustomName = customName.value;
+function restoreCustomDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    const draft = raw === null ? {name:defaultCustomName, exercises:[]} : JSON.parse(raw);
+    if (!draft || typeof draft.name !== "string" || !Array.isArray(draft.exercises)) return;
+    const exercises = draft.exercises.filter(id => typeof id === "string" && Object.hasOwn(LIBRARY,id));
+    customSelected.clear();
+    for (const id of [...new Set(exercises)].slice(0,8)) customSelected.add(id);
+    customName.value = draft.name.slice(0,48);
+  } catch { /* A storage error should not stop the builder. */ }
+}
+function saveCustomDraft() {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({name:customName.value.slice(0,48), exercises:[...customSelected]}));
+  } catch {
+    byId("custom-draft-status").textContent = "טיוטת האימון לא נשמרה במכשיר.";
+    return;
+  }
+  byId("custom-draft-status").textContent = "";
+}
+restoreCustomDraft();
 const selectedKey = id => [data.goal, data.level, data.day, id].join(":");
 try {
   const raw = localStorage.getItem(KEY);
@@ -115,7 +139,19 @@ function renderCustomOrder(focusId, direction) {
     down.disabled=index===ids.length-1;
     down.setAttribute("aria-label","העברת "+LIBRARY[id].name+" למטה בסדר האימון");
     down.addEventListener("click",()=>moveCustomExercise(id,1));
-    controls.append(up,down);
+    const remove = element("button","×");
+    remove.type = "button";
+    remove.setAttribute("aria-label","הסרת " + LIBRARY[id].name + " מהאימון האישי");
+    remove.addEventListener("click", () => {
+      customSelected.delete(id);
+      saveCustomDraft();
+      renderCustomExercises();
+      const order = byId("custom-workout-order");
+      const neighbor = order.children[Math.min(index, order.children.length - 1)];
+      const target = neighbor?.querySelector("button:last-child") ?? byId("custom-workout-title");
+      target.focus({preventScroll:true});
+    });
+    controls.append(up,down,remove);
     row.append(controls);
     list.append(row);
     if (id === focusId) {
@@ -132,6 +168,7 @@ function moveCustomExercise(id,direction) {
   [order[index],order[target]]=[order[target],order[index]];
   customSelected.clear();
   for(const selectedId of order)customSelected.add(selectedId);
+  saveCustomDraft();
   updateCustomWorkout(id, direction);
 }
 function renderCustomExercises() {
@@ -153,6 +190,7 @@ function renderCustomExercises() {
     input.addEventListener("change", () => {
       if (input.checked && customSelected.size < 8) customSelected.add(id);
       else customSelected.delete(id);
+      saveCustomDraft();
       updateCustomWorkout();
     });
     row.append(input,label);
@@ -162,6 +200,7 @@ function renderCustomExercises() {
 }
 fillSelect("goal", GOALS, data.goal);
 fillSelect("level", LEVELS, data.level);
+customName.addEventListener("input", saveCustomDraft);
 byId("custom-exercise-search").addEventListener("input",renderCustomExercises);
 for (const id of ["goal", "level"]) byId(id).addEventListener("change", async event => {
   data[id] = event.target.value;
@@ -171,7 +210,7 @@ for (const id of ["goal", "level"]) byId(id).addEventListener("change", async ev
 byId("start-custom-workout").addEventListener("click", () => {
   if (workoutAvailability !== "available" || !customSelected.size) return;
   const params = new URLSearchParams({start:"1",goal:data.goal,level:data.level,day:data.day,
-    name:byId("custom-workout-name").value.trim().slice(0,48)});
+    name:customName.value.trim().slice(0,48)});
   for (const id of customSelected) params.append("exercise", id);
   window.location.href = "./workout.html?" + params.toString();
 });
@@ -491,6 +530,8 @@ function showExerciseDetails(exercise, fromWorkout=false, planName=exercise.name
   if (builderId) {
     const alreadySelected = customSelected.has(builderId);
     add.textContent = alreadySelected ? "הצגת האימון האישי"
+      : workoutAvailability === "active" ? "סיימו את האימון הפעיל לפני ההוספה"
+      : workoutAvailability === "unknown" ? "מצב האימון השמור אינו זמין"
       : customSelected.size === 8 ? "האימון האישי כבר כולל 8 תרגילים"
       : "הוספה לאימון האישי";
     add.disabled = !alreadySelected && (workoutAvailability !== "available" || customSelected.size === 8);
@@ -498,6 +539,7 @@ function showExerciseDetails(exercise, fromWorkout=false, planName=exercise.name
       if (!customSelected.has(builderId)) {
         if (workoutAvailability !== "available" || customSelected.size === 8) return;
         customSelected.add(builderId);
+        saveCustomDraft();
         renderCustomExercises();
       }
       detailsDialog.close();
@@ -534,5 +576,9 @@ function refreshSavedTraining() {
 }
 window.addEventListener("pageshow",refreshSavedTraining);
 window.addEventListener("storage",event => {
+  if (event.key === DRAFT_KEY || event.key === null) {
+    restoreCustomDraft();
+    renderCustomExercises();
+  }
   if ([ACTIVE_KEY,KEY,null].includes(event.key)) refreshSavedTraining();
 });
