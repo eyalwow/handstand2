@@ -153,6 +153,19 @@ function renderProgress() {
     if (Array.isArray(session.setResults)) {
       const sets = session.setResults.filter(ex => ex && Number.isInteger(ex.completedSets) && ex.completedSets >= 0).reduce((sum,ex) => sum + ex.completedSets,0);
       item.append(element("p",sets + " סטים הושלמו" + (Number.isFinite(session.minutes) ? " · " + session.minutes + " דקות" : "")));
+      const measured = session.setResults.flatMap(ex => {
+        if (!ex || !Object.hasOwn(LIBRARY,ex.id) || !Array.isArray(ex.values)) return [];
+        const unit = ex.unit === "sec" ? "שניות" : ex.unit === "reps" ? "חזרות" : null;
+        if (!unit) return [];
+        const results = ex.values.map((value,index) => Number.isInteger(value) && value >= 1 && value <= 1000 ? "סט " + (index+1) + ": " + value + " " + unit : null).filter(Boolean);
+        return results.length ? [LIBRARY[ex.id].name + ": " + results.join(", ")] : [];
+      });
+      if (measured.length) {
+        const details = element("details",undefined,"history-measurements");
+        details.append(element("summary","תוצאות לפי סט"));
+        for (const result of measured) details.append(element("p",result));
+        item.append(details);
+      }
     }
     history.append(item);
   }

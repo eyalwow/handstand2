@@ -112,6 +112,41 @@ test("rest timer state validates old saved sessions and rejects inconsistent pau
   assert.equal(core.remainingRest(expired, now + 100000), 0);
 });
 
+test("repetition and hold measurements validate, survive reload, and follow completed sets into history", () => {
+  const hold = core.createWorkout({exerciseId:"wall"},now,"hold-session");
+  const reps = core.createWorkout({exerciseId:"push"},now,"reps-session");
+  assert.deepEqual(hold.exercises[0].setValues,[null,null,null]);
+  assert.equal(core.workoutSummary(hold).setResults[0].unit,"sec");
+  assert.equal(core.workoutSummary(reps).setResults[0].unit,"reps");
+  let workout = core.changeWorkout(hold,{type:"set-value",index:0,value:18},now);
+  workout = core.changeWorkout(workout,{type:"set",index:0,done:true},now);
+  const storage = new Storage();
+  core.saveWorkout(storage,workout);
+  const restored = core.readWorkout(storage);
+  assert.deepEqual(restored.exercises[0].setValues,[18,null,null]);
+  assert.deepEqual(core.workoutSummary(restored).setResults[0].values,[18,null,null]);
+  assert.throws(()=>core.changeWorkout(restored,{type:"set-value",index:0,value:0},now));
+  assert.throws(()=>core.changeWorkout(restored,{type:"set-value",index:0,value:1001},now));
+  assert.throws(()=>core.changeWorkout(restored,{type:"set-value",index:0,value:1.5},now));
+  const undone = core.changeWorkout(restored,{type:"set",index:0,done:false},now);
+  assert.deepEqual(core.workoutSummary(undone).setResults[0].values,[null,null,null]);
+  assert.deepEqual(undone.exercises[0].setValues,[18,null,null]);
+  const finished = finish(restored);
+  core.saveFinishedWorkout(storage,finished);
+  assert.deepEqual(core.readTraining(storage).sessions[0].setResults[0].values,[18,null,null]);
+  let repWorkout = core.changeWorkout(reps,{type:"set-value",index:0,value:8},now);
+  repWorkout = core.changeWorkout(repWorkout,{type:"set",index:0,done:true},now);
+  assert.deepEqual(core.workoutSummary(repWorkout).setResults[0].values,[8,null,null]);
+  assert.equal(core.validateWorkout(restored),restored);
+  const legacy = fresh();
+  delete legacy.exercises[0].setValues;
+  assert.equal(core.validateWorkout(legacy),legacy);
+  assert.deepEqual(core.workoutSummary(legacy).setResults[0].values,Array(legacy.exercises[0].sets).fill(null));
+  const invalid = structuredClone(fresh());
+  invalid.exercises[0].setValues=[0,null,null];
+  assert.equal(core.validateWorkout(invalid),null);
+});
+
 test("partial finish records only completed sets and preserves all legacy histories and unrelated data", () => {
   const storage = new Storage();
   const legacy = {date:"2026-10-26T08:00:00Z",name:"legacy",exercises:["push"]};
@@ -227,7 +262,8 @@ function screen(storage,search="") {
     tick:()=>interval(),
     storageEvent:key=>winEvents.storage({key}),
     click:id=>elements[id].fire("click"),
-    async set(index,done) { const input=elements["set-list"].children[index].children[0]; input.checked=done; await input.fire("change"); }
+    async set(index,done) { const input=elements["set-list"].children[index].children[0].children[0]; input.checked=done; await input.fire("change"); },
+    async setValue(index,value) { const input=elements["set-list"].children[index].children[1].children[1]; input.value=value===null?"":String(value); await input.fire("change"); }
   };
 }
 
@@ -257,11 +293,11 @@ test("screen starts, completes and undoes sets, navigates, reloads, leaves and r
   await ui.click("next");
   assert.equal(core.readWorkout(storage).currentExercise,1);
   ui=screen(storage);
-  assert.equal(ui.elements["set-list"].children[0].children[0].checked,false);
+  assert.equal(ui.elements["set-list"].children[0].children[0].children[0].checked,false);
   assert.equal(core.readWorkout(storage).exercises[0].completed[0],true);
   assert.ok(core.remainingRest(core.readWorkout(storage))>0);
   await ui.click("previous");
-  assert.equal(ui.elements["set-list"].children[0].children[0].checked,true);
+  assert.equal(ui.elements["set-list"].children[0].children[0].children[0].checked,true);
   assert.match(ui.elements["exercise-details"].href,/exercise=shoulder/);
   ui=screen(storage);
   await ui.click("finish");
@@ -287,13 +323,43 @@ test("screen starts, completes and undoes sets, navigates, reloads, leaves and r
   assert.equal(core.readTraining(storage).sessions.length,1);
 });
 
+test("screen captures, persists, summarizes, and displays reps and hold durations", async () => {
+  const storage = new Storage();
+  let ui = screen(storage,"?exercise=wall");
+  await ui.click("begin");
+  let field = ui.elements["set-list"].children[0].children[1].children[1];
+  assert.equal(field.type,"number");
+  assert.equal(field.min,"1");
+  assert.equal(field.max,"1000");
+  assert.match(field.attributes["aria-label"],/שניות/);
+  await ui.setValue(0,18);
+  await ui.set(0,true);
+  field = ui.elements["set-list"].children[0].children[1].children[1];
+  assert.equal(field.value,"18");
+  await ui.setValue(0,1001);
+  assert.equal(ui.elements["set-list"].children[0].children[1].children[1].value,"18");
+  assert.match(ui.elements["storage-status"].textContent,/מספר שלם/);
+  ui = screen(storage);
+  assert.equal(ui.elements["set-list"].children[0].children[1].children[1].value,"18");
+  await ui.click("finish");
+  await ui.click("confirm-finish");
+  assert.match(ui.elements["summary-exercises"].children[0].children[2].textContent,/18 שניות/);
+  const training = trainingScreen(storage);
+  const historyCard = training.elements.history.children[0];
+  assert.equal(historyCard.children[3].children[0].textContent,"תוצאות לפי סט");
+  assert.match(historyCard.children[3].children[1].textContent,/סט 1: 18 שניות/);
+  const reps = screen(new Storage(),"?exercise=push");
+  await reps.click("begin");
+  assert.match(reps.elements["set-list"].children[0].children[1].children[1].attributes["aria-label"],/חזרות/);
+});
+
 test("screen restores the visible set after failed writes and retries history saving after quota recovery", async () => {
   const storage = new Storage();
   const ui=screen(storage);
   await ui.click("begin");
   storage.failKey=core.ACTIVE_KEY;
   await ui.set(0,true);
-  assert.equal(ui.elements["set-list"].children[0].children[0].checked,false);
+  assert.equal(ui.elements["set-list"].children[0].children[0].children[0].checked,false);
   assert.equal(core.workoutSummary(core.readWorkout(storage)).completedSets,0);
   assert.match(ui.elements["storage-status"].textContent,/לא נשמר/);
   storage.failKey=null;

@@ -59,7 +59,8 @@ async function act(action, focused = document.activeElement) {
     const operationalTop = action.type === "exercise" && focused?.closest?.('.exercise-navigation')
       ? document.querySelector('.rest-panel').getBoundingClientRect().top : null;
     render();
-    if (action.type === "set") $("set-list").children[action.index].children[0].focus({preventScroll:true});
+    if (action.type === "set") $("set-list").children[action.index].children[0].children[0].focus({preventScroll:true});
+    if (action.type === "set-value") $("set-list").children[action.index].children[1].children[1].focus({preventScroll:true});
     if (action.type === "exercise") {
       // Keep next/previous keyboard focus in the operational area. Exercise tabs
       // are recreated by render(), so restore their selected counterpart instead.
@@ -127,13 +128,37 @@ function render() {
   const sets = $("set-list");
   sets.replaceChildren();
   exercise.completed.forEach((done,index) => {
-    const label = node("label",undefined,"set-choice");
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.checked = done;
-    input.addEventListener("change",() => act({type:"set",index,done:input.checked}));
-    label.append(input,node("span","סט " + (index+1)));
-    sets.append(label);
+    const row = node("div",undefined,"set-row");
+    const choice = node("label",undefined,"set-choice");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = done;
+    checkbox.addEventListener("change",() => act({type:"set",index,done:checkbox.checked}));
+    choice.append(checkbox,node("span","סט " + (index+1)));
+    const unit = info.unit === "sec" ? "שניות" : "חזרות";
+    const measurement = node("label",undefined,"set-measurement");
+    measurement.append(node("span",unit));
+    const field = document.createElement("input");
+    field.type = "number";
+    field.min = "1";
+    field.max = "1000";
+    field.step = "1";
+    field.inputMode = "numeric";
+    field.value = Number.isInteger(exercise.setValues?.[index]) ? String(exercise.setValues[index]) : "";
+    field.setAttribute("aria-label",info.name + " · סט " + (index+1) + " · " + unit);
+    field.addEventListener("change",() => {
+      if (field.value === "") { act({type:"set-value",index,value:null},field); return; }
+      const value = Number(field.value);
+      if (!Number.isInteger(value) || value < 1 || value > 1000) {
+        status("הזינו מספר שלם בין 1 ל־1000 " + unit + ".");
+        field.value = Number.isInteger(exercise.setValues?.[index]) ? String(exercise.setValues[index]) : "";
+        return;
+      }
+      act({type:"set-value",index,value},field);
+    });
+    measurement.append(field);
+    row.append(choice,measurement);
+    sets.append(row);
   });
   $("rest-note").textContent = "מנוחה מוצעת: " + exercise.rest + " שניות";
   $("previous").disabled = workout.currentExercise === 0;
@@ -177,6 +202,9 @@ function renderSummary() {
   for (const ex of summary.setResults) {
     const item = node("article");
     item.append(node("strong",LIBRARY[ex.id].name),node("p",ex.completedSets + " מתוך " + ex.plannedSets + " סטים הושלמו · יעד: " + ex.target));
+    const unit = ex.unit === "sec" ? "שניות" : "חזרות";
+    const recorded = ex.values.map((value,index) => Number.isInteger(value) ? "סט " + (index+1) + ": " + value + " " + unit : null).filter(Boolean);
+    if (recorded.length) item.append(node("p","תוצאות: " + recorded.join(" · ")));
     list.append(item);
   }
   $("history-status").textContent = historySaved ? "האימון נשמר בהיסטוריה." : "ההוספה להיסטוריה ממתינה לשמירה.";

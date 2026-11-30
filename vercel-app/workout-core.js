@@ -15,7 +15,7 @@ export function createWorkout({goal="handstand", level="beginner", day="A", exer
   return {
     version:1, id, goal, level, day:workout.id, name:single ? single.name : workout.name,
     startedAt:new Date(now).toISOString(), finishedAt:null, currentExercise:0, restEndsAt:null, restPausedRemaining:null,
-    exercises:list.map(item => ({...item, completed:Array(item.sets).fill(false)}))
+    exercises:list.map(item => ({...item, completed:Array(item.sets).fill(false), setValues:Array(item.sets).fill(null)}))
   };
 }
 
@@ -32,13 +32,22 @@ export function validateWorkout(value) {
       !Number.isInteger(value.currentExercise) || value.currentExercise < 0 || value.currentExercise >= value.exercises.length) return null;
   if (!value.exercises.every(ex => ex && Object.hasOwn(LIBRARY,ex.id) && Number.isInteger(ex.sets) && ex.sets > 0 && ex.sets <= 12 &&
       typeof ex.target === "string" && ex.target.length < 100 && Number.isFinite(ex.rest) && ex.rest >= 0 && ex.rest <= 600 &&
-      Array.isArray(ex.completed) && ex.completed.length === ex.sets && ex.completed.every(done => typeof done === "boolean"))) return null;
+      Array.isArray(ex.completed) && ex.completed.length === ex.sets && ex.completed.every(done => typeof done === "boolean") &&
+      (ex.setValues === undefined || (Array.isArray(ex.setValues) && ex.setValues.length === ex.sets &&
+        ex.setValues.every(value => value === null || (Number.isInteger(value) && value >= 1 && value <= 1000)))))) return null;
   if (new Set(value.exercises.map(ex => ex.id)).size !== value.exercises.length) return null;
   return value;
 }
 
 export function workoutSummary(workout, now=Date.now()) {
-  const setResults = workout.exercises.map(ex => ({id:ex.id, completedSets:ex.completed.filter(Boolean).length, plannedSets:ex.sets, target:ex.target}));
+  const setResults = workout.exercises.map(ex => {
+    const values = ex.setValues ?? Array(ex.sets).fill(null);
+    return {
+      id:ex.id, completedSets:ex.completed.filter(Boolean).length, plannedSets:ex.sets, target:ex.target,
+      unit:LIBRARY[ex.id].unit,
+      values:values.map((value,index) => ex.completed[index] && Number.isInteger(value) ? value : null)
+    };
+  });
   return {
     setResults,
     completedSets:setResults.reduce((sum,ex) => sum + ex.completedSets,0),
@@ -56,6 +65,11 @@ export function changeWorkout(workout, action, now=Date.now()) {
   if (action.type === "set") {
     if (!Number.isInteger(action.index) || action.index < 0 || action.index >= exercise.sets || typeof action.done !== "boolean") throw new Error("Invalid set");
     exercise.completed[action.index] = action.done;
+  } else if (action.type === "set-value") {
+    if (!Number.isInteger(action.index) || action.index < 0 || action.index >= exercise.sets ||
+        !(action.value === null || (Number.isInteger(action.value) && action.value >= 1 && action.value <= 1000))) throw new Error("Invalid set value");
+    if (!exercise.setValues) exercise.setValues = Array(exercise.sets).fill(null);
+    exercise.setValues[action.index] = action.value;
   } else if (action.type === "exercise") {
     if (!Number.isInteger(action.index) || action.index < 0 || action.index >= next.exercises.length) throw new Error("Invalid exercise");
     next.currentExercise = action.index;
