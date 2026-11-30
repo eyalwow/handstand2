@@ -51,7 +51,7 @@
 - בקומיט 49fd0c4402fcf0a7b55f5b96bcd48436be8ccc90, package-check עבר: 159/159 בדיקות מאגר ו-5/5 בדיקות חבילת Capacitor.
 - Validate handstand coach עבר.
 - בניית Android עברה. זו בניית APK, לא בדיקת מכשיר Android.
-- ריצת athlete-ios-simulator עבור הקומיט 3d550ad עברה: בנייה, התקנה והפעלה בסימולטור, ונוצר ארטיפקט צילום מסך. בקומיט 49fd0c4 בניית/הפעלת הסימולטור עדיין רצה בעת העדכון הזה.
+- ריצת MOVALYT native preparation 46330209824 עבור הקומיט 49fd0c4 עברה בכל המשימות הרלוונטיות: package-check (159/159 בדיקות מאגר ו-5/5 בדיקות חבילה), Android build, ו-athlete-ios-simulator. הסימולטור התקין והפעיל את האפליקציה ויצר ארטיפקט צילום מסך שפג ב-7 בדצמבר 2026. ios-unsigned-build דולג בהתאם לתנאי ה-workflow.
 - ios-unsigned-build דולג בהתאם לתנאי ה-workflow.
 - פרויקט ה-Preview של המתאמן מוכן. פרויקט Vercel הנפרד handstand-coach-demo ממשיך להיכשל כי root שלו coach-app חסר במאגר; ההגדרה לא שונתה.
 
