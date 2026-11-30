@@ -85,6 +85,10 @@ export function changeWorkout(workout, action, now=Date.now()) {
   if (action.type === "set") {
     if (!Number.isInteger(action.index) || action.index < 0 || action.index >= exercise.sets || typeof action.done !== "boolean") throw new Error("Invalid set");
     exercise.completed[action.index] = action.done;
+    if (action.done && action.startRest && exercise.rest > 0) {
+      next.restEndsAt = now + exercise.rest * 1000;
+      next.restPausedRemaining = null;
+    }
   } else if (action.type === "set-value") {
     if (!Number.isInteger(action.index) || action.index < 0 || action.index >= exercise.sets ||
         !(action.value === null || (Number.isInteger(action.value) && action.value >= 1 && action.value <= 1000))) throw new Error("Invalid set value");

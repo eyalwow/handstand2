@@ -1,5 +1,5 @@
 import { LIBRARY } from "./training-core.js";
-import { ACTIVE_KEY, TRAINING_KEY, createWorkout, changeWorkout, readWorkout, saveWorkout, saveFinishedWorkout, workoutSummary, remainingRest } from "./workout-core.js";
+import { ACTIVE_KEY, TRAINING_KEY, createWorkout, changeWorkout, readWorkout, saveWorkout, saveFinishedWorkout, workoutSummary, remainingRest, readTraining, exerciseRecords } from "./workout-core.js";
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -10,6 +10,12 @@ let savedSnapshot = null;
 let storage = null;
 let historySaved = false;
 let announcedEnd = null;
+const AUTO_REST_KEY = "movalyt-workout-auto-rest-v1";
+let previousRecords = [];
+$("auto-rest").addEventListener("change", () => {
+  try { storage.setItem(AUTO_REST_KEY, $("auto-rest").checked ? "1" : "0"); }
+  catch { status("בחירת המנוחה תחול באימון הזה בלבד."); }
+});
 const formatTime = seconds => Math.floor(seconds/60).toString().padStart(2,"0") + ":" + (seconds%60).toString().padStart(2,"0");
 const node = (tag,text,className) => {
   const el = document.createElement(tag);
@@ -55,6 +61,12 @@ async function act(action, focused = document.activeElement) {
       savedSnapshot = JSON.stringify(next);
       status("");
       if (workout.finishedAt) syncHistory();
+      if (action.type === "set-value") {
+        // Keep the current field in place so tapping a checkbox while editing
+        // still reaches that checkbox after the field commits on blur.
+        if (focused) focused.value = action.value === null ? "" : String(action.value);
+        return;
+      }
     } catch {
       status("השינוי לא נשמר. בדקו שהאחסון בדפדפן זמין ונסו שוב. ההתקדמות השמורה נשארה ללא שינוי.");
     }
@@ -80,6 +92,9 @@ async function act(action, focused = document.activeElement) {
 function load() {
   try {
     storage = window.localStorage;
+    $("auto-rest").checked = storage.getItem(AUTO_REST_KEY) === "1";
+    try { previousRecords = exerciseRecords(readTraining(storage).sessions); }
+    catch { previousRecords = []; }
     workout = readWorkout(storage);
     savedSnapshot = storage.getItem(ACTIVE_KEY);
     historySaved = false;
@@ -100,8 +115,10 @@ function render() {
   if (!workout) {
     const preview = createWorkout(requested);
     $("ready-title").textContent = preview.name;
-    $("ready-description").textContent = preview.exercises.length + " תרגילים · מסמנים כל סט אחרי הביצוע, בקצב שלכם." +
-      (requested.exerciseIds.some(id => Object.hasOwn(LIBRARY,id)) ? " סדר התרגילים נקבע לפי הבחירה שלכם." : "");
+    $("ready-description").textContent = preview.exercises.length + " תרגילים · " + workoutSummary(preview).totalSets + " סטים";
+    $("ready-exercises").replaceChildren(...preview.exercises.map(exercise =>
+      node("li", LIBRARY[exercise.id].name + " · " + exercise.sets + " × " + exercise.target)
+    ));
     return;
   }
   if (workout.finishedAt) { renderSummary(); return; }
@@ -128,6 +145,10 @@ function render() {
   $("prescription").textContent = exercise.sets + " סטים × " + exercise.target + " · " + info.equipment;
   $("exercise-tip").textContent = info.tip;
   $("exercise-details").href = "./training.html?" + new URLSearchParams({exercise:exercise.id});
+  const lastMeasurement = previousRecords.find(record => record.id === exercise.id);
+  const previous = $("previous-exercise-measurement");
+  previous.hidden = !lastMeasurement;
+  if (lastMeasurement) previous.textContent = "באימון האחרון עם מדידה: " + lastMeasurement.latest + " " + lastMeasurement.unit;
   const sets = $("set-list");
   sets.replaceChildren();
   exercise.completed.forEach((done,index) => {
@@ -136,7 +157,7 @@ function render() {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = done;
-    checkbox.addEventListener("change",() => act({type:"set",index,done:checkbox.checked}));
+    checkbox.addEventListener("change",() => act({type:"set",index,done:checkbox.checked,startRest:$("auto-rest").checked}));
     choice.append(checkbox,node("span","סט " + (index+1)));
     const unit = info.perSide
       ? info.unit === "sec" ? "שניות לכל צד" : "חזרות לכל רגל"
@@ -177,7 +198,7 @@ function tick() {
   const remaining = remainingRest(workout);
   $("rest-time").textContent = formatTime(remaining);
   const paused = Number.isInteger(workout.restPausedRemaining);
-  $("start-rest").textContent = paused ? "המשך מנוחה" : remaining ? "הפעלת מנוחה מחדש" : "הפעלת מנוחה";
+  $("start-rest").textContent = paused ? "המשך מנוחה" : remaining ? "התחלה מחדש" : "הפעלת מנוחה";
   $("pause-rest").hidden = !remaining || paused;
   $("skip-rest").hidden = !remaining && !paused;
   if (paused) {

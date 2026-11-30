@@ -4,7 +4,7 @@ import {fitnessFigure,FITNESS_ART} from "./fitness-art.js";
 import {illustrationSlugs} from "./exercise-media.js";
 import { GOALS, LEVELS, LIBRARY, generatePlan } from "./training-core.js";
 import { CATEGORIES, EXERCISES, FILTER_LEVELS, normalizeSearch, searchExercises } from "./exercise-library.js";
-import { ACTIVE_KEY, TRAINING_KEY, readWorkout, readTraining } from "./workout-core.js";
+import { ACTIVE_KEY, TRAINING_KEY, readWorkout, readTraining, exerciseRecords } from "./workout-core.js";
 
 const KEY = TRAINING_KEY;
 const SCORE_KEY = "handstand-lab-analyses-v1";
@@ -82,12 +82,12 @@ function fillSelect(id, options, value) {
   }
   select.value = value;
 }
-function updateCustomWorkout() {
+function updateCustomWorkout(focusId, direction) {
   const count = customSelected.size;
   const order = [...customSelected].map(id => LIBRARY[id].name);
   const countLabel = byId("custom-selection-count");
   countLabel.textContent = count ? count + " מתוך 8 תרגילים · סדר הביצוע: " + order.join(" ← ") : "בחרו לפחות תרגיל אחד כדי להתחיל.";
-  renderCustomOrder();
+  renderCustomOrder(focusId, direction);
   for (const checkbox of byId("custom-exercises").querySelectorAll("input[type=checkbox]")) {
     checkbox.disabled = workoutAvailability !== "available" || (!checkbox.checked && count >= 8);
   }
@@ -97,7 +97,7 @@ function updateCustomWorkout() {
     ? "יש אימון פעיל. המשיכו אותו וסיימו לפני התחלת אימון חדש."
     : workoutAvailability === "unknown" ? "לא ניתן לקרוא את האימון השמור, ולכן אי אפשר להתחיל אימון נוסף כרגע." : "";
 }
-function renderCustomOrder() {
+function renderCustomOrder(focusId, direction) {
   const list=byId("custom-workout-order");
   list.replaceChildren();
   const ids=[...customSelected];
@@ -118,6 +118,10 @@ function renderCustomOrder() {
     controls.append(up,down);
     row.append(controls);
     list.append(row);
+    if (id === focusId) {
+      const preferred = direction < 0 ? up : down;
+      (preferred.disabled ? (direction < 0 ? down : up) : preferred).focus();
+    }
   });
 }
 function moveCustomExercise(id,direction) {
@@ -128,7 +132,7 @@ function moveCustomExercise(id,direction) {
   [order[index],order[target]]=[order[target],order[index]];
   customSelected.clear();
   for(const selectedId of order)customSelected.add(selectedId);
-  updateCustomWorkout();
+  updateCustomWorkout(id, direction);
 }
 function renderCustomExercises() {
   const list = byId("custom-exercises");
@@ -306,37 +310,27 @@ function renderProgress() {
 function renderExerciseProgress(sessions) {
   const area=byId("exercise-progress");
   area.replaceChildren();
-  const records=new Map();
-  for(const session of sessions){
-    if(!Array.isArray(session.setResults))continue;
-    const measuredThisSession=new Set();
-    for(const result of session.setResults){
-      if(!result||!Object.hasOwn(LIBRARY,result.id)||!Array.isArray(result.values)||!Number.isInteger(result.completedSets)||result.completedSets<1||measuredThisSession.has(result.id))continue;
-      const info=LIBRARY[result.id];
-      if(result.unit!==info.unit)continue;
-      const values=result.values.filter(value=>Number.isInteger(value)&&value>=1&&value<=1000);
-      if(!values.length||values.length>result.completedSets)continue;
-      measuredThisSession.add(result.id);
-      const latest=Math.max(...values);
-      const prior=records.get(result.id);
-      if(prior){
-        prior.best=Math.max(prior.best,latest);
-        prior.sessions++;
-      }else records.set(result.id,{latest,best:latest,sessions:1,date:session.date,info});
-    }
-  }
-  if(!records.size){
+  const records = exerciseRecords(sessions);
+  if (!records.length) {
     area.append(element("p","כשתזינו חזרות או שניות לצד סט שהושלם, המדידות יופיעו כאן.","empty"));
     return;
   }
-  for(const record of records.values()){
-    const unit=record.info.perSide
-      ? record.info.unit==="sec"?"שניות לכל צד":"חזרות לכל רגל"
-      : record.info.unit==="sec"?"שניות":"חזרות";
+  for (const record of records) {
+    const {unit, attempts} = record;
     const item=element("article",undefined,"exercise-progress-item");
     item.append(element("strong",record.info.name));
     item.append(element("p","באימון האחרון עם מדידה: "+record.latest+" "+unit+" · הערך הגבוה ביותר: "+record.best+" "+unit));
-    item.append(element("p",record.sessions+" "+(record.sessions===1?"אימון עם מדידה":"אימונים עם מדידה")+" · "+dateFormatter.format(new Date(record.date)),"exercise-progress-date"));
+    item.append(element("p",attempts.length+" "+(attempts.length===1?"אימון עם מדידה":"אימונים עם מדידה")+" · "+dateFormatter.format(new Date(attempts[0].date)),"exercise-progress-date"));
+    if (attempts.length > 1) {
+      const details = element("details", undefined, "exercise-record-history");
+      details.append(element("summary", "המדידות האחרונות"));
+      const list = element("ol");
+      for (const attempt of attempts.slice(0, 6)) {
+        list.append(element("li", dateFormatter.format(new Date(attempt.date)) + " · " + attempt.best + " " + unit));
+      }
+      details.append(list);
+      item.append(details);
+    }
     area.append(item);
   }
 }
@@ -489,6 +483,27 @@ function showExerciseDetails(exercise, fromWorkout=false, planName=exercise.name
   else if(illustrationSlugs[exercise.name]){
     const image=element("img");image.src="./assets/exercises/"+illustrationSlugs[exercise.name]+"/frame-1.svg";image.alt=exercise.name;
     const credit=element("a","איור: Workout Guide / Everkinetic · CC BY-SA 4.0");credit.href="./assets/exercises/ATTRIBUTION.md";content.append(image,credit);
+  }
+  const builderId = Object.keys(LIBRARY).find(id => LIBRARY[id].name === exercise.name ||
+    planGuides[id]?.[0] === exercise.name);
+  const add = byId("detail-add-exercise");
+  add.hidden = fromWorkout || !builderId;
+  if (builderId) {
+    const alreadySelected = customSelected.has(builderId);
+    add.textContent = alreadySelected ? "הצגת האימון האישי"
+      : customSelected.size === 8 ? "האימון האישי כבר כולל 8 תרגילים"
+      : "הוספה לאימון האישי";
+    add.disabled = !alreadySelected && (workoutAvailability !== "available" || customSelected.size === 8);
+    add.onclick = () => {
+      if (!customSelected.has(builderId)) {
+        if (workoutAvailability !== "available" || customSelected.size === 8) return;
+        customSelected.add(builderId);
+        renderCustomExercises();
+      }
+      detailsDialog.close();
+      location.hash = "custom-workout";
+      byId("custom-workout-title").focus();
+    };
   }
   byId("detail-return-workout").hidden = !fromWorkout;
   if (!detailsDialog.open) detailsDialog.showModal();
