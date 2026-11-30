@@ -9,8 +9,8 @@
   <circle cx="76" cy="122" r="17" fill="none" stroke="#dbe8d4" stroke-width="3"/>
   <path d="M137 120h24" stroke="#dbe8d4" stroke-width="2" stroke-dasharray="4 5"/>
   <path d="M299 69c-13 0-23 10-23 23s10 23 23 23 23-10 23-23-10-23-23-23Z" fill="#b6ff4a"/>
-  <path d="M292 90h12m-12 6h8" stroke="#182107" stroke-width="2" stroke-linecap="round"/>
-  <path d="M299 115v39m0-29-31 20m31-20 29 21m-29 8-20 27m20-27 20 27" fill="none" stroke="#dbe8d4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M248 185h103" stroke="#52634b" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="248" cy="185" r="4" fill="#b6ff4a"/><circle cx="351" cy="185" r="4" fill="#b6ff4a"/>
+  <path d="m277 90-7 3 7 4m14-8h12" stroke="#182107" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M299 115v39m0-28-18 16m18 2-10 29m10-29 13 27" fill="none" stroke="#dbe8d4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M281 185h34" stroke="#52634b" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="281" cy="185" r="4" fill="#b6ff4a"/><circle cx="315" cy="185" r="4" fill="#b6ff4a"/>
 </svg>
