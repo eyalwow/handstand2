@@ -1,0 +1,123 @@
+/* Application surfaces. The accent signals an action, selection, or a recorded value. */
+:root {
+  --fit-bg: #101214;
+  --fit-panel: #191c1f;
+  --fit-raised: #22262a;
+  --fit-line: #383e43;
+  --fit-ink: #f4f5f2;
+  --fit-muted: #afb7bd;
+  --fit-lime: #ceef71;
+  --fit-amber: #edc082;
+  --fit-radius: 10px;
+  --fit-nav: 66px;
+  --product-space: clamp(16px, 4vw, 32px);
+  --product-action: #182107;
+}
+body[data-screen] .app-nav, body.training-page .app-nav {
+  inset-inline: 0;
+  bottom: 0;
+  max-width: none;
+  min-height: 62px;
+  padding: 0 max(10px, calc((100vw - 760px) / 2)) env(safe-area-inset-bottom);
+  gap: 0;
+  border: 0;
+  border-block-start: 1px solid var(--fit-line);
+  border-radius: 0;
+  background: var(--fit-bg);
+  box-shadow: none;
+}
+body[data-screen] .app-nav a, body.training-page .app-nav a {
+  border-radius: 0;
+  min-height: 60px;
+  border-block-start: 2px solid transparent;
+}
+body[data-screen] .app-nav a[aria-current=page], body.training-page .app-nav a[aria-current=page] {
+  background: transparent;
+  border-color: var(--fit-lime);
+  color: var(--fit-lime);
+}
+body[data-screen] :is(.primary,.secondary,.icon-button) { border-radius: var(--fit-radius); box-shadow: none; }
+body[data-screen] .primary { color: var(--product-action); background: var(--fit-lime); }
+body[data-screen] .secondary { background: var(--fit-panel); }
+body[data-screen] dialog {
+  border-radius: var(--fit-radius);
+  background: var(--fit-panel);
+  border-color: var(--fit-line);
+}
+body[data-screen] dialog::backdrop { background: #090b0cbd; backdrop-filter: none; }
+body[data-screen=home] #homeView { max-width: 1000px; }
+body[data-screen=home] #homeView .home-page { padding-inline: var(--product-space); }
+body[data-screen=home] #homeView .floating-header { margin: 0 0 28px; }
+.dashboard-title p, .section-caption {
+  font-size: .8125rem;
+  color: var(--fit-muted);
+  margin: 0 0 6px;
+}
+body[data-screen=home] #home-title { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 20px; }
+.dashboard-grid { display: grid; gap: 22px; }
+body[data-screen=home] #homeView .home-hero {
+  display: block;
+  padding: var(--product-space);
+  border: 0;
+  border-inline-start: 3px solid var(--fit-lime);
+  border-radius: var(--fit-radius);
+  background: var(--fit-panel);
+  margin: 0;
+  min-height: 0;
+}
+.home-hero h2 { margin: 0; font-size: 1.38rem; }
+#home-workout-meta { color: var(--fit-muted); margin: 8px 0 14px; }
+#home-workout-exercises { margin: 0 0 16px; padding: 0; list-style: none; }
+#home-workout-exercises li {
+  padding: 8px 0;
+  border-block-start: 1px solid var(--fit-line);
+  font-size: .9rem;
+}
+#home-workout-start { display: flex; justify-content: center; width: 100%; }
+.dashboard-section {
+  display: flow-root;
+  border-block-start: 1px solid var(--fit-line);
+  padding-block: 16px;
+  text-align: start;
+}
+.dashboard-section h2 { margin: 0 0 5px; font-size: 1.1rem; }
+.dashboard-section p { margin: 0; font-size: .9rem; color: var(--fit-muted); }
+body[data-screen=home] #homeView .dashboard-section .home-photo {
+  float: inline-end;
+  width: 65px;
+  max-width: 65px;
+  height: 80px;
+  margin-inline-start: 12px;
+  mix-blend-mode: normal;
+}
+body[data-screen=home] #homeView .home-primary {
+  display: inline-flex;
+  justify-content: center;
+  width: auto;
+  min-height: 46px;
+  margin-block-start: 12px;
+  padding: 8px 12px;
+  border-radius: var(--fit-radius);
+}
+.dashboard-grid .quiet-link, body[data-screen=home] #homeView .home-recent > .quiet-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--fit-lime);
+  font-size: .9rem;
+}
+body[data-screen=home] #homeView .home-recent { padding-inline: 0; margin: 0; }
+#aboutDialog > img { display: none; }
+#aboutDialog .cloud-choice { border: 0; padding-inline: 0; }
+body[data-screen=onboarding] .welcome-copy h1 { font-size: clamp(1.95rem, 5vw, 3rem); line-height: 1.15; }
+body[data-screen=onboarding] .welcome-copy p { max-width: 30ch; }
+body[data-screen=onboarding] :is(.onboard-body h1,.onboard-step h1) { letter-spacing: normal; }
+body[data-screen=onboarding] .finish-art { display: none; }
+@media (min-width: 760px) {
+  .dashboard-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; }
+  body[data-screen=home] #homeView .home-recent { margin-block-start: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button,a,input,select,summary) { transition: none; }
+}
+.home-best { display: block; margin-block-start: 8px; color: var(--fit-ink); }

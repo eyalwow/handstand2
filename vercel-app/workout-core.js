@@ -162,3 +162,35 @@ export function saveFinishedWorkout(storage, workout) {
   storage.setItem(TRAINING_KEY,JSON.stringify({...data,sessions:[...data.sessions,record]}));
 }
 
+
+// Saved workout values are self reported. Use the best set within each session.
+export function exerciseRecords(sessions) {
+  const sorted = sessions.filter(session => Number.isFinite(Date.parse(session?.date)))
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  const records = new Map();
+  for (const session of sorted) {
+    if (!Array.isArray(session.setResults)) continue;
+    const measured = new Set();
+    for (const result of session.setResults) {
+      if (!result || !Object.hasOwn(LIBRARY, result.id) || measured.has(result.id)) continue;
+      const info = LIBRARY[result.id];
+      if (info.unit !== result.unit || !Array.isArray(result.values) ||
+          !Number.isInteger(result.completedSets) || result.completedSets < 1) continue;
+      const values = result.values.filter(value => Number.isInteger(value) && value >= 1 && value <= 1000);
+      if (!values.length || values.length > result.completedSets) continue;
+      measured.add(result.id);
+      const best = values.reduce((highest, value) => Math.max(highest, value), 0);
+      const entry = records.get(result.id);
+      const attempt = {date:session.date, best};
+      if (entry) {
+        entry.best = Math.max(entry.best, best);
+        entry.attempts.push(attempt);
+      } else {
+        const unit = info.unit === "sec" ? (info.perSide ? "שניות לכל צד" : "שניות")
+          : (info.perSide ? "חזרות לכל רגל" : "חזרות");
+        records.set(result.id, {id:result.id, info, unit, latest:best, best, attempts:[attempt]});
+      }
+    }
+  }
+  return [...records.values()];
+}
