@@ -15,9 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: '22'}
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: '22', package-manager-cache: false}
       - run: npm ci --ignore-scripts --no-fund --no-audit
         working-directory: mobile
       - run: npm run build && npm test
@@ -30,9 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: '22'}
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: '22', package-manager-cache: false}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '21'}
       - run: npm ci --ignore-scripts --no-fund --no-audit && npm run sync:android
@@ -51,9 +51,9 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: '22'}
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: '22', package-manager-cache: false}
       - name: Refuse a second live IPA artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -181,9 +181,9 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: '22'}
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: '22', package-manager-cache: false}
       - run: npm ci --ignore-scripts --no-fund --no-audit && npm run sync:ios
         working-directory: mobile
       - name: Build and open the installed athlete app on an available iPhone simulator
