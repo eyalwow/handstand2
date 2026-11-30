@@ -1,262 +1,4 @@
-import {exerciseSteps,planGuides} from '../vercel-app/exercise-steps.js';
-import { FITNESS_ART, FITNESS_WORKOUT, fitnessFigure } from "../vercel-app/fitness-art.js";
-import test from "node:test";
-import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
-import vm from "node:vm";
-import { GOALS, LEVELS, LIBRARY, generatePlan } from "../vercel-app/training-core.js";
-import * as core from "../vercel-app/workout-core.js";
-import { CATEGORIES, FILTER_LEVELS, searchExercises } from "../vercel-app/exercise-library.js";
-import { WORKOUT_MEDIA, createSchematic, renderWorkoutMedia } from "../vercel-app/workout-media.js";
-
-const now = Date.parse("2026-10-27T08:00:00Z");
-class Storage {
-  values = new Map();
-  failKey = null;
-  getItem(key) { return this.values.get(key) ?? null; }
-  setItem(key,value) {
-    if (key === this.failKey) throw new Error("quota exceeded");
-    this.values.set(key,String(value));
-  }
-}
-const fresh = (selection={}) => core.createWorkout(selection,now,"test-session");
-const marked = workout => core.changeWorkout(workout,{type:"set",index:0,done:true},now);
-const finish = workout => core.changeWorkout(workout,{type:"finish"},now+91000);
-
-test("all 27 plan choices have resumable prescriptions and an exact asset or schematic for every exercise", () => {
-  for (const goal of GOALS) for (const level of LEVELS) for (const day of ["A","B","C"]) {
-    const workout = fresh({goal:goal.id,level:level.id,day});
-    assert.ok(core.validateWorkout(workout));
-    assert.deepEqual(workout.exercises.map(ex=>ex.id),generatePlan(goal.id,level.id).find(ex=>ex.id===day).list.map(ex=>ex.id));
-    for (const ex of workout.exercises) {
-      assert.ok(ex.completed.every(done=>done===false));
-      const media = WORKOUT_MEDIA[ex.id];
-      assert.ok(media,ex.id);
-      if (media.slug) assert.ok(existsSync(new URL("../vercel-app/assets/exercises/"+media.slug+"/frame-1.svg",import.meta.url)));
-      else assert.equal(media.pose,ex.id);
-    }
-  }
-  assert.equal(fresh({goal:"unknown",level:"unknown",day:"unknown"}).day,"A");
-});
-
-test("set completion is reversible, preserves the original, and navigation never marks skipped work", () => {
-  const original = fresh();
-  let workout = marked(original);
-  assert.equal(original.exercises[0].completed[0],false);
-  assert.equal(core.workoutSummary(workout).completedSets,1);
-  workout = core.changeWorkout(workout,{type:"exercise",index:4},now);
-  assert.equal(core.workoutSummary(workout).completedSets,1);
-  assert.equal(core.workoutSummary(workout).completedExercises,0);
-  workout = core.changeWorkout(workout,{type:"exercise",index:0},now);
-  workout = core.changeWorkout(workout,{type:"set",index:0,done:false},now);
-  assert.equal(core.workoutSummary(workout).completedSets,0);
-  assert.throws(()=>core.changeWorkout(workout,{type:"exercise",index:5}));
-  assert.throws(()=>core.changeWorkout(workout,{type:"set",index:99,done:true}));
-  assert.throws(()=>finish(workout));
-});
-
-test("refresh restores sets, exercise position, and an absolute rest deadline including background time", () => {
-  const storage = new Storage();
-  let workout = marked(fresh());
-  workout = core.changeWorkout(workout,{type:"exercise",index:1},now);
-  workout = core.changeWorkout(workout,{type:"rest"},now);
-  core.saveWorkout(storage,workout);
-  const restored = core.readWorkout(storage);
-  assert.deepEqual(restored,workout);
-  assert.equal(core.remainingRest(restored,now+21000),54);
-  assert.equal(core.remainingRest(restored,now+75001),0);
-  assert.equal(core.remainingRest(core.changeWorkout(restored,{type:"skip-rest"},now),now),0);
-  assert.equal(core.remainingRest(core.changeWorkout(restored,{type:"rest"},now+90000),now+90000),75);
-});
-
-test("partial finish records only completed sets and preserves all legacy histories and unrelated data", () => {
-  const storage = new Storage();
-  const legacy = {date:"2026-10-26T08:00:00Z",name:"legacy",exercises:["push"]};
-  storage.setItem(core.TRAINING_KEY,JSON.stringify({goal:"general",level:"advanced",day:"C",sessions:[legacy],futureField:{keep:true}}));
-  storage.setItem("handstand-lab-workouts-v1","older history");
-  storage.setItem("handstand-lab-analyses-v1","analysis");
-  const workout = finish(marked(fresh()));
-  core.saveWorkout(storage,workout);
-  core.saveFinishedWorkout(storage,workout);
-  core.saveFinishedWorkout(storage,core.readWorkout(storage));
-  const data = core.readTraining(storage);
-  assert.equal(data.sessions.length,2);
-  assert.deepEqual(data.sessions[0],legacy);
-  assert.deepEqual(data.futureField,{keep:true});
-  assert.equal(data.goal,"general");
-  const record = data.sessions[1];
-  assert.deepEqual(record.exercises,["wrist"]);
-  assert.equal(record.setResults[0].completedSets,1);
-  assert.equal(record.setResults[1].completedSets,0);
-  assert.equal(record.minutes,2);
-  assert.equal(core.workoutSummary(workout).seconds,91);
-  assert.equal(core.workoutSummary(workout).completedExercises,0);
-  assert.equal(storage.getItem("handstand-lab-workouts-v1"),"older history");
-  assert.equal(storage.getItem("handstand-lab-analyses-v1"),"analysis");
-  assert.equal(core.changeWorkout(workout,{type:"set",index:0,done:false}),workout);
-});
-
-test("history quota failures retain the finished session and retry saves it exactly once", () => {
-  const storage = new Storage();
-  const workout = finish(marked(fresh()));
-  core.saveWorkout(storage,workout);
-  storage.failKey = core.TRAINING_KEY;
-  assert.throws(()=>core.saveFinishedWorkout(storage,workout));
-  assert.deepEqual(core.readWorkout(storage),workout);
-  assert.equal(storage.getItem(core.TRAINING_KEY),null);
-  storage.failKey = null;
-  core.saveFinishedWorkout(storage,core.readWorkout(storage));
-  core.saveFinishedWorkout(storage,core.readWorkout(storage));
-  assert.equal(core.readTraining(storage).sessions.length,1);
-});
-
-test("invalid saved data and failed active writes never replace a previously saved session", () => {
-  const storage = new Storage();
-  const workout = fresh();
-  core.saveWorkout(storage,workout);
-  const original = storage.getItem(core.ACTIVE_KEY);
-  storage.failKey = core.ACTIVE_KEY;
-  assert.throws(()=>core.saveWorkout(storage,marked(workout)));
-  assert.equal(storage.getItem(core.ACTIVE_KEY),original);
-  storage.failKey = null;
-  for (const mutation of [
-    w=>{w.currentExercise=-1;},w=>{w.exercises[0].completed=["yes"];},
-    w=>{w.exercises[0].id="constructor";},w=>{w.restEndsAt="tomorrow";},
-    w=>{w.startedAt="invalid";},w=>{w.exercises=[];},w=>{w.version=2;}
-  ]) {
-    const invalid = structuredClone(workout);
-    mutation(invalid);
-    storage.setItem(core.ACTIVE_KEY,JSON.stringify(invalid));
-    const raw = storage.getItem(core.ACTIVE_KEY);
-    assert.throws(()=>core.readWorkout(storage));
-    assert.equal(storage.getItem(core.ACTIVE_KEY),raw);
-  }
-  storage.setItem(core.TRAINING_KEY,"not JSON");
-  assert.throws(()=>core.saveFinishedWorkout(storage,finish(marked(workout))));
-  assert.equal(storage.getItem(core.TRAINING_KEY),"not JSON");
-});
-
-// Small DOM/event harness runs the actual screen controller, with real workout/storage logic.
-class Element {
-  children=[]; listeners={}; attributes={}; dataset={}; hidden=false; disabled=false;
-  textContent=""; value=""; checked=false; open=false;
-  append(...children) { this.children.push(...children); }
-  replaceChildren(...children) { this.children=[...children]; }
-  setAttribute(key,value) { this.attributes[key]=String(value); }
-  toggleAttribute(key,force) { if (force) this.attributes[key]=""; else delete this.attributes[key]; }
-  querySelectorAll() { const inputs=[]; const visit=el=>{ if (el.type==="checkbox" && el.checked) inputs.push(el); for (const child of el.children) visit(child); }; visit(this); return inputs; }
-  addEventListener(event,fn) { (this.listeners[event]??=[]).push(fn); }
-  focus() { this.focused=true; }
-  showModal() { this.open=true; }
-  close() { this.open=false; }
-  async fire(type) {
-    if (this.disabled) return;
-    for (const fn of this.listeners[type]??[]) await fn({target:this});
-    await Promise.resolve(); await Promise.resolve();
-  }
-}
-function screen(storage,search="") {
-  const html = readFileSync(new URL("../vercel-app/workout.html",import.meta.url),"utf8");
-  const elements = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,new Element()]));
-  const docEvents = {}, winEvents = {};
-  const document = {
-    hidden:false,
-    getElementById:id=>elements[id],
-    createElement:()=>new Element(),
-    addEventListener:(type,fn)=>{docEvents[type]=fn;}
-  };
-  const location = {search,pathname:"/workout.html"};
-  const window = {localStorage:storage,addEventListener:(type,fn)=>{winEvents[type]=fn;}};
-  let interval;
-  const context = {
-    ...core,LIBRARY,document,window,location,navigator:{locks:{request:(_key,fn)=>Promise.resolve().then(fn)}},
-    history:{replaceState:(_a,_b,url)=>{location.search=url.slice(url.indexOf("?"));}},
-    URLSearchParams,Date,console,
-    renderWorkoutMedia:()=>{},
-    setInterval:fn=>{interval=fn;}
-  };
-  const source = readFileSync(new URL("../vercel-app/workout-ui.js",import.meta.url),"utf8").replace(/^import .*;\r?\n/gm,"");
-  vm.runInNewContext(source,context,{filename:"workout-ui.js"});
-  return {
-    elements,location,window,
-    pageShow:()=>winEvents.pageshow(),
-    visible:()=>docEvents.visibilitychange(),
-    tick:()=>interval(),
-    storageEvent:key=>winEvents.storage({key}),
-    click:id=>elements[id].fire("click"),
-    async set(index,done) { const input=elements["set-list"].children[index].children[0]; input.checked=done; await input.fire("change"); }
-  };
-}
-
-test("screen starts, completes and undoes sets, navigates, reloads, leaves and resumes, then saves a partial summary once", async () => {
-  const storage = new Storage();
-  let ui=screen(storage,"?start=1&goal=handstand&level=beginner&day=B");
-  ui.pageShow();
-  assert.equal(ui.elements.ready.hidden,false);
-  await ui.click("begin");
-  assert.equal(ui.elements["active-workout"].hidden,false);
-  assert.equal(core.readWorkout(storage).day,"B");
-  await ui.set(0,true);
-  await ui.set(0,false);
-  assert.equal(core.workoutSummary(core.readWorkout(storage)).completedSets,0);
-  await ui.set(0,true);
-  await ui.click("start-rest");
-  await ui.click("next");
-  assert.equal(core.readWorkout(storage).currentExercise,1);
-  ui=screen(storage);
-  assert.equal(ui.elements["set-list"].children[0].children[0].checked,false);
-  assert.equal(core.readWorkout(storage).exercises[0].completed[0],true);
-  assert.ok(core.remainingRest(core.readWorkout(storage))>0);
-  await ui.click("previous");
-  assert.equal(ui.elements["set-list"].children[0].children[0].checked,true);
-  assert.match(ui.elements["exercise-details"].href,/exercise=shoulder/);
-  ui=screen(storage);
-  await ui.click("finish");
-  assert.equal(ui.elements["finish-dialog"].open,true);
-  await ui.click("continue-workout");
-  assert.equal(ui.elements["finish-dialog"].open,false);
-  assert.equal(core.readWorkout(storage).finishedAt,null);
-  await ui.click("finish");
-  await ui.click("confirm-finish");
-  assert.equal(ui.elements.summary.hidden,false);
-  assert.equal(core.readTraining(storage).sessions.length,1);
-  assert.match(ui.elements["history-status"].textContent,/× ×©××¨/);
-  ui=screen(storage);
-  ui.pageShow();
-  assert.equal(ui.elements.summary.hidden,false);
-  assert.equal(core.readTraining(storage).sessions.length,1);
-  ui=screen(storage,"?start=1&goal=general&level=beginner&day=C");
-  ui.pageShow();
-  assert.equal(ui.elements.ready.hidden,false);
-  await ui.click("begin");
-  assert.equal(core.readWorkout(storage).goal,"general");
-  assert.equal(core.readWorkout(storage).day,"C");
-  assert.equal(core.readTraining(storage).sessions.length,1);
-});
-
-test("screen restores the visible set after failed writes and retries history saving after quota recovery", async () => {
-  const storage = new Storage();
-  const ui=screen(storage);
-  await ui.click("begin");
-  storage.failKey=core.ACTIVE_KEY;
-  await ui.set(0,true);
-  assert.equal(ui.elements["set-list"].children[0].children[0].checked,false);
-  assert.equal(core.workoutSummary(core.readWorkout(storage)).completedSets,0);
-  assert.match(ui.elements["storage-status"].textContent,/×œ× × ×©××¨/);
-  storage.failKey=null;
-  await ui.set(0,true);
-  storage.failKey=core.TRAINING_KEY;
-  await ui.click("finish"); await ui.click("confirm-finish");
-  assert.equal(ui.elements.summary.hidden,false);
-  assert.equal(ui.elements["retry-save"].hidden,false);
-  assert.ok(core.readWorkout(storage).finishedAt);
-  storage.failKey=null;
-  await ui.click("retry-save");
-  assert.equal(ui.elements["retry-save"].hidden,true);
-  assert.equal(core.readTraining(storage).sessions.length,1);
-});
-
-test("an existing active session wins over another requested plan and stale tabs cannot overwrite newer progress", async () => {
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíómûN‹Z–‹­¦ëeŠw¬Õ¥µÁ½ÉĞí•á•É¥Í•MÑ•ÁÌ±Á±…¹Õ¥‘•Íô™É½´€œ¸¸½Ù•É•°µ…ÁÀ½•á•É¥Í”µÍÑ•ÁÌ¹©Ìœì)¥µÁ½ÉĞì%Q9MM}IP°%Q9MM}]=I-=UP°™¥Ñ¹•ÍÍ¥ÕÉ”ô™É½´€ˆ¸¸½Ù•É•°µ…ÁÀ½™¥Ñ¹•ÍÌµ…ÉĞ¹©Ìˆì)¥µÁ½ÉĞÑ•ÍĞ™É½´€‰¹½‘”éÑ•ÍĞˆì)¥µÁ½ÉĞ…ÍÍ•ÉĞ™É½´€‰¹½‘”é…ÍÍ•ÉĞ½ÍÑÉ¥Ğˆì)¥µÁ½ÉĞìÉ•…‘¥±•Må¹Œ°•á¥ÍÑÍMå¹Œô™É½´€‰¹½‘”é™Ìˆì)¥µÁ½ÉĞÙ´™É½´€‰¹½‘”éÙ´ˆì)¥µÁ½ÉĞì=1L°1Y1L°1%	IId°•¹•É…Ñ•A±…¸ô™É½´€ˆ¸¸½Ù•É•°µ…ÁÀ½ÑÉ…¥¹¥¹œµ½É”¹©Ìˆì)¥µÁ½ÉĞ€¨…Ì½É”™É½´€ˆ¸¸½Ù•É•°µ…ÁÀ½İ½É­½ÕĞµ½É”¹©Ìˆì)¥µÁ½ÉĞìQ=I%L°%1QI}1Y1L°Í•…É¡á•É¥Í•Ìô™É½´€ˆ¸¸½Ù•É•°µ…ÁÀ½•á•É¥Í”µ±¥‰É…Éä¹©Ìˆì)¥µÁ½ÉĞì]=I-=UQ}5%°É•…Ñ•M¡•µ…Ñ¥Œ°É•¹‘•É]½É­½ÕÑ5•‘¥„ô™É½´€ˆ¸¸½Ù•É•°µ…ÁÀ½İ½É­½ÕĞµµ•‘¥„¹©Ìˆì()½¹ÍĞ¹½Ü€ô…Ñ”¹Á…ÉÍ” ˆÈÀÈØ´ÄÀ´ÈİPÀàèÀÀèÀÁhˆ¤ì)±…ÍÌMÑ½É…”ì(€Ù…±Õ•Ì€ô¹•Ü5…À ¤ì(€™…¥±-•ä€ô¹Õ±°ì(€•Ñ%Ñ•´¡­•ä¤ìÉ•ÑÕÉ¸Ñ¡¥Ì¹Ù…±Õ•Ì¹•Ğ¡­•ä¤€üü¹Õ±°ìô(€Í•Ñ%Ñ•´¡­•ä±Ù…±Õ”¤ì(€€€¥˜€¡­•ä€ôôôÑ¡¥Ì¹™…¥±-•ä¤Ñ¡É½Ü¹•ÜÉÉ½È ‰ÅÕ½Ñ„•á••‘•ˆ¤ì(€€€Ñ¡¥Ì¹Ù…±Õ•Ì¹Í•Ğ¡­•ä±MÑÉ¥¹œ¡Ù…±Õ”¤¤ì(€ô)ô)½¹ÍĞ™É•Í €ô€¡Í•±•Ñ¥½¸õíô¤€ôø½É”¹É•…Ñ•]½É­½ÕĞ¡Í•±•Ñ¥½¸±¹½Ü°‰Ñ•ÍĞµÍ•ÍÍ¥½¸ˆ¤ì)½¹ÍĞµ…É­•€ôİ½É­½ÕĞ€ôø½É”¹¡…¹•]½É­½ÕĞ¡İ½É­½ÕĞ±íÑåÁ”è‰Í•Ğˆ±¥¹‘•àèÀ±‘½¹”éÑÉÕ•ô±¹½Ü¤ì)½¹ÍĞ™¥¹¥Í €ôİ½É­½ÕĞ€ôø½É”¹¡…¹•]½É­½ÕĞ¡İ½É­½ÕĞ±íÑåÁ”è‰™¥¹¥Í ‰ô±¹½Ü¬äÄÀÀÀ¤ì()Ñ•ÍĞ ‰…±°€ÈÜÁ±…¸¡½¥•Ì¡…Ù”É•ÍÕµ…‰±”ÁÉ•ÍÉ¥ÁÑ¥½¹Ì…¹…¸•á…Ğ…ÍÍ•Ğ½ÈÍ¡•µ…Ñ¥Œ™½È•Ù•Éä•á•É¥Í”ˆ°€ ¤€ôøì(€™½È€¡½¹ÍĞ½…°½˜=1L¤™½È€¡½¹ÍĞ±•Ù•°½˜1Y1L¤™½È€¡½¹ÍĞ‘…ä½˜l‰ˆ°‰ˆ°‰‰t¤ì(€€€½¹ÍĞİ½É­½ÕĞ€ô™É•Í ¡í½…°é½…°¹¥±±•Ù•°é±•Ù•°¹¥±‘…åô¤ì(€€€…ÍÍ•ÉĞ¹½¬¡½É”¹Ù…±¥‘…Ñ•]½É­½ÕĞ¡İ½É­½ÕĞ¤¤ì(€€€…ÍÍ•ÉĞ¹‘••ÁÅÕ…°¡İ½É­½ÕĞ¹•á•É¥Í•Ì¹µ…À¡•àôù•à¹¥¤±•¹•É…Ñ•A±…¸¡½…°¹¥±±•Ù•°¹¥¤¹™¥¹¡•àôù•à¹¥ôôõ‘…ä¤¹±¥ÍĞ¹µ…À¡•àôù•à¹¥¤¤ì(€€€™½È€¡½¹ÍĞ•à½˜İ½É­½ÕĞ¹•á•É¥Í•Ì¤ì(€€€€€…ÍÍ•ÉĞ¹½¬¡•à¹½µÁ±•Ñ•¹•Ù•Éä¡‘½¹”ôù‘½¹”ôôõ™…±Í”¤¤ì(€€€€€½¹ÍĞµ•‘¥„€ô]=I-=UQ}5%m•à¹¥‘tì(€€€€€…ÍÍ•ÉĞ¹½¬¡µ•‘¥„±•à¹¥¤ì(€€€€€¥˜€¡µ•‘¥„¹Í±Õœ¤…ÍÍ•ÉĞ¹½¬¡•á¥ÍÑÍMå¹Œ¡¹•ÜUI0 ˆ¸¸½Ù•É•°µ…ÁÀ½…ÍÍ•ÑÌ½•á•É¥Í•Ì¼ˆ­µ•‘¥„¹Í±Õœ¬ˆ½™É…µ”´Ä¹ÍÙœˆ±¥µÁ½ÉĞ¹µ•Ñ„¹ÕÉ°¤¤¤ì(€€€€€•±Í”…ÍÍ•ÉĞ¹•ÅÕ…°¡µ•‘¥„¹Á½Í”±•à¹¥¤ì(€€€ô(€ô(€…ÍÍ•ÉĞ¹•ÅÕ…°¡™É•Í ¡í½…°è‰Õ¹­¹½İ¸ˆ±±•Ù•°è‰Õ¹­¹½İ¸ˆ±‘…äè‰Õ¹­¹½İ¸‰ô¤¹‘…ä°‰ˆ¤ì)ô¤ì()Ñ•ÍĞ ‰Í•Ğ½µÁ±•Ñ¥½¸¥ÌÉ•Ù•ÉÍ¥‰±”°ÁÉ•Í•ÉÙ•ÌÑ¡”½É¥¥¹…°°…¹¹…Ù¥…Ñ¥½¸¹•Ù•Èµ…É­ÌÍ­¥ÁÁ•İ½É¬ˆ°€ ¤€ôøì(€½¹ÍĞ½É¥¥¹…°€ô™É•Í  ¤ì(€±•Ğİ½É­½ÕĞ€ôµ…É­•¡½É¥¥¹…°¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É¥¥¹…°¹•á•É¥Í•ÍlÁt¹½µÁ±•Ñ•‘lÁt±™…±Í”¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹İ½É­½ÕÑMÕµµ…Éä¡İ½É­½ÕĞ¤¹½µÁ±•Ñ•‘M•ÑÌ°Ä¤ì(€İ½É­½ÕĞ€ô½É”¹¡…¹•]½É­½ÕĞ¡İ½É­½ÕĞ±íÑåÁ”è‰•á•É¥Í”ˆ±¥¹‘•àèÑô±¹½Ü¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹İ½É­½ÕÑMÕµµ…Éä¡İ½É­½ÕĞ¤¹½µÁ±•Ñ•‘M•ÑÌ°Ä¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹İ½É­½ÕÑMÕµµ…Éä¡İ½É­½ÕĞ¤¹½µÁ±•Ñ•‘á•É¥Í•Ì°À¤ì(€İ½É­½ÕĞ€ô½É”¹¡…¹•]½É­½ÕĞ¡İ½É­½ÕĞ±íÑåÁ”è‰•á•É¥Í”ˆ±¥¹‘•àèÁô±¹½Ü¤ì(€İ½É­½ÕĞ€ô½É”¹¡…¹•]½É­½ÕĞ¡İ½É­½ÕĞ±íÑåÁ”è‰Í•Ğˆ±¥¹‘•àèÀ±‘½¹”é™…±Í•ô±¹½Ü¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹İ½É­½ÕÑMÕµµ…Éä¡İ½É­½ÕĞ¤¹½µÁ±•Ñ•‘M•ÑÌ°À¤ì(€…ÍÍ•ÉĞ¹Ñ¡É½İÌ  ¤ôù½É”¹¡…¹•]½É­½ÕĞ¡İ½É­½ÕĞ±íÑåÁ”è‰•á•É¥Í”ˆ±¥¹‘•àèÕô¤¤ì(€…ÍÍ•ÉĞ¹Ñ¡É½İÌ  ¤ôù½É”¹¡…¹•]½É­½ÕĞ¡İ½É­½ÕĞ±íÑåÁ”è‰Í•Ğˆ±¥¹‘•àèää±‘½¹”éÑÉÕ•ô¤¤ì(€…ÍÍ•ÉĞ¹Ñ¡É½İÌ  ¤ôù™¥¹¥Í ¡İ½É­½ÕĞ¤¤ì)ô¤ì()Ñ•ÍĞ ‰É•™É•Í É•ÍÑ½É•ÌÍ•ÑÌ°•á•É¥Í”Á½Í¥Ñ¥½¸°…¹…¸…‰Í½±ÕÑ”É•ÍĞ‘•…‘±¥¹”¥¹±Õ‘¥¹œ‰…­É½Õ¹Ñ¥µ”ˆ°€ ¤€ôøì(€½¹ÍĞÍÑ½É…”€ô¹•ÜMÑ½É…” ¤ì(€±•Ğİ½É­½ÕĞ€ôµ…É­•¡™É•Í  ¤¤ì(€İ½É­½ÕĞ€ô½É”¹¡…¹•]½É­½ÕĞ¡İ½É­½ÕĞ±íÑåÁ”è‰•á•É¥Í”ˆ±¥¹‘•àèÅô±¹½Ü¤ì(€İ½É­½ÕĞ€ô½É”¹¡…¹•]½É­½ÕĞ¡İ½É­½ÕĞ±íÑåÁ”è‰É•ÍĞ‰ô±¹½Ü¤ì(€½É”¹Í…Ù•]½É­½ÕĞ¡ÍÑ½É…”±İ½É­½ÕĞ¤ì(€½¹ÍĞÉ•ÍÑ½É•€ô½É”¹É•…‘]½É­½ÕĞ¡ÍÑ½É…”¤ì(€…ÍÍ•ÉĞ¹‘••ÁÅÕ…°¡É•ÍÑ½É•±İ½É­½ÕĞ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡É•ÍÑ½É•±¹½Ü¬ÈÄÀÀÀ¤°ÔĞ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡É•ÍÑ½É•±¹½Ü¬ÜÔÀÀÄ¤°À¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡½É”¹¡…¹•]½É­½ÕĞ¡É•ÍÑ½É•±íÑåÁ”è‰Í­¥ÀµÉ•ÍĞ‰ô±¹½Ü¤±¹½Ü¤°À¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡½É”¹¡…¹•]½É­½ÕĞ¡É•ÍÑ½É•±íÑåÁ”è‰É•ÍĞ‰ô±¹½Ü¬äÀÀÀÀ¤±¹½Ü¬äÀÀÀÀ¤°ÜÔ¤ì)ô¤ì()Ñ•ÍĞ ‰É•ÍĞÑ¥µ•ÈÁ…ÕÍ•Ì°ÍÕÉÙ¥Ù•ÌÉ•±½…İ¥Ñ¡½ÕĞ½Õ¹Ñ¥¹œÁ…ÕÍ•Ñ¥µ”°É•ÍÕµ•Ì…¹É•Í•ÑÌˆ°€ ¤€ôøì(€½¹ÍĞÍÑ½É…”€ô¹•ÜMÑ½É…” ¤ì(€½¹ÍĞÁÉ•Á…É•€ô½É”¹¡…¹•]½É­½ÕĞ¡™É•Í  ¤°íÑåÁ”è‰•á•É¥Í”ˆ±¥¹‘•àèÅô°¹½Ü¤ì(€½¹ÍĞÉÕ¹¹¥¹œ€ô½É”¹¡…¹•]½É­½ÕĞ¡ÁÉ•Á…É•°íÑåÁ”è‰É•ÍĞ‰ô°¹½Ü¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡ÉÕ¹¹¥¹œ°¹½Ü€¬€ÈÄÀÀÀ¤°€ÔĞ¤ì(€½¹ÍĞÁ…ÕÍ•€ô½É”¹¡…¹•]½É­½ÕĞ¡ÉÕ¹¹¥¹œ°íÑåÁ”è‰Á…ÕÍ”µÉ•ÍĞ‰ô°¹½Ü€¬€ÈÄÀÀÀ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡Á…ÕÍ•¹É•ÍÑ¹‘ÍĞ°¹Õ±°¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡Á…ÕÍ•¹É•ÍÑA…ÕÍ•‘I•µ…¥¹¥¹œ°€ÔĞ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡Á…ÕÍ•°¹½Ü€¬€ÈÀÀÀÀÀ¤°€ÔĞ¤ì(€½É”¹Í…Ù•]½É­½ÕĞ¡ÍÑ½É…”°Á…ÕÍ•¤ì(€½¹ÍĞÉ•ÍÑ½É•€ô½É”¹É•…‘]½É­½ÕĞ¡ÍÑ½É…”¤ì(€…ÍÍ•ÉĞ¹‘••ÁÅÕ…°¡É•ÍÑ½É•°Á…ÕÍ•¤ì(€½¹ÍĞÉ•ÍÕµ•€ô½É”¹¡…¹•]½É­½ÕĞ¡É•ÍÑ½É•°íÑåÁ”è‰É•ÍÕµ”µÉ•ÍĞ‰ô°¹½Ü€¬€ÈÀÀÀÀÀ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡É•ÍÕµ•¹É•ÍÑA…ÕÍ•‘I•µ…¥¹¥¹œ°¹Õ±°¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡É•ÍÕµ•°¹½Ü€¬€ÈÀÀÀÀÀ¤°€ÔĞ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡É•ÍÕµ•°¹½Ü€¬€ÈÈÄÀÀÀ¤°€ÌÌ¤ì(€½¹ÍĞÉ•ÍÑ…ÉÑ•€ô½É”¹¡…¹•]½É­½ÕĞ¡Á…ÕÍ•°íÑåÁ”è‰É•ÍĞ‰ô°¹½Ü€¬€ÈÔÀÀÀÀ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡É•ÍÑ…ÉÑ•¹É•ÍÑA…ÕÍ•‘I•µ…¥¹¥¹œ°¹Õ±°¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡É•ÍÑ…ÉÑ•°¹½Ü€¬€ÈÔÀÀÀÀ¤°€ÜÔ¤ì(€½¹ÍĞÍ­¥ÁÁ•€ô½É”¹¡…¹•]½É­½ÕĞ¡Á…ÕÍ•°íÑåÁ”è‰Í­¥ÀµÉ•ÍĞ‰ô°¹½Ü€¬€ÈÔÀÀÀÀ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡Í­¥ÁÁ•¹É•ÍÑA…ÕÍ•‘I•µ…¥¹¥¹œ°¹Õ±°¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡Í­¥ÁÁ•°¹½Ü€¬€ÈÔÀÀÀÀ¤°€À¤ì)ô¤ì()Ñ•ÍĞ ‰É•ÍĞÑ¥µ•ÈÍÑ…Ñ”Ù…±¥‘…Ñ•Ì½±Í…Ù•Í•ÍÍ¥½¹Ì…¹É•©•ÑÌ¥¹½¹Í¥ÍÑ•¹ĞÁ…ÕÍ”‘…Ñ„ˆ°€ ¤€ôøì(€½¹ÍĞ±•…ä€ô™É•Í  ¤ì(€‘•±•Ñ”±•…ä¹É•ÍÑA…ÕÍ•‘I•µ…¥¹¥¹œì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹Ù…±¥‘…Ñ•]½É­½ÕĞ¡±•…ä¤°±•…ä¤ì(€½¹ÍĞÍÑ½É…”€ô¹•ÜMÑ½É…” ¤ì(€ÍÑ½É…”¹Í•Ñ%Ñ•´¡½É”¹Q%Y}-d°)M=8¹ÍÑÉ¥¹¥™ä¡±•…ä¤¤ì(€…ÍÍ•ÉĞ¹‘••ÁÅÕ…°¡½É”¹É•…‘]½É­½ÕĞ¡ÍÑ½É…”¤°±•…ä¤ì(€½¹ÍĞÉÕ¹¹¥¹œ€ô½É”¹¡…¹•]½É­½ÕĞ¡™É•Í  ¤°íÑåÁ”è‰É•ÍĞ‰ô°¹½Ü¤ì(€½¹ÍĞ¥¹Ù…±¥€ôÍÑÉÕÑÕÉ•‘±½¹”¡ÉÕ¹¹¥¹œ¤ì(€¥¹Ù…±¥¹É•ÍÑA…ÕÍ•‘I•µ…¥¹¥¹œ€ô€ÄÈì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹Ù…±¥‘…Ñ•]½É­½ÕĞ¡¥¹Ù…±¥¤°¹Õ±°¤ì(€½¹ÍĞ¥¹Ù…±¥‘ÕÉ…Ñ¥½¸€ôÍÑÉÕÑÕÉ•‘±½¹”¡™É•Í  ¤¤ì(€¥¹Ù…±¥‘ÕÉ…Ñ¥½¸¹É•ÍÑA…ÕÍ•‘I•µ…¥¹¥¹œ€ô€ØÀÄì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹Ù…±¥‘…Ñ•]½É­½ÕĞ¡¥¹Ù…±¥‘ÕÉ…Ñ¥½¸¤°¹Õ±°¤ì(€½¹ÍĞ•áÁ¥É•€ô½É”¹¡…¹•]½É­½ÕĞ¡ÉÕ¹¹¥¹œ°íÑåÁ”è‰Á…ÕÍ”µÉ•ÍĞ‰ô°¹½Ü€¬€ÄÀÀÀÀÀ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡•áÁ¥É•¹É•ÍÑA…ÕÍ•‘I•µ…¥¹¥¹œ°¹Õ±°¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•µ…¥¹¥¹I•ÍĞ¡•áÁ¥É•°¹½Ü€¬€ÄÀÀÀÀÀ¤°€À¤ì)ô¤ì()Ñ•ÍĞ ‰Á…ÉÑ¥…°™¥¹¥Í É•½É‘Ì½¹±ä½µÁ±•Ñ•Í•ÑÌ…¹ÁÉ•Í•ÉÙ•Ì…±°±•…ä¡¥ÍÑ½É¥•Ì…¹Õ¹É•±…Ñ•‘…Ñ„ˆ°€ ¤€ôøì(€½¹ÍĞÍÑ½É…”€ô¹•ÜMÑ½É…” ¤ì(€½¹ÍĞ±•…ä€ôí‘…Ñ”èˆÈÀÈØ´ÄÀ´ÈÙPÀàèÀÀèÀÁhˆ±¹…µ”è‰±•…äˆ±•á•É¥Í•Ìél‰ÁÕÍ ‰uôì(€ÍÑ½É…”¹Í•Ñ%Ñ•´¡½É”¹QI%9%9}-d±)M=8¹ÍÑÉ¥¹¥™ä¡í½…°è‰•¹•É…°ˆ±±•Ù•°è‰…‘Ù…¹•ˆ±‘…äè‰ˆ±Í•ÍÍ¥½¹Ìém±•…åt±™ÕÑÕÉ•¥•±éí­••ÀéÑÉÕ•õô¤¤ì(€ÍÑ½É…”¹Í•Ñ%Ñ•´ ‰¡…¹‘ÍÑ…¹µ±…ˆµİ½É­½ÕÑÌµØÄˆ°‰½±‘•È¡¥ÍÑ½Éäˆ¤ì(€ÍÑ½É…”¹Í•Ñ%Ñ•´ ‰¡…¹‘ÍÑ…¹µ±…ˆµ…¹…±åÍ•ÌµØÄˆ°‰…¹…±åÍ¥Ìˆ¤ì(€½¹ÍĞİ½É­½ÕĞ€ô™¥¹¥Í ¡µ…É­•¡™É•Í  ¤¤¤ì(€½É”¹Í…Ù•]½É­½ÕĞ¡ÍÑ½É…”±İ½É­½ÕĞ¤ì(€½É”¹Í…Ù•¥¹¥Í¡•‘]½É­½ÕĞ¡ÍÑ½É…”±İ½É­½ÕĞ¤ì(€½É”¹Í…Ù•¥¹¥Í¡•‘]½É­½ÕĞ¡ÍÑ½É…”±½É”¹É•…‘]½É­½ÕĞ¡ÍÑ½É…”¤¤ì(€½¹ÍĞ‘…Ñ„€ô½É”¹É•…‘QÉ…¥¹¥¹œ¡ÍÑ½É…”¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡‘…Ñ„¹Í•ÍÍ¥½¹Ì¹±•¹Ñ °È¤ì(€…ÍÍ•ÉĞ¹‘••ÁÅÕ…°¡‘…Ñ„¹Í•ÍÍ¥½¹ÍlÁt±±•…ä¤ì(€…ÍÍ•ÉĞ¹‘••ÁÅÕ…°¡‘…Ñ„¹™ÕÑÕÉ•¥•±±í­••ÀéÑÉÕ•ô¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡‘…Ñ„¹½…°°‰•¹•É…°ˆ¤ì(€½¹ÍĞÉ•½É€ô‘…Ñ„¹Í•ÍÍ¥½¹ÍlÅtì(€…ÍÍ•ÉĞ¹‘••ÁÅÕ…°¡É•½É¹•á•É¥Í•Ì±l‰İÉ¥ÍĞ‰t¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡É•½É¹Í•ÑI•ÍÕ±ÑÍlÁt¹½µÁ±•Ñ•‘M•ÑÌ°Ä¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡É•½É¹Í•ÑI•ÍÕ±ÑÍlÅt¹½µÁ±•Ñ•‘M•ÑÌ°À¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡É•½É¹µ¥¹ÕÑ•Ì°È¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹İ½É­½ÕÑMÕµµ…Éä¡İ½É­½ÕĞ¤¹Í•½¹‘Ì°äÄ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹İ½É­½ÕÑMÕµµ…Éä¡İ½É­½ÕĞ¤¹½µÁ±•Ñ•‘á•É¥Í•Ì°À¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡ÍÑ½É…”¹•Ñ%Ñ•´ ‰¡…¹‘ÍÑ…¹µ±…ˆµİ½É­½ÕÑÌµØÄˆ¤°‰½±‘•È¡¥ÍÑ½Éäˆ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡ÍÑ½É…”¹•Ñ%Ñ•´ ‰¡…¹‘ÍÑ…¹µ±…ˆµ…¹…±åÍ•ÌµØÄˆ¤°‰…¹…±åÍ¥Ìˆ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹¡…¹•]½É­½ÕĞ¡İ½É­½ÕĞ±íÑåÁ”è‰Í•Ğˆ±¥¹‘•àèÀ±‘½¹”é™…±Í•ô¤±İ½É­½ÕĞ¤ì)ô¤ì()Ñ•ÍĞ ‰¡¥ÍÑ½ÉäÅÕ½Ñ„™…¥±ÕÉ•ÌÉ•Ñ…¥¸Ñ¡”™¥¹¥Í¡•Í•ÍÍ¥½¸…¹É•ÑÉäÍ…Ù•Ì¥Ğ•á…Ñ±ä½¹”ˆ°€ ¤€ôøì(€½¹ÍĞÍÑ½É…”€ô¹•ÜMÑ½É…” ¤ì(€½¹ÍĞİ½É­½ÕĞ€ô™¥¹¥Í ¡µ…É­•¡™É•Í  ¤¤¤ì(€½É”¹Í…Ù•]½É­½ÕĞ¡ÍÑ½É…”±İ½É­½ÕĞ¤ì(€ÍÑ½É…”¹™…¥±-•ä€ô½É”¹QI%9%9}-dì(€…ÍÍ•ÉĞ¹Ñ¡É½İÌ  ¤ôù½É”¹Í…Ù•¥¹¥Í¡•‘]½É­½ÕĞ¡ÍÑ½É…”±İ½É­½ÕĞ¤¤ì(€…ÍÍ•ÉĞ¹‘••ÁÅÕ…°¡½É”¹É•…‘]½É­½ÕĞ¡ÍÑ½É…”¤±İ½É­½ÕĞ¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡ÍÑ½É…”¹•Ñ%Ñ•´¡½É”¹QI%9%9}-d¤±¹Õ±°¤ì(€ÍÑ½É…”¹™…¥±-•ä€ô¹Õ±°ì(€½É”¹Í…Ù•¥¹¥Í¡•‘]½É­½ÕĞ¡ÍÑ½É…”±½É”¹É•…‘]½É­½ÕĞ¡ÍÑ½É…”¤¤ì(€½É”¹Í…Ù•¥¹¥Í¡•‘]½É­½ÕĞ¡ÍÑ½É…”±½É”¹É•…‘]½É­½ÕĞ¡ÍÑ½É…”¤¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡½É”¹É•…‘QÉ…¥¹¥¹œ¡ÍÑ½É…”¤¹Í•ÍÍ¥½¹Ì¹±•¹Ñ °Ä¤ì)ô¤ì()Ñ•ÍĞ ‰¥¹Ù…±¥Í…Ù•‘…Ñ„…¹™…¥±•…Ñ¥Ù”İÉ¥Ñ•Ì¹•Ù•ÈÉ•Á±…”„ÁÉ•Ù¥½ÕÍ±äÍ…Ù•Í•ÍÍ¥½¸ˆ°€ ¤€ôøì(€½¹ÍĞÍÑ½É…”€ô¹•ÜMÑ½É…” ¤ì(€½¹ÍĞİ½É­½ÕĞ€ô™É•Í  ¤ì(€½É”¹Í…Ù•]½É­½ÕĞ¡ÍÑ½É…”±İ½É­½ÕĞ¤ì(€½¹ÍĞ½É¥¥¹…°€ôÍÑ½É…”¹•Ñ%Ñ•´¡½É”¹Q%Y}-d¤ì(€ÍÑ½É…”¹™…¥±-•ä€ô½É”¹Q%Y}-dì(€…ÍÍ•ÉĞ¹Ñ¡É½İÌ  ¤ôù½É”¹Í…Ù•]½É­½ÕĞ¡ÍÑ½É…”±µ…É­•¡İ½É­½ÕĞ¤¤¤ì(€…ÍÍ•ÉĞ¹•ÅÕ…°¡ÍÑ½É…”¹•Ñ%Ñ•´¡½É”¹Q%Y}-d¤±½É¥¥¹…°¤ì(€ÍÑ½É…”¹™…¥±-•ä€ô¹Õ±°ì(€™½È€¡½¹ÍĞµÕÑ…Ñ¥½¸½˜l(€€€ÜôùíÜ¹ÕÉÉ•¹Ñá•É¥Í”ô´Äíô±ÜôùíÜ¹•á•É¥Í•ÍlÁt¹½µÁ±•Ñ•õl‰å•Ì‰tíô°(€€€ÜôùíÜ¹•á•É¥Í•ÍlÁt¹¥ô‰½¹ÍÑÉÕÑ½Èˆíô±ÜôùíÜ¹É•ÍÑ¹‘ÍĞô‰Ñ½µ½ÉÉ½Üˆíô°(€€€ÜôùíÜ¹ÍÑ…ÉÑ•‘Ğô‰¥¹Ù…±¥ˆíô±ÜôùíÜ¹•á•É¥Í•Ìõmtíô±ÜôùíÜ¹Ù•ÉÍ¥½¸ôÈíô(€t¤ì(€€€½¹ÍĞ¥¹Ù…±¥€ôÍÑÉÕÑÕÉ•‘±½¹”¡İ½É­½ÕĞ¤ì(€€€µÕÑ…Ñ¥½¸¡¥¹Ù…±¥¤ì(€€€ÍÑ½É…”¹Í•Ñ%Ñ•´¡½É”¹Q%Y}-d±)M=8¹ÍÑÉ¥¹¥™ä¡¥¹Ù…±¥¤¤ì(€€€½¹ÍĞÉ…Ü€ôÍÑ½É…”¹•Ñ%Ñ•´¡½É”¹Q%Y}-m·îÚ$z{-®éÜj×{
   const storage=new Storage();
   const first=screen(storage,"?goal=handstand&level=advanced&day=C");
   await first.click("begin");
@@ -425,3 +167,4 @@ test('Planche Lean can be chosen for a workout, reloaded and completed with inde
  assert.deepEqual(core.readTraining(storage).sessions[0].exercises,['plancheLean']);
  assert.deepEqual(core.createWorkout({exerciseId:'unknown'},Date.now(),'fallback').exercises.map(x=>x.id),core.createWorkout({},Date.now(),'standard').exercises.map(x=>x.id));
 });
+

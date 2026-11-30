@@ -146,9 +146,13 @@ function tick() {
   $("elapsed").textContent = formatTime(workoutSummary(workout).seconds);
   const remaining = remainingRest(workout);
   $("rest-time").textContent = formatTime(remaining);
-  $("start-rest").textContent = remaining ? "הפעלת מנוחה מחדש" : "הפעלת מנוחה";
-  $("skip-rest").hidden = !remaining;
-  if (workout.restEndsAt !== null && !remaining) {
+  const paused = Number.isInteger(workout.restPausedRemaining);
+  $("start-rest").textContent = paused ? "המשך מנוחה" : remaining ? "הפעלת מנוחה מחדש" : "הפעלת מנוחה";
+  $("pause-rest").hidden = !remaining || paused;
+  $("skip-rest").hidden = !remaining && !paused;
+  if (paused) {
+    $("rest-announcement").textContent = "המנוחה מושהית. אפשר להמשיך אותה כשמוכנים.";
+  } else if (workout.restEndsAt !== null && !remaining) {
     if (announcedEnd !== workout.restEndsAt) {
       $("rest-announcement").textContent = "המנוחה הסתיימה. אפשר להמשיך כשמוכנים.";
       announcedEnd = workout.restEndsAt;
@@ -204,7 +208,8 @@ $("begin").addEventListener("click",() => withLock(() => {
     $("exercise-name").focus({preventScroll:true});
   } catch { status("לא הצלחנו להתחיל ולשמור את האימון. בדקו שהאחסון בדפדפן זמין ונסו שוב."); }
 }));
-$("start-rest").addEventListener("click",() => act({type:"rest"}));
+$("start-rest").addEventListener("click",() => act({type:Number.isInteger(workout?.restPausedRemaining) ? "resume-rest" : "rest"}));
+$("pause-rest").addEventListener("click",() => act({type:"pause-rest"}));
 $("skip-rest").addEventListener("click",() => act({type:"skip-rest"}));
 $("previous").addEventListener("click",() => act({type:"exercise",index:workout.currentExercise-1},$("previous")));
 $("next").addEventListener("click",() => workout.currentExercise === workout.exercises.length-1 ? confirmFinish() : act({type:"exercise",index:workout.currentExercise+1},$("next")));
@@ -222,3 +227,4 @@ window.addEventListener("pageshow",load);
 document.addEventListener("visibilitychange",() => { if (!document.hidden) load(); });
 load();
 setInterval(tick,250);
+

@@ -14,7 +14,7 @@ export function createWorkout({goal="handstand", level="beginner", day="A", exer
   const list = single ? [{id:exerciseId,sets:3,target:single.unit==="sec"?"10–20 שניות":"6–10",rest:75}] : workout.list;
   return {
     version:1, id, goal, level, day:workout.id, name:single ? single.name : workout.name,
-    startedAt:new Date(now).toISOString(), finishedAt:null, currentExercise:0, restEndsAt:null,
+    startedAt:new Date(now).toISOString(), finishedAt:null, currentExercise:0, restEndsAt:null, restPausedRemaining:null,
     exercises:list.map(item => ({...item, completed:Array(item.sets).fill(false)}))
   };
 }
@@ -26,6 +26,8 @@ export function validateWorkout(value) {
       typeof value.name !== "string" || value.name.length > 200 || !validDate(value.startedAt) ||
       !(value.finishedAt === null || (validDate(value.finishedAt) && Date.parse(value.finishedAt) >= Date.parse(value.startedAt))) ||
       !(value.restEndsAt === null || (Number.isFinite(value.restEndsAt) && value.restEndsAt >= 0)) ||
+      !(value.restPausedRemaining === undefined || value.restPausedRemaining === null || (Number.isInteger(value.restPausedRemaining) && value.restPausedRemaining > 0 && value.restPausedRemaining <= 600)) ||
+      (Number.isInteger(value.restPausedRemaining) && value.restEndsAt !== null) ||
       !Array.isArray(value.exercises) || !value.exercises.length || value.exercises.length > 18 ||
       !Number.isInteger(value.currentExercise) || value.currentExercise < 0 || value.currentExercise >= value.exercises.length) return null;
   if (!value.exercises.every(ex => ex && Object.hasOwn(LIBRARY,ex.id) && Number.isInteger(ex.sets) && ex.sets > 0 && ex.sets <= 12 &&
@@ -59,17 +61,32 @@ export function changeWorkout(workout, action, now=Date.now()) {
     next.currentExercise = action.index;
   } else if (action.type === "rest") {
     next.restEndsAt = now + exercise.rest*1000;
+    next.restPausedRemaining = null;
+  } else if (action.type === "pause-rest") {
+    const remaining = remainingRest(workout,now);
+    if (workout.restEndsAt !== null && remaining > 0) {
+      next.restPausedRemaining = remaining;
+      next.restEndsAt = null;
+    }
+  } else if (action.type === "resume-rest") {
+    if (Number.isInteger(workout.restPausedRemaining)) {
+      next.restEndsAt = now + workout.restPausedRemaining*1000;
+      next.restPausedRemaining = null;
+    }
   } else if (action.type === "skip-rest") {
     next.restEndsAt = null;
+    next.restPausedRemaining = null;
   } else if (action.type === "finish") {
     if (!workoutSummary(next,now).completedSets) throw new Error("Complete at least one set");
     next.finishedAt = new Date(Math.max(now,Date.parse(next.startedAt))).toISOString();
     next.restEndsAt = null;
+    next.restPausedRemaining = null;
   } else throw new Error("Invalid action");
   return next;
 }
 
 export function remainingRest(workout, now=Date.now()) {
+  if (Number.isInteger(workout.restPausedRemaining)) return workout.restPausedRemaining;
   return workout.restEndsAt === null ? 0 : Math.max(0,Math.ceil((workout.restEndsAt-now)/1000));
 }
 
@@ -110,3 +127,4 @@ export function saveFinishedWorkout(storage, workout) {
   };
   storage.setItem(TRAINING_KEY,JSON.stringify({...data,sessions:[...data.sessions,record]}));
 }
+
