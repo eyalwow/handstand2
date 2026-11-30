@@ -16,8 +16,8 @@ export const WORKOUT_MEDIA = {
   diamond:{pose:"diamond"}, superman:{pose:"superman"}
 };
 const NS = "http://www.w3.org/2000/svg";
-function svgElement(tag, attrs={}) {
-  const el = document.createElementNS(NS,tag);
+function svgElement(tag, attrs={}, doc=document) {
+  const el = doc.createElementNS(NS,tag);
   for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value));
   return el;
 }
@@ -36,27 +36,34 @@ const poses = {
   calf:{head:[156,34],lines:["156,55 156,110 157,160 169,178 178,178","156,70 190,90 213,90"],support:"220,25 220,180",arrow:"115,173 115,152 115,131"},
   shoulder:{head:[159,81],lines:["148,102 105,133 89,178","148,102 177,112 214,90","105,133 149,145 163,178"],support:"220,25 220,180"},
   diamond:{head:[100,105],lines:["119,116 180,131 255,160","119,116 127,145 143,177","119,116 151,145 143,177"],support:"75,182 275,182"},
-  superman:{head:[95,126],lines:["111,136 166,149 225,135 254,125","118,137 84,118 65,105"],support:"60,181 274,181"}
+  superman:{head:[95,126],lines:["111,136 166,149 225,135 254,125","118,137 84,118 65,105"],support:"60,181 274,181"},
+  wallFacing:{head:[120,145],lines:["132,130 137,91 137,51 117,25","137,91 124,57 115,25","132,130 119,153 116,180","132,130 147,153 151,180"],support:"94,20 94,180"},
+  wallBack:{head:[160,145],lines:["170,130 169,90 169,51 181,25","169,90 153,55 151,25","170,130 151,153 148,180","170,130 183,153 185,180"],support:"194,20 194,180"},
+  toePullWall:{head:[120,145],lines:["132,130 137,91 147,51 111,25","137,91 124,57 115,25","132,130 119,153 116,180","132,130 147,153 151,180"],support:"94,20 94,180",arrow:"112,25 130,30 148,38"},
+  wallWalk:{head:[98,145],lines:["111,130 150,116 185,84 196,48","111,130 80,151 77,180","111,130 119,155 119,180","150,116 186,133 211,145"],support:"222,20 222,180",arrow:"198,105 203,79 208,54"},
+  handstandWeightShift:{head:[133,144],lines:["146,128 146,86 153,45 163,22","146,86 126,119 116,180","146,86 158,121 170,180","146,128 122,147 118,180"],support:"190,20 190,180",arrow:"126,166 146,166 162,166"},
+  reverseLunge:{head:[145,41],lines:["149,62 150,110 106,135 106,179 85,179","150,110 199,140 221,179 242,179","149,68 125,89 146,107"],arrow:"180,191 212,191 247,191"}
 };
-export function createSchematic(id) {
+export const SCHEMATIC_POSE_IDS = Object.freeze(Object.keys(poses));
+export function createSchematic(id, exerciseName=LIBRARY[id]?.name || id, doc=document) {
   const pose = poses[id];
   if (!pose) return null;
-  const svg = svgElement("svg",{viewBox:"0 0 320 210",role:"img","aria-label":"איור סכמטי: " + LIBRARY[id].name});
-  const title = svgElement("title");
-  title.textContent = "איור סכמטי: " + LIBRARY[id].name;
+  const svg = svgElement("svg",{viewBox:"0 0 320 210",role:"img","aria-label":"איור סכמטי להמחשה: " + exerciseName},doc);
+  const title = svgElement("title",{},doc);
+  title.textContent = "איור סכמטי להמחשה: " + exerciseName;
   svg.append(title);
-  svg.append(svgElement("path",{d:"M45 185 H280",stroke:"#516154","stroke-width":2}));
-  if (pose.support) svg.append(svgElement("path",{d:"M"+pose.support,fill:"none",stroke:"#8a9d8b","stroke-width":4,"stroke-dasharray":"7 4"}));
-  const body = svgElement("g",{fill:"none",stroke:"#b6ff4a","stroke-width":6,"stroke-linecap":"round","stroke-linejoin":"round"});
-  body.append(svgElement("circle",{cx:pose.head[0],cy:pose.head[1],r:12}));
-  for (const points of pose.lines) body.append(svgElement("polyline",{points}));
+  svg.append(svgElement("path",{d:"M45 185 H280",stroke:"#516154","stroke-width":2},doc));
+  if (pose.support) svg.append(svgElement("path",{d:"M"+pose.support,fill:"none",stroke:"#8a9d8b","stroke-width":4,"stroke-dasharray":"7 4"},doc));
+  const body = svgElement("g",{fill:"none",stroke:"#b6ff4a","stroke-width":6,"stroke-linecap":"round","stroke-linejoin":"round"},doc);
+  body.append(svgElement("circle",{cx:pose.head[0],cy:pose.head[1],r:12},doc));
+  for (const points of pose.lines) body.append(svgElement("polyline",{points},doc));
   svg.append(body);
   if (pose.arrow) {
     const points = pose.arrow.split(" ").map(pair => pair.split(",").map(Number));
     const [x,y] = points.at(-1), [px,py] = points.at(-2);
     const angle = Math.atan2(y-py,x-px);
-    svg.append(svgElement("polyline",{points:pose.arrow,fill:"none",stroke:"#e1eddb","stroke-width":3}));
-    svg.append(svgElement("polyline",{points:[x-10*Math.cos(angle-.5),y-10*Math.sin(angle-.5),x,y,x-10*Math.cos(angle+.5),y-10*Math.sin(angle+.5)].reduce((s,n,i)=>s+(i%2 ? "," : i ? " " : "")+n,""),fill:"none",stroke:"#e1eddb","stroke-width":3}));
+    svg.append(svgElement("polyline",{points:pose.arrow,fill:"none",stroke:"#e1eddb","stroke-width":3},doc));
+    svg.append(svgElement("polyline",{points:[x-10*Math.cos(angle-.5),y-10*Math.sin(angle-.5),x,y,x-10*Math.cos(angle+.5),y-10*Math.sin(angle+.5)].reduce((s,n,i)=>s+(i%2 ? "," : i ? " " : "")+n,""),fill:"none",stroke:"#e1eddb","stroke-width":3},doc));
   }
   return svg;
 }

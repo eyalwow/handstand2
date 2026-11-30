@@ -1,7 +1,8 @@
 import {exerciseSteps,planGuides} from "./exercise-steps.js";
 import {progressionFor} from "./exercise-progressions.js";
 import {fitnessFigure,FITNESS_ART} from "./fitness-art.js";
-import {illustrationSlugs} from "./exercise-media.js";
+import {anatomySlugs,illustrationSlugs,schematicExerciseIds} from "./exercise-media.js";
+import {createSchematic} from "./workout-media.js";
 import { GOALS, LEVELS, LIBRARY, generatePlan } from "./training-core.js";
 import { CATEGORIES, EXERCISES, FILTER_LEVELS, normalizeSearch, searchExercises } from "./exercise-library.js";
 import { ACTIVE_KEY, TRAINING_KEY, readWorkout, readTraining, exerciseRecords } from "./workout-core.js";
@@ -317,7 +318,17 @@ function renderProgress() {
   renderExerciseProgress(sessions);
   const history = byId("history");
   history.replaceChildren();
-  if (!sessions.length) history.append(element("p", "כשתשמרו אימון הוא יופיע כאן.", "empty"));
+  if (!sessions.length) {
+    const empty = element("div",undefined,"history-empty-state");
+    const illustration = element("img");
+    illustration.src = "./assets/illustrations/training-log-empty.svg";
+    illustration.alt = "";
+    illustration.width = 220;
+    illustration.height = 120;
+    illustration.decoding = "async";
+    empty.append(illustration,element("p", "כשתשמרו אימון הוא יופיע כאן.", "empty"));
+    history.append(empty);
+  }
   for (const session of sessions) {
     const item = element("article", undefined, "history-item");
     item.append(element("strong", session.name + " · " + dateFormatter.format(new Date(session.date))));
@@ -490,13 +501,51 @@ if (document.readyState === "complete") landOnLibrary();
 else window.addEventListener("load", landOnLibrary, {once:true});
 
 const detailsDialog = byId("exercise-dialog");
+function appendExerciseMedia(content,exercise){
+  if(FITNESS_ART[exercise.name]){
+    content.append(fitnessFigure(FITNESS_ART[exercise.name],exercise.name));
+    return;
+  }
+  const anatomy=anatomySlugs[exercise.name];
+  if(anatomy){
+    const figure=element("figure",undefined,"training-exercise-media");
+    const image=element("img");
+    image.src="./assets/anatomy/"+anatomy+".webp";
+    image.alt=exercise.name+" — איור תרגיל";
+    image.loading="lazy";image.decoding="async";image.width=640;image.height=640;
+    figure.append(image,element("figcaption","איור מתוך ספריית MOVALYT · להמחשה, לא להערכה מקצועית"));
+    content.append(figure);
+    return;
+  }
+  const slug=illustrationSlugs[exercise.name];
+  if(slug){
+    const figure=element("figure",undefined,"training-exercise-media");
+    const image=element("img");image.src="./assets/exercises/"+slug+"/frame-1.svg";image.alt=exercise.name+" — איור תרגיל";
+    image.loading="lazy";image.decoding="async";image.width=320;image.height=250;
+    const caption=element("figcaption","איור: Workout Guide / Everkinetic · ");
+    const credit=element("a","רישיון CC BY-SA 4.0");credit.href="./assets/exercises/ATTRIBUTION.md";caption.append(credit);
+    figure.append(image,caption);content.append(figure);
+    return;
+  }
+  const diagramId=schematicExerciseIds[exercise.name];
+  if(diagramId){
+    const figure=element("figure",undefined,"exercise-schematic");
+    const diagram=createSchematic(diagramId,exercise.name,document);
+    if(diagram){
+      figure.append(diagram,element("figcaption","איור סכמטי מקורי · להמחשה בלבד, לא צילום ולא בדיקת טכניקה"));
+      content.append(figure);
+    }
+  }
+}
 function showExerciseDetails(exercise, fromWorkout=false, planName=exercise.name) {
   byId("exercise-detail-title").textContent = planName;
   const content = byId("exercise-detail-content");
   content.replaceChildren();
   const meta = element("div", undefined, "detail-meta");
   for (const text of [exercise.category,exercise.level,exercise.equipment].filter(Boolean)) meta.append(element("span",text));
-  content.append(meta,element("h3","איך לבצע"),element("p",exerciseSteps[exercise.name] || exercise.tip,"detail-explanation"));
+  content.append(meta);
+  appendExerciseMedia(content,exercise);
+  content.append(element("h3","איך לבצע"),element("p",exerciseSteps[exercise.name] || exercise.tip,"detail-explanation"));
   if(planName!==exercise.name)meta.append(element("span","הביצוע המוצג: "+exercise.name));
   if(exerciseSteps[exercise.name])content.append(element("h3","דגש בתנועה"),element("p",exercise.tip));
   const guide=Object.values(planGuides).find(([name])=>name===exercise.name);
@@ -517,11 +566,6 @@ function showExerciseDetails(exercise, fromWorkout=false, planName=exercise.name
     }
     section.append(controls);
     content.append(section);
-  }
-  if(FITNESS_ART[exercise.name])content.append(fitnessFigure(FITNESS_ART[exercise.name],exercise.name));
-  else if(illustrationSlugs[exercise.name]){
-    const image=element("img");image.src="./assets/exercises/"+illustrationSlugs[exercise.name]+"/frame-1.svg";image.alt=exercise.name;
-    const credit=element("a","איור: Workout Guide / Everkinetic · CC BY-SA 4.0");credit.href="./assets/exercises/ATTRIBUTION.md";content.append(image,credit);
   }
   const builderId = Object.keys(LIBRARY).find(id => LIBRARY[id].name === exercise.name ||
     planGuides[id]?.[0] === exercise.name);

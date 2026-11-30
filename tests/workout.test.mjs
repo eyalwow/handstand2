@@ -8,6 +8,7 @@ import { GOALS, LEVELS, LIBRARY, generatePlan } from "../vercel-app/training-cor
 import * as core from "../vercel-app/workout-core.js";
 import { CATEGORIES, EXERCISES, FILTER_LEVELS, normalizeSearch, searchExercises } from "../vercel-app/exercise-library.js";
 import { progressionFor } from "../vercel-app/exercise-progressions.js";
+import { anatomySlugs, illustrationSlugs, schematicExerciseIds } from "../vercel-app/exercise-media.js";
 import { WORKOUT_MEDIA, createSchematic, renderWorkoutMedia } from "../vercel-app/workout-media.js";
 
 const now = Date.parse("2026-10-27T08:00:00Z");
@@ -474,6 +475,10 @@ test("workout and training pages reference existing local resources and real fra
       }
     }
   }
+  const coachPage=readFileSync(new URL("../preview/index.html",import.meta.url),"utf8");
+  assert.match(coachPage,/src="\.\/assets\/capture-guide\.svg"/);
+  assert.ok(existsSync(new URL("../preview/assets/capture-guide.svg",import.meta.url)));
+  assert.ok(existsSync(new URL("../vercel-app/assets/illustrations/training-log-empty.svg",import.meta.url)));
 });
 
 test("native preparation runs when athlete web sources change", () => {
@@ -489,14 +494,16 @@ function trainingScreen(storage,search="") {
   const document={
     readyState:"complete",
     getElementById:id=>elements[id],
-    createElement:()=>new Element()
+    createElement:()=>new Element(),
+    createElementNS:()=>new Element()
   };
   const source=readFileSync(new URL("../vercel-app/training-ui.js",import.meta.url),"utf8").replace(/^import .*;\r?\n/gm,"");
   const location={search,hash:""};
   const window={location,addEventListener:(type,fn)=>{winEvents[type]=fn;}};
   const context={
     ...core,GOALS,LEVELS,LIBRARY,generatePlan,CATEGORIES,EXERCISES,FILTER_LEVELS,normalizeSearch,searchExercises,progressionFor,FITNESS_ART,fitnessFigure:(s,n,c)=>fitnessFigure(s,n,c,document),
-    exerciseSteps,planGuides,illustrationSlugs:{},document,localStorage:storage,location,
+    exerciseSteps,planGuides,anatomySlugs,illustrationSlugs,schematicExerciseIds,createSchematic,
+    document,localStorage:storage,location,
     navigator:{locks:{request:(_key,fn)=>Promise.resolve().then(fn)}},
     window,
     Intl,URLSearchParams,crypto:globalThis.crypto
@@ -570,6 +577,15 @@ test("weekly training activity groups saved sessions by local calendar day", () 
   assert.match(chart.children.at(-1).attributes["aria-label"],/2 אימונים נשמרו/);
   assert.equal(ui.elements.stats.children[1].children[0].textContent,"3");
   assert.match(ui.elements["weekly-activity-summary"].textContent,/3 אימונים נשמרו בשבוע הזה/);
+});
+
+test("empty training history uses a local decorative illustration with real empty-state copy", () => {
+  const ui=trainingScreen(new Storage());
+  const state=ui.elements.history.children[0];
+  assert.equal(state.className,"history-empty-state");
+  assert.match(state.children[0].src,/assets\/illustrations\/training-log-empty\.svg$/);
+  assert.equal(state.children[0].alt,"");
+  assert.match(state.children[1].textContent,/כשתשמרו אימון/);
 });
 
 test("exercise progress shows the newest measured workout and best completed-set value", () => {
@@ -690,6 +706,10 @@ test("exercise details navigate a safe skill progression and provide a return to
   const ui=trainingScreen(new Storage(),"?exercise=wall");
   assert.equal(ui.elements["exercise-dialog"].open,true);
   assert.equal(ui.elements["exercise-detail-title"].textContent,LIBRARY.wall.name);
+  const media=ui.elements["exercise-detail-content"].children.find(child=>child.className==="exercise-schematic");
+  assert.ok(media);
+  assert.match(media.children[0].attributes["aria-label"],/איור סכמטי להמחשה/);
+  assert.match(media.children[1].textContent,/לא צילום ולא בדיקת טכניקה/);
   assert.equal(ui.elements["detail-return-workout"].hidden,false);
   const path=ui.elements["exercise-detail-content"].children.find(child=>child.className==="progression-path");
   assert.ok(path);
@@ -711,6 +731,12 @@ test("every schematic renders accessible SVG, and matched images retain attribut
       assert.equal(svg.attributes.role,"img");
       assert.ok(svg.attributes["aria-label"].includes(LIBRARY[id].name));
       assert.ok(svg.children.length>=3);
+    }
+    for(const [name,id] of Object.entries(schematicExerciseIds)){
+      const svg=createSchematic(id,name,globalThis.document);
+      assert.equal(svg.attributes.role,"img",name);
+      assert.match(svg.attributes["aria-label"],/איור סכמטי להמחשה/,name);
+      assert.ok(svg.children.length>=3,name);
     }
     const holder=new Element();
     renderWorkoutMedia(holder,"inclinePush");
