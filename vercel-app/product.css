@@ -412,3 +412,10 @@ body[data-screen=onboarding] #onboardingWelcome .welcome-actions .skip { color: 
 #custom-draft-status:empty { display: none; }
 .training-page .custom-order-controls button:last-child { color: var(--fit-muted); }
 .training-page .custom-order-controls button:last-child:hover { color: var(--fit-ink); }
+
+/* Replay has its own screen. Place the measured result and feedback in the two report columns. */
+@media (min-width: 760px) {
+  body[data-screen=results] #out { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  body[data-screen=results] #holdSec { grid-column: 1; grid-row: 1; }
+  body[data-screen=results] #coachPanel { grid-column: 2; grid-row: 1; }
+}
