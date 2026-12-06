@@ -335,14 +335,43 @@ class Attempt:
         }
 
 
+def supported_shape(shape):
+    shoulder, _, wrist, hip, _, _ = shape.points
+    # Quiet support or inversion deserves review. Sitting or kneeling
+    # alone shouldn't fill the prioritized queue.
+    support = wrist[3] >= .60 and abs(wrist[1] - shoulder[1]) > .36 * shape.torso
+    return support and (shape.tilt < 38 or hip[1] < shoulder[1] - .45 * shape.torso)
+
+
+def candidate(poses, aspect):
+    """True when a survey frame could feed an attempt or a hold bucket: any scanner
+    rule (including approach phases) or a supported static shape."""
+    for pose in poses:
+        shape = geometry(pose, aspect)
+        if shape and (supported_shape(shape) or next(observations(shape, pose, aspect), None)):
+            return True
+    return False
+
+
 class Scanner:
-    def __init__(self, info):
+    def __init__(self, info, fps=None):
         self.duration = info["duration"]
         self.aspect = info["width"] / info["height"]
         self.tracker = Tracker(self.aspect)
         self.attempts = {}
         self.collection = Collection(self.duration)
         self.track_indices = []
+        # Coarse-to-fine runs mix survey and full-rate frames. A survey frame then
+        # stands for the full-rate frames it replaces in the per-bucket counts.
+        # At a constant full rate every weight is exactly 1, as before.
+        self.fps = fps
+        self.previous = None
+
+    def weight(self, timestamp):
+        previous, self.previous = self.previous, timestamp
+        if not self.fps or previous is None:
+            return 1
+        return min(4, max(1, round((timestamp - previous) * self.fps)))
 
     def step(self, timestamp, poses):
         tracked = list(self.tracker.step(timestamp, poses))
@@ -353,11 +382,7 @@ class Scanner:
             shape = geometry(track.pose, self.aspect)
             motion |= speed is not None and speed >= .44
             if shape:
-                shoulder, _, wrist, hip, _, _ = shape.points
-                # Quiet support or inversion deserves review. Sitting or kneeling
-                # alone shouldn't fill the prioritized queue.
-                support = wrist[3] >= .60 and abs(wrist[1] - shoulder[1]) > .36 * shape.torso
-                static_shape |= support and (shape.tilt < 38 or hip[1] < shoulder[1] - .45 * shape.torso)
+                static_shape |= supported_shape(shape)
             for reading in observations(shape, track.pose, self.aspect):
                 key = (track.id, reading.family)
                 attempt = self.attempts.get(key)
@@ -372,7 +397,8 @@ class Scanner:
                 if attempt is None:
                     attempt = self.attempts[key] = Attempt(track.id, timestamp, reading)
                 attempt.append(timestamp, reading, speed)
-        self.collection.add_pose(timestamp, people=tracked, motion=motion, shape=static_shape)
+        self.collection.add_pose(timestamp, people=tracked, motion=motion, shape=static_shape,
+                                 weight=self.weight(timestamp))
         for key, attempt in list(self.attempts.items()):
             if timestamp - attempt.last > .85:
                 if item := attempt.result(self.duration):

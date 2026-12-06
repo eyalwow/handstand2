@@ -10,6 +10,7 @@ import sqlite3
 from threading import Thread
 from urllib.parse import unquote
 
+import psutil
 from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 from waitress import serve
 
@@ -18,7 +19,9 @@ from downloads import Downloads
 from evaluation import configurations, run_report
 from local_paths import archive_identity, default_root
 from media import EXTENSIONS, FFMPEG, FFPROBE, cut, encoder, fetch_model
+from parallel import auto_workers
 from processing import Processor, configuration
+from secure_net import trust_source
 from store import Archive, ROOT, dump, number, one, rows, trimmed
 
 
@@ -28,6 +31,9 @@ def diagnostics(action_device):
         "tools": {command: shutil.which(command) for command in ("node", FFMPEG, FFPROBE)},
         "encoder_requested": os.environ.get("MOVALYT_ENCODER", "libx264"),
         "action_device_requested": action_device,
+        "tls_trust": trust_source(), "cpu_logical": psutil.cpu_count(), "cpu_physical": psutil.cpu_count(logical=False),
+        "memory_total_mib": psutil.virtual_memory().total // 2**20,
+        "memory_available_mib": psutil.virtual_memory().available // 2**20, "workers_auto": auto_workers(),
     }
     if info["tools"][FFMPEG]:
         info["encoder_probe"] = encoder()[0]
@@ -93,7 +99,8 @@ def build_app(archive, processor, downloads=None):
     @app.get("/api/health")
     def health():
         return jsonify(service="movalyt-video-library", archive=archive_identity(archive.root),
-                       scanner=processor.spec["scanner"], actions=processor.spec.get("action_device", "off"))
+                       scanner=processor.spec["scanner"], actions=processor.spec.get("action_device", "off"),
+                       mode=processor.spec.get("mode", "accurate"), workers=processor.workers)
 
     @app.get("/api/overview")
     def overview():
@@ -446,6 +453,11 @@ def cli():
     parser.add_argument("--people", type=int, default=2)
     parser.add_argument("--delegate", choices=("cpu", "gpu"), default="cpu")
     parser.add_argument("--actions", choices=("off", "auto", "cpu", "gpu"), default="off")
+    parser.add_argument("--mode", choices=("fast", "balanced", "accurate"),
+                        default=os.environ.get("MOVALYT_MODE", "accurate"),
+                        help="accurate: every frame at --fps; balanced/fast: low-rate survey, --fps only around candidates")
+    parser.add_argument("--workers", default=os.environ.get("MOVALYT_WORKERS", "auto"),
+                        help="parallel pose/motion processes: auto or 1..16")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("setup")
     commands.add_parser("setup-actions")
@@ -492,8 +504,8 @@ def cli():
         setup_action_model(destination)
         print(destination)
         return
-    spec = configuration(model, args.fps, args.maximum, args.people, args.delegate, args.actions)
-    processor = Processor(archive, model, spec)
+    spec = configuration(model, args.fps, args.maximum, args.people, args.delegate, args.actions, args.mode)
+    processor = Processor(archive, model, spec, args.workers)
     if args.command == "serve":
         downloads = Downloads(archive, processor)
         worker = Thread(target=processor.run, daemon=True)

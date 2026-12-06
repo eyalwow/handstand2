@@ -88,12 +88,12 @@ class Collection:
     def bucket(self, timestamp):
         return self.buckets.setdefault(int(timestamp // BUCKET_SECONDS), Bucket())
 
-    def add_pose(self, timestamp, *, people, motion, shape):
+    def add_pose(self, timestamp, *, people, motion, shape, weight=1):
         bucket = self.bucket(timestamp)
-        bucket.pose_count += 1
-        bucket.person_count += bool(people)
-        bucket.pose_motion += bool(motion)
-        bucket.static_shapes += bool(shape)
+        bucket.pose_count += weight
+        bucket.person_count += weight * bool(people)
+        bucket.pose_motion += weight * bool(motion)
+        bucket.static_shapes += weight * bool(shape)
 
     def add_image(self, timestamp, motion, cut):
         bucket = self.bucket(timestamp)

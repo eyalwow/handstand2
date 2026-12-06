@@ -3,9 +3,8 @@ import hashlib
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from urllib.request import urlopen
-
 from media import sampled_images
+from secure_net import urlopen
 
 MODEL_ID = "omz-action-recognition-0001-fp16-v1"
 BASE = "https://storage.openvinotoolkit.org/repositories/open_model_zoo/2023.0/models_bin/1/action-recognition-0001/"

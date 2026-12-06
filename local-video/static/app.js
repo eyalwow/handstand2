@@ -15,6 +15,7 @@ const labels = {
   squat: 'סקוואט', 'push-up': 'שכיבת סמיכה', dev: 'פיתוח', test: 'בדיקה סופית',
   'missed-attempt': 'ניסיון שפספס המנוע', 'false-positive': 'זיהוי שגוי',
   abstention: 'סיווג לא ודאי', 'wrong-label': 'תרגיל שגוי',
+  fast: 'מצב מהיר', balanced: 'מצב מאוזן', accurate: 'מצב מדויק',
 };
 const categoryNames = {
   balance: 'שיווי משקל', strength: 'כוח', bar: 'מתח', core: 'ליבה',
@@ -27,6 +28,18 @@ const state = {page: 'clips', clips: 0, jobs: 0, downloads: 0, videos: 0, files:
 const time = value => Number(value).toFixed(2);
 const pct = value => value == null ? '—' : Math.round(value * 100) + '%';
 const translate = text => labels[text] || text;
+const clock = seconds => {
+  const total = Math.max(0, Math.round(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor(total % 3600 / 60);
+  const rest = String(total % 60).padStart(2, '0');
+  return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + rest : minutes + ':' + rest;
+};
+const liveSummary = live => [
+  live.speed_x != null ? live.speed_x + '× מהירות המקור' : '',
+  live.eta_s != null ? 'נותרו כ־' + clock(live.eta_s) : 'מחשב זמן משוער…',
+  live.workers ? live.workers + '/' + live.max_workers + ' תהליכים' : '',
+].filter(Boolean).map(text => ' · ' + text).join('');
 const exerciseName = id => state.entries.find(entry => entry.id === id)?.name || id || 'לא מזוהה';
 
 function el(tag, cls, text) {
@@ -403,10 +416,12 @@ async function jobs() {
       await jobs();
     }), 'small'));
     const metrics = item.stats && JSON.parse(item.stats);
-    const summary = item.error || (metrics
+    const live = metrics?.live;
+    const summary = item.error || (metrics && !live
       ? time(metrics.wall_seconds) + ' שנ׳ עיבוד · ' + metrics.source_seconds_per_wall_second + '× מהירות המקור' +
+        (metrics.mode ? ' · ' + translate(metrics.mode) : '') +
         (metrics.action_devices?.length ? ' · OpenVINO: ' + metrics.action_devices.join(', ') : '')
-      : translate(item.stage) + ' · ' + pct(item.progress));
+      : translate(item.stage) + ' · ' + pct(item.progress) + (live && item.state === 'running' ? liveSummary(live) : ''));
     const node = row(item.name, summary, null, tools);
     const progress = el('progress');
     progress.max = 1;

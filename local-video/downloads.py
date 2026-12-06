@@ -21,6 +21,7 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 import psutil
 
 from local_paths import CREATE_NO_WINDOW
+from secure_net import https_handler
 from media import EXTENSIONS, FFMPEG, Paused
 from processing import worker_lock
 from store import dump, number, one, required, rows
@@ -108,7 +109,7 @@ def source_extension(original, response):
 
 
 def direct_download(job, folder, progress, check, opener=None):
-    opener = opener or build_opener(ProxyHandler(), PublicRedirect())
+    opener = opener or build_opener(ProxyHandler(), https_handler(), PublicRedirect())
     url = public_url(job["canonical"])
     part = folder / "source.part"
     metadata = folder / "response.json"

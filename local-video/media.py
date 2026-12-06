@@ -7,9 +7,8 @@ import os
 import subprocess
 import threading
 from pathlib import Path
-from urllib.request import urlopen
-
 from local_paths import CREATE_NO_WINDOW
+from secure_net import urlopen
 
 EXTENSIONS = {".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v", ".mpeg", ".mpg", ".mts", ".m2ts", ".wmv"}
 MODEL_URL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task"

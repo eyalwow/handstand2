@@ -21,6 +21,8 @@ from local_paths import CREATE_NO_WINDOW, archive_identity, default_root
 HERE = Path(__file__).resolve().parent
 PORT = 8765
 URL = f"http://127.0.0.1:{PORT}"
+MODES = {"accurate": "מדויק · כל פריים בקצב המלא", "balanced": "מאוזן · סריקה ראשונית ודיוק במקטעים",
+         "fast": "מהיר · סריקה דלילה יותר"}
 OPENER = build_opener(ProxyHandler({}))
 
 
@@ -60,6 +62,7 @@ class Launcher:
         saved = self.read_settings()
         self.root = tk.StringVar(value=saved.get("data", str(default_root())))
         self.actions = tk.BooleanVar(value=saved.get("actions", True))
+        self.mode = tk.StringVar(value=MODES.get(saved.get("mode"), MODES["accurate"]))
         self.status = tk.StringVar(value="בחרו מאגר ולחצו על פתיחה.")
         self.buttons = []
 
@@ -72,13 +75,16 @@ class Launcher:
         self.add_button(body, "בחירת תיקייה", self.pick, row=2, column=1)
         ttk.Checkbutton(body, text="הפעלת מודל מקומי נוסף לרמזי תרגילים", variable=self.actions).grid(
             row=3, columnspan=2, sticky="e", pady=12)
-        self.add_button(body, "פתיחת המאגר", lambda: self.start(diagnostic=False), row=4, column=1)
-        self.add_button(body, "בדיקת התקנה וחומרה", lambda: self.start(diagnostic=True), row=4, column=0, sticky="e")
-        self.add_button(body, "בדיקת סרטון מורשה", self.pick_test, row=5, columnspan=2, sticky="e", pady=(8, 0))
+        ttk.Label(body, text="מצב עיבוד לסרטונים חדשים").grid(row=4, columnspan=2, sticky="e")
+        ttk.Combobox(body, textvariable=self.mode, values=list(MODES.values()), state="readonly", width=40).grid(
+            row=5, columnspan=2, sticky="e", pady=(4, 12))
+        self.add_button(body, "פתיחת המאגר", lambda: self.start(diagnostic=False), row=6, column=1)
+        self.add_button(body, "בדיקת התקנה וחומרה", lambda: self.start(diagnostic=True), row=6, column=0, sticky="e")
+        self.add_button(body, "בדיקת סרטון מורשה", self.pick_test, row=7, columnspan=2, sticky="e", pady=(8, 0))
         self.progress = ttk.Progressbar(body, mode="indeterminate")
-        self.progress.grid(row=6, columnspan=2, sticky="ew", pady=12)
+        self.progress.grid(row=8, columnspan=2, sticky="ew", pady=12)
         ttk.Label(body, textvariable=self.status, wraplength=450, justify="right").grid(
-            row=7, columnspan=2, sticky="e")
+            row=9, columnspan=2, sticky="e")
         self.window.after(150, self.poll)
 
     def add_button(self, parent, title, action, **position):
@@ -109,16 +115,18 @@ class Launcher:
             return
         data = Path(self.root.get()).expanduser().resolve()
         include_actions = self.actions.get()
+        mode = next((name for name, title in MODES.items() if title == self.mode.get()), "accurate")
         for button in self.buttons:
             button.state(["disabled"])
         self.progress.start()
         self.status.set("בודק התקנה מקומית…")
-        Thread(target=self.prepare, args=(data, include_actions, diagnostic, video), daemon=True).start()
+        Thread(target=self.prepare, args=(data, include_actions, diagnostic, video, mode), daemon=True).start()
 
-    def prepare(self, data, include_actions, diagnostic, video):
+    def prepare(self, data, include_actions, diagnostic, video, mode):
         try:
             existing = server_status(data)
             if not diagnostic and video is None and existing == "ready":
+                # A running archive keeps the mode it was started with until it is closed.
                 self.messages.put(("open", URL))
                 return
             if not diagnostic and video is None and existing != "closed":
@@ -126,13 +134,14 @@ class Launcher:
             check_requirements()
             if os.name == "nt" and (sys.version_info[:2] != (3, 12) or sys.maxsize <= 2**32):
                 raise RuntimeError("דרוש Python 3.12 בגרסת 64 סיביות.")
-            self.setup_or_open(data, include_actions, diagnostic, video)
+            self.setup_or_open(data, include_actions, diagnostic, video, mode)
         except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
             self.messages.put(("error", str(error)))
 
-    def setup_or_open(self, data, include_actions, diagnostic, video):
+    def setup_or_open(self, data, include_actions, diagnostic, video, mode):
         self.settings.parent.mkdir(parents=True, exist_ok=True)
-        self.settings.write_text(json.dumps({"data": str(data), "actions": include_actions}), encoding="utf-8")
+        self.settings.write_text(json.dumps({"data": str(data), "actions": include_actions, "mode": mode}),
+                                 encoding="utf-8")
         executable = self.runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         if not executable.is_file():
             self.messages.put(("status", "יוצר סביבת Python מקומית…"))
@@ -154,7 +163,7 @@ class Launcher:
                 self.messages.put(("status", "מתקין חבילות Python לשימוש מקומי…"))
                 run("-m", "pip", "install", *(item for path in requirements for item in ("-r", str(path))))
                 marker.write_text(signature, encoding="ascii")
-            args = [HERE / "server.py", "--data", data, "--actions", "auto" if include_actions else "off"]
+            args = [HERE / "server.py", "--data", data, "--actions", "auto" if include_actions else "off", "--mode", mode]
             environment = os.environ.copy()
             environment.setdefault("MOVALYT_ENCODER", "auto")
             if diagnostic:

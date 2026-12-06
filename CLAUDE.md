@@ -43,3 +43,19 @@ Preserve `capacitor://localhost` (iOS), `https://localhost` (Android), app ID, l
 ## Handoff
 
 Explain what changed, why, tests actually run and remaining limits. Keep current docs updated; preserve historical reports as dated evidence. If a deletion cannot be proven safe, retain it and add a concrete investigation note.
+
+## Owner and collaboration context
+
+The owner develops MOVALYT (calisthenics training, progress tracking and video technique analysis; key skills Handstand, Planche, Front Lever) with both OpenAI Codex and Claude Code in parallel. Never overwrite Codex work: start from the commit the owner names, commit the inherited state unchanged first, then layer changes. Communicate in Hebrew unless asked otherwise. Main dev machine: Windows 11, Intel Core 5 120U (2P+8E cores, 12 threads), Intel integrated GPU, 16 GB RAM (often 13+ GB used by other apps), Python 3.12.10, FFmpeg 9.1 (gyan full build), Node 24.
+
+## Local video archive tool (`local-video/`)
+
+Separate desktop tool for building a validated clip archive; not part of the shipped app. Entry: `local-video/MOVALYT.cmd` -> `launcher.py` (Tk) -> `server.py serve` (Flask/waitress on 127.0.0.1:8765). Runtime venv lives in `%LOCALAPPDATA%\MOVALYT\Runtime`, archive in `%LOCALAPPDATA%\MOVALYT\VideoLibrary` (sources, poses, motion, clips, SQLite). Never commit anything from the archive.
+
+- Pipeline per job (`processing.py`): pose checkpoints per 60 s chunk (MediaPipe Pose Landmarker Full, CPU, fresh model per chunk) + 4 fps grayscale motion chunks -> `recognition.Scanner` (tracking, rules, attempts) -> `collection` proposals -> optional OpenVINO action hints -> clip export (`media.cut`).
+- Since branch `perf/local-video-processing`: chunks run in parallel `chunk_worker.py` processes managed by `parallel.ChunkPool` (memory-aware, below-normal priority, tree-kill on pause). Chunk independence makes accurate-mode output identical to the serial pipeline; keep it that way (do not carry landmarker state across chunks).
+- Modes (`--mode` / launcher): `accurate` = every frame at `--fps` (pose_key identical to pre-mode archives); `balanced`/`fast` = low-rate survey + full rate only around `recognition.candidate` frames. A mode is part of the job config and pose_key; `--workers` is not and must never change results.
+- Profiling facts (Dec 2026): MediaPipe CPU is the bottleneck at ~22 ms/frame without people and ~48 ms with one athlete, single core per landmarker; 640 vs 480 input makes no difference; FFmpeg CPU decode of 720p (H.264/AV1/VP9) is 7-20x real time and D3D11VA/QSV hwaccel decode is slower here because of frame download. MediaPipe Python has no GPU delegate on Windows.
+- TLS: downloads go through `secure_net.py` (truststore/OS store, then certifi; `MOVALYT_CA_BUNDLE` for inspecting proxies). Never disable verification. The OpenVINO model host chains to Sectigo R46, which plain Python OpenSSL on this machine does not trust.
+- Benchmarks: `local-video/bench.py run|compare` (black-box, throw-away archive). Compare candidates against an accurate baseline run on identical files; label that as agreement, not human accuracy. Results and archives stay outside Git.
+- Tests: `PYTHONPATH=local-video <runtime python> -m unittest discover -s local-video/tests`. Changing `recognition.SCANNER` pauses every queued job in existing archives; only bump it with a deliberate rescan plan.
