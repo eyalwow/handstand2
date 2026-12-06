@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOVALYT | מאגר וידאו</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" type="module"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#clips" dir="ltr"><i></i>MOVALYT</a>
+    <p class="sidebar-subtitle">מאגר וידאו</p>
+    <nav aria-label="ניווט ראשי">
+      <a href="#clips"><span class="nav-icon">▤</span> קליפים</a>
+      <a href="#jobs"><span class="nav-icon">⇧</span> קליטה ועיבוד</a>
+      <a href="#catalog"><span class="nav-icon">▦</span> קטלוג</a>
+      <a href="#reference"><span class="nav-icon">◎</span> סימוני ייחוס</a>
+      <a href="#reports"><span class="nav-icon">▥</span> דוחות דיוק</a>
+    </nav>
+    <div class="local"><i></i> אחסון ועיבוד מקומיים</div>
+  </aside>
+  <main>
+    <header class="masthead">
+      <div><h1 id="page-title">קליפים</h1><p id="page-subtitle"></p></div>
+      <a class="button primary" href="#jobs">קליטת סרטונים <span aria-hidden="true">＋</span></a>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section class="metrics" aria-label="מצב המאגר">
+      <article><span>סרטוני מקור</span><strong id="count-videos">0</strong></article>
+      <article><span>ממתינים לאימות</span><strong id="count-pending">0</strong></article>
+      <article><span>קליפים מאושרים</span><strong id="count-approved">0</strong></article>
+      <article><span>אפשרויות בקטלוג</span><strong id="count-catalog">0</strong></article>
+    </section>
+    <section id="clips" class="page" aria-label="קליפים">
+      <div class="clip-workspace">
+        <div class="panel clip-list">
+          <div class="panel-heading"><h2>רשימת קליפים</h2></div>
+          <div class="filters">
+            <label>מקטעים לסקירה
+              <select id="filter-mode">
+                <option value="proposals">הצעות בעדיפות</option>
+                <option value="skills">פלאנץ׳ ופרונט לבר</option>
+                <option value="activity">חשד לתרגיל ללא סיווג</option>
+                <option value="coverage">יתר הסרטון</option>
+                <option value="all">כל המקטעים</option>
+              </select>
+            </label>
+            <label>משפחת תרגילים<select id="filter-family"><option value="">הכול</option></select></label>
+            <label>תרגיל או וריאציה<select id="filter-exercise"><option value="">הכול</option></select></label>
+            <label>מצב אימות<select id="filter-state"><option value="">הכול</option><option value="pending">ממתין</option><option value="approved">מאושר</option><option value="rejected">נפסל</option></select></label>
+            <label>סף ראיות
+              <select id="filter-evidence"><option value="0">הכול</option><option value=".75">0.75 ומעלה</option><option value=".9">0.90 ומעלה</option></select>
+            </label>
+          </div>
+          <div id="clip-list" class="item-list"></div>
+          <div id="clip-pages" class="pager"></div>
+        </div>
+        <div id="clip-detail" class="panel detail-panel"></div>
+      </div>
+    </section>
+    <section id="jobs" class="page" hidden aria-label="קליטה ועיבוד">
+      <div class="panel">
+        <div class="panel-heading"><h2>ייבוא למאגר</h2></div>
+        <form id="upload-form" class="form-content">
+          <div class="form-grid">
+            <label>מקור הסרטונים<input name="origin" placeholder="צילום עצמי, תיקיית צוות או קישור למקור" maxlength="1200" required></label>
+            <label>הרשאת שימוש<input name="rights" placeholder="בעל הזכויות, רישיון או תיעוד ההסכמה" maxlength="1200" required></label>
+          </div>
+          <label class="check"><input name="allowed" type="checkbox" required> יש לי הרשאה לעבד את הסרטונים באופן מקומי.</label>
+          <div id="drop-zone" class="drop-zone">
+            <strong>גררו סרטונים או תיקייה לכאן</strong>
+            <p>MP4, MOV, WEBM, MKV ופורמטים נוספים</p>
+            <div class="actions">
+              <button type="button" data-pick="pick-files">בחירת קבצים</button>
+              <button type="button" data-pick="pick-folder">בחירת תיקייה</button>
+            </div>
+            <input id="pick-files" type="file" multiple hidden>
+            <input id="pick-folder" type="file" webkitdirectory multiple hidden>
+          </div>
+          <p id="upload-status" class="muted" aria-live="polite">טרם נבחרו קבצים.</p>
+          <ul id="upload-errors" class="errors"></ul>
+          <button class="primary" type="submit">ייבוא והכנסה לתור</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><h2>ייבוא מקישורים</h2></div>
+        <form id="link-form" class="form-content">
+          <label>קישורים לסרטונים<textarea name="urls" rows="4" dir="ltr" spellcheck="false" placeholder="https://…" required></textarea></label>
+          <div class="form-grid">
+            <label>איכות מרבית
+              <select name="quality"><option value="360">360p</option><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select>
+            </label>
+            <label>הרשאת הורדה ועיבוד<input name="rights" maxlength="1200" required></label>
+          </div>
+          <label class="check"><input type="checkbox" name="allowed" required> יש לי הרשאה להוריד ולעבד את הסרטונים האלה.</label>
+          <p class="muted">קישורי YouTube ו־Vimeo מורשים, או קישור ישיר לקובץ וידאו. קישור ישיר נשמר באיכות שסופקה.</p>
+          <button class="primary" type="submit">הוספה לתור ההורדות</button>
+          <p id="link-status" class="muted" aria-live="polite" hidden></p>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><h2>תור הורדות</h2>
+          <div class="row-actions">
+            <button type="button" id="pause-downloads" class="small">השהיית התור</button>
+            <button type="button" id="resume-downloads" class="small">המשך התור</button>
+          </div>
+        </div>
+        <div id="download-list" class="item-list"></div>
+        <div id="download-pages" class="pager"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><h2>תור עיבוד</h2></div>
+        <div id="job-list" class="item-list"></div>
+        <div id="job-pages" class="pager"></div>
+      </div>
+    </section>
+    <section id="catalog" class="page" hidden aria-label="קטלוג">
+      <div class="panel">
+        <div class="panel-heading"><h2>כיסוי הקטלוג</h2><a href="/api/export/development">ייצוא מאגר פיתוח</a></div>
+        <div class="form-content"><label>חיפוש תרגיל<input id="catalog-search" type="search"></label></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>תרגיל</th><th>קטגוריה</th><th>סרטוני מקור מאושרים</th><th>קליפים מאושרים</th><th>יעד סרטוני מקור</th><th>חסרים</th></tr></thead>
+          <tbody id="catalog-rows"></tbody>
+        </table></div>
+      </div>
+      <div class="form-grid">
+        <form id="category-form" class="panel form-content">
+          <h2>קטגוריה חדשה</h2>
+          <label>מזהה קטגוריה<input name="id" dir="ltr" required></label>
+          <label>שם לתצוגה<input name="name" required maxlength="150"></label>
+          <button class="primary">הוספת קטגוריה</button>
+        </form>
+        <form id="exercise-form" class="panel form-content">
+          <h2>תרגיל או וריאציה חדשים</h2>
+          <label>מזהה תרגיל<input name="id" dir="ltr" required></label>
+          <label>שם לתצוגה<input name="name" required maxlength="150"></label>
+          <label>קטגוריה<select name="category" id="category-select" required></select></label>
+          <label>מזהה משפחה<input name="family" dir="ltr" placeholder="ברירת מחדל: מזהה התרגיל"></label>
+          <label>מזהה וריאציה<input name="variation" dir="ltr"></label>
+          <button class="primary">הוספת תרגיל</button>
+        </form>
+      </div>
+    </section>
+    <section id="reference" class="page" hidden aria-label="סימוני ייחוס">
+      <div class="clip-workspace">
+        <div class="panel clip-list">
+          <div class="panel-heading"><h2>סרטוני מקור</h2></div>
+          <div class="form-content"><label>חיפוש סרטון<input id="video-search" type="search"></label></div>
+          <div id="video-list" class="item-list"></div>
+          <div id="video-pages" class="pager"></div>
+        </div>
+        <div class="panel detail-panel" id="source-detail"></div>
+      </div>
+    </section>
+    <section id="reports" class="page" hidden aria-label="דוחות דיוק">
+      <div class="panel">
+        <div class="panel-heading"><h2>הערכת מנועים</h2></div>
+        <form class="form-content" id="report-form">
+          <div class="form-grid">
+            <label>מאגר<select name="split"><option value="dev">פיתוח</option><option value="test">בדיקה סופית</option></select></label>
+            <label>סף חפיפת זמנים (IoU)<input name="threshold" dir="ltr" type="number" min=".05" max=".95" step=".05" value=".30" required></label>
+          </div>
+          <fieldset><legend>גרסאות עיבוד להשוואה</legend><div id="config-list"></div></fieldset>
+          <label class="check"><input name="app" type="checkbox" checked> למדוד גם במנועי האפליקציה עם התרגיל שנבחר בסימון הייחוס</label>
+          <button class="primary">הרצת הערכה</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><h2>דוחות שמורים</h2></div>
+        <div id="report-list" class="item-list"></div>
+      </div>
+      <div class="panel" id="report-result" hidden></div>
+    </section>
+  </main>
+  <template id="label-template">
+    <form class="label-form">
+      <label>תרגיל או וריאציה<select name="exercise"></select></label>
+      <div class="form-grid">
+        <label>התחלת ניסיון (שנ׳)<input name="start" type="number" min="0" step="any" dir="ltr" required><button data-stamp="start" type="button" class="small">מהנגן</button></label>
+        <label>סיום ניסיון (שנ׳)<input name="end" type="number" min="0" step="any" dir="ltr" required><button data-stamp="end" type="button" class="small">מהנגן</button></label>
+        <label>התחלת החזקה (שנ׳)<input name="hold_start" type="number" min="0" step="any" dir="ltr"><button data-stamp="hold_start" type="button" class="small">מהנגן</button></label>
+        <label>סיום החזקה (שנ׳)<input name="hold_end" type="number" min="0" step="any" dir="ltr"><button data-stamp="hold_end" type="button" class="small">מהנגן</button></label>
+        <label>חזרות<input name="reps" type="number" min="0" step="1" dir="ltr"></label>
+        <label>תוצאת ניסיון<select name="outcome"><option value="uncertain">לא ודאי</option><option value="completed">הושלם</option><option value="failed">נכשל</option></select></label>
+      </div>
+      <label>הערות טכניקה<textarea name="technique" rows="2" maxlength="4000"></textarea></label>
+    </form>
+  </template>
+</body>
+</html>
