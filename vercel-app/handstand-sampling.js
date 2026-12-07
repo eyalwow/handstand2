@@ -1,6 +1,6 @@
 import {seekVideoFrame} from './video-sampling.js';
 
-// Handstand-only acquisition: a completed seek updates the media clock before
+// A completed seek updates the media clock before
 // some decoders present pixels. Wait for the presented frame, and use its source
 // timestamp for both VIDEO inference and measurement. Never use wall-clock time.
 export async function scanHandstandFrames({video,times,capture,signal,onProgress=()=>{},timeoutMs=15000}) {

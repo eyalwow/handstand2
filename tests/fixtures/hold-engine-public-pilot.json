@@ -1,0 +1,235 @@
+{
+  "clips": [
+    {
+      "id": "wall",
+      "file": "wall.mp4",
+      "source": "https://videos.pexels.com/video-files/8401386/8401386-hd_1080_1920_30fps.mp4",
+      "sha256": "fdb69ebf59707f2287582d9ce336c6546ee6fd8c4f300a00197ba63b64b72436",
+      "review": "Wall-supported Handstand; feet converge on the wall. Remains in position at the recording boundary.",
+      "reference": {
+        "handstand": {
+          "hold": {
+            "start": [
+              3.65,
+              3.9
+            ],
+            "end": [
+              16.8,
+              16.8
+            ],
+            "censoredEnd": true
+          },
+          "elbow": {
+            "side": "left",
+            "samples": [
+              {
+                "seconds": 8,
+                "points": [
+                  [
+                    285,
+                    880
+                  ],
+                  [
+                    290,
+                    971
+                  ],
+                  [
+                    279,
+                    1051
+                  ]
+                ]
+              },
+              {
+                "seconds": 12,
+                "points": [
+                  [
+                    280,
+                    899
+                  ],
+                  [
+                    285,
+                    1005
+                  ],
+                  [
+                    270,
+                    1122
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        "front-lever-full": {},
+        "planche-full": {},
+        "planche-lean": {}
+      }
+    },
+    {
+      "id": "free",
+      "file": "free.mp4",
+      "source": "https://videos.pexels.com/video-files/8859854/8859854-hd_1080_1920_25fps.mp4",
+      "sha256": "239aaffb9cc201d31649da3ef8ba75e5b19a946360dbac628b7a8d20692cf042",
+      "review": "Freestanding Handstand on the deck. Remains in position at the recording boundary.",
+      "reference": {
+        "handstand": {
+          "hold": {
+            "start": [
+              1.25,
+              1.5
+            ],
+            "end": [
+              15.56,
+              15.56
+            ],
+            "censoredEnd": true
+          },
+          "elbow": {
+            "side": "left",
+            "samples": [
+              {
+                "seconds": 3,
+                "points": [
+                  [
+                    341,
+                    952
+                  ],
+                  [
+                    363,
+                    1016
+                  ],
+                  [
+                    366,
+                    1091
+                  ]
+                ]
+              },
+              {
+                "seconds": 8,
+                "points": [
+                  [
+                    321,
+                    949
+                  ],
+                  [
+                    344,
+                    1016
+                  ],
+                  [
+                    347,
+                    1091
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        "front-lever-full": {},
+        "planche-full": {},
+        "planche-lean": {}
+      }
+    },
+    {
+      "id": "8402114",
+      "file": "8402114.mp4",
+      "source": "https://videos.pexels.com/video-files/8402114/8402114-sd_360_640_30fps.mp4",
+      "sha256": "ddda587a13d16c22b2a8bbfa597cc33dbc33362341fa13e8ff0a8c22405ab1b3",
+      "review": "Handstand in front of the wall; feet come together, then visibly separate for the dismount.",
+      "reference": {
+        "handstand": {
+          "hold": {
+            "start": [
+              3.0,
+              3.25
+            ],
+            "end": [
+              6.65,
+              6.9
+            ],
+            "censoredEnd": false
+          }
+        },
+        "front-lever-full": {},
+        "planche-full": {},
+        "planche-lean": {}
+      }
+    },
+    {
+      "id": "ucf",
+      "file": "ucf.mp4",
+      "source": "https://huggingface.co/datasets/sumith2425/UCF101/resolve/main/test/HandstandPushups/v_HandStandPushups_g04_c02.avi",
+      "sha256": "aef1a36f4473de68139eab850294dfb325f420899ad46090bacd08c2e4048119",
+      "review": "Continuous inverted push-ups at a wall; no established static Handstand. Decoded to H.264 for browser playback.",
+      "reference": {
+        "handstand": {},
+        "front-lever-full": {},
+        "planche-full": {},
+        "planche-lean": {}
+      }
+    },
+    {
+      "id": "elbow",
+      "file": "elbow.mp4",
+      "source": "https://videos.pexels.com/video-files/8712239/8712239-hd_1920_1080_25fps.mp4",
+      "sha256": "81bfd7ee357fc6f7539c1dc15e4ba0ad0ed3366ec3a26bc38570c64b1756c389",
+      "review": "Elbow lever with separated legs. The video page title calls it a Handstand.",
+      "reference": {
+        "handstand": {},
+        "front-lever-full": {},
+        "planche-full": {},
+        "planche-lean": {}
+      }
+    },
+    {
+      "id": "push",
+      "file": "push.mp4",
+      "source": "https://videos.pexels.com/video-files/4964649/4964649-hd_1280_720_25fps.mp4",
+      "sha256": "956c2fa5b764a481dc900c7d6b25d880bdfcd45456e9d5046d00bd03cdc42866",
+      "review": "Conventional push-ups, feet on the ground; no sustained Planche Lean.",
+      "reference": {
+        "handstand": {},
+        "front-lever-full": {},
+        "planche-full": {},
+        "planche-lean": {}
+      }
+    },
+    {
+      "id": "14531909",
+      "file": "14531909.mp4",
+      "source": "https://videos.pexels.com/video-files/14531909/14531909-sd_640_360_25fps.mp4",
+      "sha256": "fdc3e91f4ebede06bcfe582134c0535f015f74eb554b6731747f65af134a40a5",
+      "review": "Supported suspension rows with feet resting on a barrel.",
+      "reference": {
+        "handstand": {},
+        "front-lever-full": {},
+        "planche-full": {},
+        "planche-lean": {}
+      }
+    },
+    {
+      "id": "37617181",
+      "file": "37617181.mp4",
+      "source": "https://videos.pexels.com/video-files/37617181/15943735_360_640_30fps.mp4",
+      "sha256": "c43e270af35763287a80bffb3360487228b2b425fc13578d0b71e5b889bdcc8d",
+      "review": "Inverted ring rows with feet against a ladder. Low pauses are not Front Lever holds.",
+      "reference": {
+        "handstand": {},
+        "front-lever-full": {},
+        "planche-full": {},
+        "planche-lean": {}
+      }
+    },
+    {
+      "id": "34182873",
+      "file": "34182873.mp4",
+      "source": "https://videos.pexels.com/video-files/34182873/14494570_640_360_60fps.mp4",
+      "sha256": "88af5bc0893daaefca22b90ef84f643bab8ca8af1cc6113de45fc8ce68b6018b",
+      "review": "Dynamic bar swings and turnovers; no sustained hold meeting the reference definition.",
+      "reference": {
+        "handstand": {},
+        "front-lever-full": {},
+        "planche-full": {},
+        "planche-lean": {}
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ Latest presentation work: [fitness upgrade and verification](docs/FITNESS_UPGRAD
 
 - [Current status and known limits](docs/CURRENT_STATUS.md)
 - [Architecture and product boundaries](docs/ARCHITECTURE.md)
+- [Handstand, Planche and Front Lever video pilot](docs/movalyt-hold-engine-pilot.md)
 - [Analysis engine and a 30-video validation plan](docs/ANALYSIS_ENGINE.md)
 - [Repository/PR inventory and cleanup decisions](docs/PROJECT_CLEANUP.md)
 - [Instructions for Claude Code](CLAUDE.md)
@@ -66,6 +67,6 @@ Optional browser harnesses require Python Playwright and compatible browser bina
 
 ## Active versus experimental
 
-Handstand timing, capture questions, local feedback, replay/skeleton, exercise browsing and web training/workout flows exist. Technique scores require affirmative capture answers and remain unvalidated. Front Lever observations are experimental for five unassisted variants, without a grade or verification that the selected variant was performed. Most catalog entries provide guidance/training only. Cloud AI, physical-device certification, calibrated accuracy, accounts/cloud sync and full saved Handstand reports are not established features.
+Handstand timing, capture questions, local feedback, replay/skeleton, exercise browsing and web training/workout flows exist. Technique scores require affirmative capture answers and remain unvalidated. Planche and Front Lever show experimental hold and angle observations for the catalog variants, including declared band assistance. Variant feedback describes the projected pose, with contact and assistance left to video review. The pilot documents the current validation limits. Most catalog entries provide guidance/training only. Cloud AI, physical-device certification, calibrated accuracy, accounts/cloud sync and full saved Handstand reports are not established features.
 
 Do not treat historical `PROJECT_STATUS.md`, `design-qa.md` or screenshots as proof of current test results. Fresh handoff verification and its limits are recorded in docs/PROJECT_CLEANUP.md.

@@ -1,5 +1,7 @@
 # Analysis engine reference and validation plan
 
+The [Handstand, Planche and Front Lever video pilot](movalyt-hold-engine-pilot.md) documents the newer experimental engines, their revised measurement versions and paired validation. The contracts below describe the preceding baseline.
+
 ## Runtime
 
 Active athlete runtime: `@mediapipe/tasks-vision` **0.10.14**, PoseLandmarker **Lite float16 v1** (33 pose landmarks). Website defaults use pinned jsDelivr JS/WASM and Google model URL; native build bundles the same dependency/model. The packaged model SHA-256 is `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a`. No model/library changes are part of cleanup.

@@ -79,7 +79,7 @@ test('measurement, scoring, sampling, runtime and Coach source match the approve
   "handstand-measurement.js": "0c264d21149adca65795bb9233015af151acac4993d007857eb28296b23e8f7f",
   "handstand-temporal.js": "119def2b31899106d50571d14a63a1008909382a0dbd045ad20e5088b5488117",
   "handstand-score-policy.js": "14fffc29cd6207ce9146f4b309e72ad948d78fb7c905806b6339742988c7e499",
-  "handstand-sampling.js": "d308b862aa82f08d72e8f9386ae76ff6d05a8fc8591882e4db9837b27be0a027",
+  "handstand-sampling.js": "e9e4687650af82c1204eb770ca84956bf202e9925e4c068682da588c0319fc4a",
   "video-sampling.js": "273fec540b48c8f1307f41882fdf5c018c17605b9e2f9ee2e440882a15d36ab9",
   "pose-runtime.js": "ee3ad8be5cf922a82c5ad12b312fb08ff108c7e3b600b1787f41ff04b12dea9c",
   "pose-main.js": "5a2316bc9f7a6dd9a680c768f58d8833dc440ed594b01c3f8a692ec8be340593",
