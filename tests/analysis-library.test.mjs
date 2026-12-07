@@ -73,12 +73,11 @@ test('media approval requires anatomy, identity, support, camera, grayscale, rig
  assert.ok(approvedMedia({...asset,animation:{src:'./assets/anatomy/planche/full.mp4',approved:true,seconds:3}}).animation);
 });
 test('measurement, scoring, sampling, runtime and Coach source match the approved baselines',()=>{
- // PR #34 snapshot with the real-video sampler, timing and eligibility changes pinned below.
- // Scoring policy, temporal detection, runtime and Coach retain their original pins.
+ // Pin the reviewed measurement, runtime, score policy and privacy boundary.
  const baseline={
-  "handstand-engine.js": "46f1044ef511782870ce8fe02895a0bc3e7a652fd5a434a7b34b6c6a9c4aaa9e",
-  "handstand-measurement.js": "1f66c8a7dff8cfbb9f5a639b8ac7091d576aaf170dd5bad1a5d6e3e5edda02b0",
-  "handstand-temporal.js": "2ae69acac4123c0e6533401148776f783475616c33003f19dd1afbced6dd09c2",
+  "handstand-engine.js": "0b4e418190a7fea9b835f44a1e54f177702d8d9669094429fcd85dcc11e6b350",
+  "handstand-measurement.js": "0c264d21149adca65795bb9233015af151acac4993d007857eb28296b23e8f7f",
+  "handstand-temporal.js": "119def2b31899106d50571d14a63a1008909382a0dbd045ad20e5088b5488117",
   "handstand-score-policy.js": "14fffc29cd6207ce9146f4b309e72ad948d78fb7c905806b6339742988c7e499",
   "handstand-sampling.js": "d308b862aa82f08d72e8f9386ae76ff6d05a8fc8591882e4db9837b27be0a027",
   "video-sampling.js": "273fec540b48c8f1307f41882fdf5c018c17605b9e2f9ee2e440882a15d36ab9",

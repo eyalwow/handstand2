@@ -9,6 +9,7 @@ import {setupCoach,resetCoachFeedback,showCoachFeedback} from "./ai-feedback.js"
 import {reportAnalysisTiming} from "./analysis-performance.js";
 import {PoseRuntime,analysisTimeoutMs,sampleTimes,loadVideo,seekVideoFrame} from "./analysis-pipeline.js";
 import {selectedExerciseId} from './analysis-selection.js';
+import {handstandVariationNote} from './handstand-variation.js';
 import {measureHandstand,HANDSTAND_MEASUREMENT_VERSION} from './handstand-measurement.js';
 import {connectsObservedInversion} from "./handstand-entry.js";
 import {extractTemporalSamples,TEMPORAL_POLICY} from "./handstand-temporal.js";
@@ -141,9 +142,9 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
   const measurement=measureHandstand({frames:fr,timestamps:poseTimes,width:w,height:h});
   const {hold:res,timing:holdTiming}=measurement;
   const legacyEntryTrace={};
-  const entryFrames=scoreSetupConfirmed?observedEntryWindow(fr,fps,res,legacyEntryTrace):null;
+  const entryFrames=scoreSetupConfirmed&&!measurement.variation&&!measurement.timeline.repeatedSupportMotion?observedEntryWindow(fr,fps,res,legacyEntryTrace):null;
   const linkedEntry=!entryFrames||!res||connectsObservedInversion(
-   extractTemporalSamples(fr,poseTimes,{width:w,height:h}),legacyEntryTrace.endFrame-2,
+   extractTemporalSamples(fr,poseTimes,{width:w,height:h,side:measurement.timeline.observedSide}),legacyEntryTrace.endFrame-2,
    measurement.timeline.hold.startFrame,TEMPORAL_POLICY.maxGapSeconds);
   if(!linkedEntry)legacyEntryTrace.reason="ascent-not-linked-to-selected-hold";
   const ent=entryFrames&&linkedEntry?analyzeEntry(entryFrames,fps):null;
@@ -186,11 +187,16 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
    $("measurementNotice").textContent=measurement.diagnostics.legsApart
     ?"בפיסוק הרגליים קשה לנו להעריך את קו הגוף בצורה הוגנת. נסו סרטון נוסף עם רגליים קרובות, כשהגוף כולו בפריים."
     :"לא הצלחנו למדוד את העמידה בביטחון. נסו לצלם מהצד, עם כל הגוף בפריים והחזקה ברורה של כמה שניות.";
-   if(!scoreSetupConfirmed || holdTiming){
+   if(!scoreSetupConfirmed || holdTiming || timeline.repeatedSupportMotion){
     const timingText=holdTiming
      ?"קטע החזקה שנמדד: "+holdTiming.seconds.toFixed(1)+" שניות. "+holdBoundaryNote(holdTiming)
      :"לא נמדדה החזקה בביטחון.";
-    timingOnly.textContent=scoreSetupConfirmed
+    const variationNote=handstandVariationNote(measurement.variation,scoreSetupConfirmed);
+    timingOnly.textContent=variationNote
+     ? timingText+" "+variationNote
+     : timeline.repeatedSupportMotion&&!holdTiming
+     ? "נצפו עליות וירידות של הכתפיים יחד עם כיפוף ויישור במרפקים. לצורך מדידת החזקה, צלמו קטע יציב בין המעברים."
+     : scoreSetupConfirmed
      ?timingText+" לא ניתן להציג מדד טכניקה בביטחון."
      :timingText+" תנאי הצילום לא אושרו למדידת טכניקה.";
     timingOnly.hidden=false;
@@ -204,6 +210,10 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
   if(holdTiming || reliable){
    const entry={id:crypto.randomUUID(),exerciseId,variation:'standard',date:new Date().toISOString(),
     model:HANDSTAND_MEASUREMENT_VERSION, evidence};
+   if(measurement.variation){
+    const {pattern,side,angles}=measurement.variation;
+    entry.poseShape={pattern,side,...(scoreSetupConfirmed?{angles}:{})};
+   }
    if(reliable)entry.score=overall;
    if(holdTiming){
     const {start,end,seconds,startObserved,endObserved}=holdTiming;

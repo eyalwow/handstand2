@@ -178,3 +178,64 @@ test('an interior duplicate or backwards final frame still fails the scan',async
     }),{code:'video-decode'});
   }
 });
+
+test('a stable hold survives camera magnification without inventing arm geometry',()=>{
+  const frames=held(81).map((frame,i)=>frame.map(p=>{
+    const zoom=.5+.00875*i;
+    return {...p,x:300+(p.x-300)*zoom,y:400+(p.y-400)*zoom};
+  }));
+  const result=measureHandstand(data(frames));
+  assert.equal(result.hold.hold,8);
+  assert.equal(result.hold.diagnostics.validFrames,81);
+  assert.equal(result.hold.val.elbow,0);
+});
+
+test('continuous inverted presses do not form a static Handstand hold',()=>{
+  const frames=Array.from({length:44},(_,i)=>{
+    const flex=(1-Math.cos(i*Math.PI/6))/2;
+    const f=pose({elbowX:300+65*flex,elbowY:600+20*flex});
+    for(const side of [0,1]){
+      f[11+side].y+=45*flex;
+      f[23+side].y+=45*flex;
+      f[27+side].y+=25*flex;
+    }
+    return f;
+  });
+  const result=measureHandstand(data(frames));
+  assert.equal(result.timing,null);
+  assert.equal(result.timeline.repeatedSupportMotion,true);
+});
+
+test('stable projected leg patterns get timing and angles without a standard technique grade',()=>{
+  const patterns={
+    tuck:[[402,390,370,460],[402,390,370,460]],
+    pike:[[400,330,505,330],[400,330,505,330]],
+    stag:[[410,250,410,360],[300,224,300,120]],
+    'split-or-straddle':[[210,240,98,128],[390,240,502,128]],
+  };
+  for(const [pattern,legs] of Object.entries(patterns)){
+    const frames=held(31).map(f=>{
+      legs.forEach(([kx,ky,ax,ay],i)=>{
+        f[25+i]={x:kx,y:ky,v:1};
+        f[27+i]={x:ax,y:ay,v:1};
+      });
+      return f;
+    });
+    const result=measureHandstand(data(frames));
+    assert.equal(result.variation?.pattern,pattern);
+    assert.equal(result.hold,null);
+    assert.equal(result.timing.seconds,3);
+    assert.equal(result.timing.censored,true);
+    assert.equal(result.variation.angles.elbowDegrees,180);
+  }
+});
+
+test('selected Handstand attempt uses the uninterrupted side even when the other side appears more often',()=>{
+  const frames=[...held(42,{hipY:600,ankleY:740}),...held(41)];
+  for(let i=0;i<42;i++)frames[i][12].v=0;
+  for(let i=46;i<frames.length;i+=6)frames[i][11].v=0;
+  const result=measureHandstand(data(frames));
+  assert.equal(result.timeline.observedSide,'right');
+  assert.equal(result.hold.k.shoulder,12);
+  assert.ok(result.timing.seconds>=3.8);
+});

@@ -8,6 +8,7 @@ const reasons = {
   "camera-angle": "יש לאשר צילום צד יציב לפני הניתוח.",
   "invalid-input": "נתוני הסרטון אינם תקינים.",
   "invalid-timing": "תזמון הפריימים אינו רציף.",
+  "dynamic-pulling": "נצפה כיפוף מרפקים לפני החלון ואחריו כשהגו נשאר קרוב לאופק. למדידת פרונט לבר כדאי לצלם החזקה שבה הזרועות ישרות, עם כניסה ויציאה ברורות.",
   "no-hold": "לא נצפה רצף יציב עם גאומטריה מתאימה לתרגיל. כדאי לכלול כניסה, החזקה ויציאה בצילום.",
   "tracking-or-view": "המעקב או זווית הצילום אינם מספיקים למדידה. כדאי לכלול ידיים, גו ושתי רגליים.",
 };
@@ -39,7 +40,10 @@ export function renderHoldObservation(result, host) {
     add("p", `מ־${result.hold.start.toFixed(1)} עד ${result.hold.end.toFixed(1)} שנ׳ בסרטון. משך ההחזקה המלא עשוי להיות שונה.`);
   const detected = exerciseById(exercise?.familyId + "-" + result.detectedVariation);
   if (result.variationStatus === "compatible")
-    add("p", `מנח הרגליים בהיטל מתאים ל־${detected?.variationLabel}. פיסוק בעומק עשוי להיראות כשתי רגליים צמודות.`);
+    add("p", result.detectedVariation === "lean"
+      ? "נראתה הטיית כתפיים עם כפות רגליים בסמוך לגובה כפות הידיים בהיטל."
+      : `מנח הרגליים בהיטל מתאים ל־${detected?.variationLabel}.` +
+        (result.detectedVariation === "full" ? " פיסוק בעומק עשוי להיראות כשתי רגליים צמודות." : ""));
   else if (result.variationStatus === "different")
     add("p", `מנח הרגליים בהיטל נראה קרוב יותר ל־${detected?.variationLabel}. בדקו את הבחירה מול הסרטון.`);
   else

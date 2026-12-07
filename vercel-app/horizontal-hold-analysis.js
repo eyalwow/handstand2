@@ -72,7 +72,7 @@ function observe(frame, isVisible, side, exercise, minScale) {
   const footLine = ankle && ((hip.x - shoulder.x) * (ankle.y - shoulder.y) -
     (hip.y - shoulder.y) * (ankle.x - shoulder.x)) / (scale * scale);
 
-  return {compatible, scale, wrist, relativeHip: offset(hip, wrist),
+  return {compatible, scale, wrist, wristHeight, relativeHip: offset(hip, wrist),
     variation: isLean && compatible ? 'lean' : variationOf(legs.left, legs.right, scale),
     metrics: {trunkTiltDegrees: tilt, elbowDegrees, shoulderDegrees, hipDegrees: legs[side].hipAngle,
       kneeDegrees: legs[side].kneeAngle, leftKneeDegrees: legs.left.kneeAngle,
@@ -91,21 +91,45 @@ function stable(a, b, dt) {
     Math.abs(a.metrics.elbowDegrees - b.metrics.elbowDegrees) / dt <= 90;
 }
 
+// A long pause at the bottom of an inverted row can look like a lever.
+// Require a visible flexed phase on both sides, with the trunk staying near
+// horizontal and the grip staying in the same projected location.
+function ringRowContext(rows, timestamps, start, end) {
+  const opening = rows[start], closing = rows[end - 1];
+  const extended = median(rows.slice(start,end).map(row => row.metrics.elbowDegrees));
+  const search = (anchor, direction, edge) => {
+    let bent = 0;
+    for (let i=anchor+direction; i>=0 && i<rows.length && Math.abs(timestamps[i]-timestamps[anchor])<=1.05; i+=direction) {
+      const row=rows[i];
+      if (!row || Math.abs(timestamps[i]-timestamps[i-direction])>maximumGap+1e-9 ||
+          row.metrics.trunkTiltDegrees>25 || row.wristHeight>-.1 || distance(row.wrist,edge.wrist)>.25*edge.scale) break;
+      if (row.metrics.elbowDegrees<=Math.min(132,extended-27)) bent++;
+      else bent=0;
+      if (bent>=2) return true;
+    }
+    return false;
+  };
+  return search(start,-1,opening) && search(end-1,1,closing);
+}
+
 function candidateFor(frames, timestamps, side, isVisible, exercise, minScale) {
   const rows = frames.map(frame => observe(frame, isVisible, side, exercise, minScale));
   // Stability belongs to an interval. Retain the first sample of a stable
   // pair and break at a failed edge, even when a stable pair begins right after it.
-  let best = [], bestSeconds = 0, start = 0;
+  let best = [], bestSeconds = 0, start = 0, rejectedRow = false;
   for (let i = 1; i <= rows.length; i++) {
     if (i < rows.length && stable(rows[i - 1], rows[i], timestamps[i] - timestamps[i - 1])) continue;
     const seconds = timestamps[i - 1] - timestamps[start];
     if (i - start >= minimumSamples && seconds >= minimumSeconds - 1e-9 && seconds > bestSeconds) {
-      best = Array.from({length: i - start}, (_, offset) => start + offset);
-      bestSeconds = seconds;
+      if (exercise.familyId === 'front-lever' && ringRowContext(rows,timestamps,start,i)) rejectedRow = true;
+      else {
+        best = Array.from({length: i - start}, (_, offset) => start + offset);
+        bestSeconds = seconds;
+      }
     }
     start = i;
   }
-  return {side, rows, run: best};
+  return {side, rows, run: best, rejectedRow};
 }
 
 function stableVariation(rows) {
@@ -131,7 +155,10 @@ export function analyzeHorizontalHold({frames, timestamps, width, height, exerci
   const seconds = ({run}) => run.length ? timestamps[run.at(-1)] - timestamps[run[0]] : 0;
   const selected = candidates.sort((a, b) => seconds(b) - seconds(a))[0];
   const {side, rows, run} = selected;
-  if (!run.length) return reject(candidates.some(c => c.rows.some(Boolean)) ? 'no-hold' : 'tracking-or-view');
+  if (!run.length) {
+    if (candidates.some(c => c.rejectedRow)) return reject('dynamic-pulling');
+    return reject(candidates.some(c => c.rows.some(Boolean)) ? 'no-hold' : 'tracking-or-view');
+  }
 
   const observations = run.map(i => rows[i]);
   const detectedVariation = stableVariation(observations);

@@ -92,3 +92,18 @@ test('the report restores new experimental measurements as well as legacy observ
   assert.deepEqual(rows.map(row=>row.id),['planche','legacy']);
   assert.equal(rows[0].declaredAssistance,'band');
 });
+
+test('a pause between flat-trunk pulls is separated from a static Front Lever',()=>{
+  const data=input('front-lever','full');
+  data.frames.forEach((frame,i)=>{
+    if(i>=7&&i<26)return;
+    for(const side of [0,1]){
+      frame[11+side].y=240;
+      frame[13+side]={x:247+side*2,y:213,v:.93};
+      frame[23+side].y=240;
+    }
+  });
+  assert.equal(analyzeHorizontalHold(data).reason,'dynamic-pulling');
+  const cropped={...data,frames:data.frames.slice(7,26),timestamps:data.timestamps.slice(7,26)};
+  assert.equal(analyzeHorizontalHold(cropped).status,'observed','unseen context cannot rule out a hold');
+});

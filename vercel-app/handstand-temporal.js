@@ -1,13 +1,14 @@
 import { observeHandstandEntry } from "./handstand-entry.js";
 import { analyzeHandstandEnding } from "./handstand-fall.js";
 export const TEMPORAL_POLICY = Object.freeze({
-  version: "temporal-v3",
+  version: "temporal-v4",
   confidence: 0.65,
   maxGapSeconds: 0.2,
   minHoldSeconds: 0.5,
   minHoldSamples: 6,
   reachDegrees: 12,
   holdDegrees: 25,
+  maxStandardAnkleGap: 0.22,
   shortHoldSeconds: 5,
   maxVerticalTransitionBodyLengthsPerSecond: 0.45,
   minRetainedVerticalExtension: 0.85,
@@ -92,7 +93,7 @@ export function extractTemporalSamples(
     p.y <= height;
   const keys = ["shoulder", "elbow", "wrist", "hip", "ankle"];
   const k =
-    side ||
+    (side === "left" ? SIDES[0] : side === "right" ? SIDES[1] : side) ||
     SIDES.map((k) => ({
       k,
       n: frames.filter((f) => f && keys.every((n) => valid(f[k[n]]))).length,
@@ -137,7 +138,7 @@ export function extractTemporalSamples(
       hold:
         inverted &&
         Math.abs(tilted) <= TEMPORAL_POLICY.holdDegrees &&
-        (gap === null || gap <= 0.35),
+        (gap === null || gap <= TEMPORAL_POLICY.maxStandardAnkleGap),
       reach: inverted && Math.abs(tilted) <= TEMPORAL_POLICY.reachDegrees,
     };
   });
@@ -176,8 +177,47 @@ export function extractTemporalSamples(
   });
   for (let i = 0; i < observed.length; i++)
     if (observed[i]) observed[i].supportLowering = supportLoweringEvidence(observed, i);
+  markRepeatedSupportMotion(observed);
   return observed;
 }
+// A sequence of presses and lowers can keep the ankles inverted throughout.
+// Identify coordinated changes in wrist-relative shoulder height and elbow
+// angle in both directions before treating the span as dynamic.
+function markRepeatedSupportMotion(samples) {
+  const supportHeight = s => s.p.wrist.y - s.p.shoulder.y;
+  const usable = s => s?.postureHold && Number.isFinite(s.elbow) &&
+    [s.p.shoulder, s.p.wrist].every(p => Math.hypot(p.x - s.p.elbow.x, p.y - s.p.elbow.y) >= s.scale * .025);
+  for (const run of continuousRuns(samples, usable)) {
+    const moves = [];
+    let from = 0;
+    for (let to = 1; to < run.length; to++) {
+      const b = run[to];
+      while (b.t - run[from].t > .62) from++;
+      const a = run[from];
+      if (b.t - a.t < .36) continue;
+      const heightChange = (supportHeight(b) - supportHeight(a)) / ((a.scale + b.scale) / 2);
+      const elbowChange = b.elbow - a.elbow;
+      const direction = Math.sign(heightChange);
+      if (Math.abs(heightChange) < .024 || elbowChange * direction < 22) continue;
+      let coordinatedSteps = 0;
+      for (let j = from + 1; j <= to; j++) {
+        if ((supportHeight(run[j]) - supportHeight(run[j-1])) * direction >= a.scale * .003 &&
+            (run[j].elbow - run[j-1].elbow) * direction >= 2) coordinatedSteps++;
+      }
+      if (coordinatedSteps >= 3) moves.push({from, to, direction});
+    }
+    for (let i = 1; i < moves.length; i++) {
+      const previous = moves[i - 1], move = moves[i];
+      if (move.direction === previous.direction || run[move.from].t - run[previous.to].t > 1) continue;
+      // Include adjacent windows of the same movement, stopping at any pause.
+      let start = i - 1, end = i;
+      while (start > 0 && moves[start-1].direction === previous.direction && moves[start-1].to + 1 >= moves[start].to) start--;
+      while (end + 1 < moves.length && moves[end+1].direction === move.direction && moves[end].to + 1 >= moves[end+1].to) end++;
+      for (let j = moves[start].from; j <= moves[end].to; j++) run[j].supportMoving = true;
+    }
+  }
+}
+
 // A progressively lowering support is a dynamic exit phase, even while the
 // ankles remain above the hips. Constant bent arms remain a technique issue.
 // Require coordinated, sustained changes relative to nearly anchored wrists;
@@ -225,7 +265,7 @@ export function establishedHoldRuns(samples) {
       } else supportReset=null;
     }
     if (run) {
-      if (s?.postureHold && !s.supportLowering && s.t - run.at(-1).t <= TEMPORAL_POLICY.maxGapSeconds + 1e-9 &&
+      if (s?.postureHold && !s.supportLowering && !s.supportMoving && s.t - run.at(-1).t <= TEMPORAL_POLICY.maxGapSeconds + 1e-9 &&
           s.p.wrist.y - s.p.ankle.y >= extension * TEMPORAL_POLICY.minRetainedVerticalExtension) {
         run.push(s);
         continue;
@@ -238,8 +278,8 @@ export function establishedHoldRuns(samples) {
       runs.push(run);
       run = null;
     }
-    if (!s?.hold || s.supportLowering || (seed.length && s.t - seed.at(-1).t > TEMPORAL_POLICY.maxGapSeconds + 1e-9)) seed = [];
-    if (!s?.hold || s.supportLowering) continue;
+    if (!s?.hold || s.supportLowering || s.supportMoving || (seed.length && s.t - seed.at(-1).t > TEMPORAL_POLICY.maxGapSeconds + 1e-9)) seed = [];
+    if (!s?.hold || s.supportLowering || s.supportMoving) continue;
     seed.push(s);
     if (seed.length >= TEMPORAL_POLICY.minHoldSamples &&
         seed.at(-1).t - seed[0].t >= TEMPORAL_POLICY.minHoldSeconds - 1e-9) {
@@ -259,11 +299,15 @@ export function analyzeHandstandTimeline({
   hold = null,
   entry = null,
 } = {}) {
-  const samples = extractTemporalSamples(frames, timestamps, {
-    width,
-    height,
-    side: hold?.k,
+  const tracks = (hold?.k ? [hold.k] : ['left','right']).map(side => {
+    const samples = extractTemporalSamples(frames, timestamps, {width, height, side});
+    const runs = establishedHoldRuns(samples);
+    const span = run => run.at(-1).t - run[0].t;
+    const run = runs.sort((a,b) => span(b) - span(a))[0];
+    return {side, samples, run, duration: run ? span(run) : 0, usable: samples.filter(Boolean).length};
   });
+  const {side, samples, run, usable} =
+    tracks.sort((a,b) => b.duration - a.duration || b.usable - a.usable)[0];
   const unknown = {
     version: TEMPORAL_POLICY.version,
     quality: "insufficient",
@@ -278,16 +322,7 @@ export function analyzeHandstandTimeline({
     },
   };
   if (!samples.length) return unknown;
-  const good = samples.filter(Boolean);
-  if (good.length < 6) return unknown;
-  const candidates = establishedHoldRuns(samples).filter(
-    (run) =>
-      run.length >= TEMPORAL_POLICY.minHoldSamples &&
-      run.at(-1).t - run[0].t >= TEMPORAL_POLICY.minHoldSeconds - 1e-9,
-  );
-  const run = candidates.sort(
-    (a, b) => b.at(-1).t - b[0].t - (a.at(-1).t - a[0].t),
-  )[0];
+  if (usable < 6) return unknown;
   const reachRun = continuousRuns(samples, (s) => s.reach).find(
     (run) => run.length >= 3 && run.at(-1).t - run[0].t >= 0.19,
   );
@@ -303,7 +338,8 @@ export function analyzeHandstandTimeline({
     : null;
   const entryDiagnostics = entryObservation.diagnostics;
   if (!run)
-    return { ...unknown, quality: "partial", reach, ascent, entryDiagnostics };
+    return { ...unknown, quality: "partial", reach, ascent, entryDiagnostics,
+      repeatedSupportMotion: samples.some(s => s?.supportMoving) };
   const first = run[0],
     last = run.at(-1),
     before = samples[first.i - 1],
@@ -369,6 +405,7 @@ export function analyzeHandstandTimeline({
     ascent,
     entryDiagnostics,
     hold: interval,
+    observedSide: typeof side === "string" ? side : side.shoulder === 11 ? "left" : "right",
     control,
     ending,
   };

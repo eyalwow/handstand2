@@ -1,5 +1,6 @@
 // Read-only stored summaries. Legacy records contain no video or full metric report.
 import { athleteHistory } from "./analysis-history.js";
+import { handstandVariationNote } from "./handstand-variation.js";
 import { holdBoundaryNote } from "./handstand-insights-ui.js";
 import { presentationArtwork as analysisMediaFigure } from "./presentation-artwork.js";
 import { renderHoldObservation } from "./front-lever-ui.js";
@@ -34,6 +35,8 @@ document.addEventListener("click", (event) => {
         Number.isFinite(entry.hold?.end)
       )
         paragraph(holdBoundaryNote(entry.hold));
+      const shapeNote = handstandVariationNote(entry.poseShape, Boolean(entry.poseShape?.angles));
+      if (shapeNote) paragraph(shapeNote);
       if (Number.isFinite(entry.score))
         paragraph("מדד טכניקה ניסיוני: " + Math.round(entry.score) + " / 100");
       for (const item of Array.isArray(entry.evidence) ? entry.evidence : [])

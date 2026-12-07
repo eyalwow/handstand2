@@ -1,27 +1,35 @@
 import {analyzeHandstandTimeline, extractTemporalSamples, median, quantile} from './handstand-temporal.js';
+import {observeHandstandVariation} from './handstand-variation.js';
 import {HANDSTAND_SCORE_POLICY,projectedMetricScore,separateScoreDimensions} from './handstand-score-policy.js';
 
-export const HANDSTAND_MEASUREMENT_VERSION = 'handstand-v4-observed';
+export const HANDSTAND_MEASUREMENT_VERSION = 'handstand-v5-observed';
 // Keep the established technical bands. Duration never contributes points.
 const BANDS=HANDSTAND_SCORE_POLICY.bands;
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 const segments = [['shoulder','hip'],['hip','ankle'],['shoulder','elbow'],['elbow','wrist']];
 
 export function measureHandstand({frames,timestamps,width,height}={}) {
-  const timeline = analyzeHandstandTimeline({frames,timestamps,width,height});
+  const input={frames,timestamps,width,height};
+  const timeline = analyzeHandstandTimeline(input);
   const diagnostics = {version:HANDSTAND_MEASUREMENT_VERSION, reason:'no-established-hold',scorePolicy:HANDSTAND_SCORE_POLICY};
+  const shape = observeHandstandVariation(input);
+  const timing=timeline.hold?.seconds>=1.5?timeline.hold:null;
+  const overlap = shape && timing ? Math.min(shape.hold.end,timing.end)-Math.max(shape.hold.start,timing.start) : 0;
+  if (shape && (!timing || (shape.hold.seconds > timing.seconds && overlap < shape.hold.seconds*.8))) {
+    diagnostics.reason='variation-observation';
+    return {hold:null,timing:shape.hold,timeline,diagnostics,variation:shape};
+  }
   if (!timeline.hold) return {hold:null,timing:null,timeline,diagnostics};
-  const timing=timeline.hold.seconds>=1.5?timeline.hold:null;
   // The exact same selected side and interval drive timing and technique.
-  const samples = extractTemporalSamples(frames,timestamps,{width,height});
+  const samples = extractTemporalSamples(frames,timestamps,{width,height,side:timeline.observedSide});
   const {startFrame,endFrame} = timeline.hold;
   const run = samples.slice(startFrame,endFrame+1);
-  const lengths = segments.map(([a,b]) => median(run.map(s => distance(s.p[a],s.p[b]))));
+  const lengths = segments.map(([a,b]) => median(run.map(s => distance(s.p[a],s.p[b])/s.scale)));
   const rows = run.filter(s => segments.every(([a,b],i) => {
-    const length=distance(s.p[a],s.p[b]);
+    const length=distance(s.p[a],s.p[b])/s.scale;
     // Collapsed projected segments cannot support angles; detector jumps must
     // not become a bent-arm penalty. No interpolated/smoothed pose is graded.
-    return length >= s.scale*.025 && length >= lengths[i]*.65 && length <= lengths[i]*1.35;
+    return length >= .025 && length >= lengths[i]*.65 && length <= lengths[i]*1.35;
   }));
   Object.assign(diagnostics,{startFrame,endFrame,samples:run.length,validFrames:rows.length});
   if (!timing || rows.length<10 || rows.length/run.length<.8) {
