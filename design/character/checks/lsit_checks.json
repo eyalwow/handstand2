@@ -1,0 +1,30 @@
+{
+ "0.000": {
+  "elbow_L": 176.4,
+  "knee_L": 94.0,
+  "hand_error_mm_L": 1.4,
+  "elbow_R": 176.4,
+  "knee_R": 94.0,
+  "hand_error_mm_R": 1.4,
+  "body_line_deg": 76.0,
+  "lowest_point_mm": 0.8,
+  "lowest_near_hand_mm": 0.8,
+  "lowest_near_foot_mm": 118.1,
+  "mass_over_support": true,
+  "com_y_mm": -49
+ },
+ "1.000": {
+  "elbow_L": 176.4,
+  "knee_L": 180.0,
+  "hand_error_mm_L": 1.4,
+  "elbow_R": 176.4,
+  "knee_R": 180.0,
+  "hand_error_mm_R": 1.4,
+  "body_line_deg": 80.5,
+  "lowest_point_mm": 0.8,
+  "lowest_near_hand_mm": 0.8,
+  "lowest_near_foot_mm": 94.8,
+  "mass_over_support": true,
+  "com_y_mm": -98
+ }
+}

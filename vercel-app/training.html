@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070907"><title>אימונים ותרגילים | MOVALYT</title><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="stylesheet" href="training.css"><script type="module" src="training-ui.js"></script><link rel="stylesheet" href="./fitness.css"><link rel="stylesheet" href="./product.css"></head>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070907"><title>אימונים ותרגילים | MOVALYT</title><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="stylesheet" href="training.css"><script type="module" src="training-ui.js"></script><link rel="stylesheet" href="./fitness.css"><link rel="stylesheet" href="./product.css"><link rel="stylesheet" href="./line.css"><link rel="stylesheet" href="./hub.css"><script type="module" src="./library-chips.js"></script></head>
 <body class="training-page"><a class="skip-link" href="#training-main">דילוג לתוכן</a><main class="shell" id="training-main" tabindex="-1"><header class="header"><a class="brand" href="./" aria-label="MOVALYT — חזרה לניתוח"><img class="brand-mark" src="./assets/brand/movalyt-mark.svg" width="28" height="28" alt=""><span class="brand-copy"><b>MOVALYT</b><small>מרחב התרגול שלך</small></span></a></header>
 <section class="training-launch panel" aria-labelledby="training-launch-title">
 <h1 id="training-launch-title">אימונים</h1>
 <p id="launch-workout-description">התוכנית שלך מוכנה במכשיר הזה.</p>
 <a id="start-workout" class="start-workout" href="workout.html">התחלת אימון</a>
 </section>
-<nav class="training-shortcuts" aria-label="מסכי אימון"><a href="#plan">תוכנית</a><a href="#custom-workout">אימון אישי</a><a href="#progress-title">התקדמות</a><a id="nav-library" href="#library">תרגילים</a></nav>
+<nav class="training-shortcuts" aria-label="מסכי אימון"><a href="#plan">תוכנית</a><a href="./plans.html">הלוח שלי</a><a href="#custom-workout">אימון אישי</a><a href="#progress-title">התקדמות</a><a id="nav-library" href="#library">תרגילים</a></nav>
 <section id="plan" class="panel" aria-labelledby="plan-title"><div class="section-title"><div><h2 id="plan-title">התוכנית שלי</h2></div><span class="pill">3 אימונים לבחירה</span></div><div class="selectors"><label>המטרה שלי<select id="goal"></select></label><label>הרמה שלי<select id="level"></select></label></div><p class="guidance">בחרו עד שלושה אימונים בשבוע והשאירו לפחות יום מנוחה בין אימוני כוח. התחילו כל אימון בחמש דקות של חימום קל, התקדמו בהדרגה ועצרו אם מופיע כאב.</p><div id="day-tabs" class="days" role="group" aria-label="בחירת אימון"></div><div class="workout-heading"><div><h3 id="workout-title"></h3><p id="workout-focus"></p></div><span>סמנו מה ביצעתם</span></div><div id="exercises" class="exercises"></div><div class="actions"><button id="save" type="button">שמירת האימון</button><p id="save-status" role="status" aria-live="polite"></p></div></section>
 <section id="custom-workout" class="panel custom-workout" aria-labelledby="custom-workout-title">
   <h2 id="custom-workout-title" tabindex="-1">אימון אישי</h2>
@@ -48,8 +48,9 @@
 </dialog>
 <nav class="app-nav" aria-label="ניווט באפליקציה">
  <a href="./#home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>בית</span></a>
+ <a id="nav-training" aria-current="page" href="./training.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"/></svg><span>אימונים</span></a>
  <a href="./#catalog"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span>ניתוח</span></a>
- <a id="nav-training" href="./training.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"/></svg><span>אימונים</span></a>
- <a href="./#history"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 0 5m8-8v5l3 2"/></svg><span>היסטוריה</span></a>
+ <a href="./skills.html"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><path d="m6.5 17.5 4-4m3-3 4-4"/></svg><span>סקילים</span></a>
+ <a href="./progress.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-5m7 5V9m7 11V3"/></svg><span>התקדמות</span></a>
 </nav>
 <script type="module" src="./fitness-ui.js"></script></body></html>

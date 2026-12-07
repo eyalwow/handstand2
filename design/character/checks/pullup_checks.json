@@ -1,0 +1,22 @@
+{
+ "0.000": {
+  "elbow_L": 174.2,
+  "knee_L": 175.0,
+  "hand_error_mm_L": 0.0,
+  "elbow_R": 174.2,
+  "knee_R": 175.0,
+  "hand_error_mm_R": 0.0,
+  "body_line_deg": 176.6,
+  "chin_above_bar_mm": -508
+ },
+ "1.000": {
+  "elbow_L": 44.6,
+  "knee_L": 156.0,
+  "hand_error_mm_L": 0.0,
+  "elbow_R": 44.6,
+  "knee_R": 156.0,
+  "hand_error_mm_R": 0.0,
+  "body_line_deg": 168.7,
+  "chin_above_bar_mm": 30
+ }
+}

@@ -1,0 +1,30 @@
+/* MOVALYT "The Line": presentation only, loaded last. No measurement, storage or navigation logic. */
+:root{--fit-bg:#0b0e0d;--fit-panel:#141917;--fit-raised:#1b221f;--fit-line:#2a342f;--fit-ink:#f4f7f2;--fit-muted:#a3b0a8;--line-accent-ink:#0e1408;--line-card:24px}
+
+/* headings: heavier and tighter, so the screen has one clear first read */
+body :where(h1){font-weight:800;letter-spacing:-.015em;line-height:1.1}
+body :where(h2){font-weight:800;letter-spacing:-.01em;line-height:1.2}
+:where(time,.stat strong,.stats strong){font-variant-numeric:tabular-nums}
+
+/* primary action */
+body :is(.primary,.start-workout){min-height:54px;border-radius:16px;font-weight:800;color:var(--line-accent-ink)}
+
+/* surfaces: filled cards, no outlines or side stripes */
+body[data-screen=home] #homeView .home-hero{border:0;border-radius:var(--line-card);background:var(--fit-panel);padding:20px 18px}
+body.training-page .training-launch.panel{background:var(--fit-panel);border-radius:var(--line-card);padding:20px 18px;margin-block-end:16px}
+body.training-page .stats .stat{border:0;border-radius:16px;background:var(--fit-panel)}
+body.training-page .library-card{border-color:transparent;border-radius:20px;background:var(--fit-panel)}
+body[data-screen=catalog] #catalogGrid .library-card{border-radius:20px;background:var(--fit-panel)}
+
+/* the line: one lime stroke marks where you are */
+body[data-screen][data-screen] .app-nav a,body.training-page .app-nav a{position:relative}
+body[data-screen][data-screen] .app-nav a[aria-current=page],body.training-page .app-nav a[aria-current=page]{color:var(--fit-ink);font-weight:800}
+body[data-screen][data-screen] .app-nav a[aria-current=page]::before,body.training-page .app-nav a[aria-current=page]::before{content:"";position:absolute;inset-block-start:0;inset-inline:22%;height:3px;border-radius:999px;background:var(--fit-lime)}
+body[data-screen][data-screen] .app-nav a[aria-current=page] svg,body.training-page .app-nav a[aria-current=page] svg{color:var(--fit-lime)}
+
+/* section switcher on the training page */
+body.training-page .days button{border-radius:12px;min-height:48px}
+
+@media (forced-colors:active){
+  body[data-screen][data-screen] .app-nav a[aria-current=page]::before,body.training-page .app-nav a[aria-current=page]::before{background:CanvasText}
+}

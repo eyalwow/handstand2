@@ -1,0 +1,12 @@
+Six images are attached.
+Image 1: CHARACTER sheet (front, side, back, head). This is the only identity.
+Image 2: the same character already holding a full planche; use it for material, light and background.
+Images 3-6: POSE references, plain 3D mannequins: 3 tuck planche, 4 straddle planche seen from above and front-side, 5 handstand, 6 front lever hanging under a bar.
+
+Use only the built-in image_gen tool (no CLI fallback, no API key). Make four images, one call each, landscape 3:2, in the order 3, 4, 5, 6. Pass image 1, image 2 and the matching pose image.
+
+Identity must be identical in all four: same face, same swept-back dark hair, same light grey skin, same muscle shapes, same plain black shorts, same two black wristbands, same dark charcoal background with soft green rim light. No coloured muscle highlighting, no text, no logo, no scars.
+
+Pose is a strict repaint over the pose image: same silhouette, same pixel positions of head, shoulders, elbows, wrists, hands, hips, knees, ankles and toes, same joint angles, same body proportions, same camera and framing. Do not move the figure up, down or sideways. Do not change the grip: in the front lever both hands wrap over the bar with thumbs underneath, and the bar stays exactly where it is. Do not "improve" the technique.
+
+Reply with one line per image.

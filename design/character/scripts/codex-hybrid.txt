@@ -1,0 +1,8 @@
+Two images are attached. Image 1 is the POSE reference: a plain 3D mannequin holding a full planche. Image 2 is the CHARACTER AND STYLE reference. Use only the built-in image_gen tool (no CLI fallback, no API key). Generate two separate images, one call each, landscape 3:2, passing both attached images.
+
+Critical for both: reproduce the pose geometry of image 1 exactly, as a repaint over it. Same silhouette and same positions in the frame for head, shoulders, hips, feet and hands. The arms are strongly slanted (about 45 degrees from vertical): the hands stay back under the waist area, far behind the shoulders. Do NOT move the hands forward under the shoulders. Hands flat on the floor with fingers turned out to the side. Nothing else touches the floor. No text, no logo.
+
+IMAGE A: the character and style of image 2 (matte off-white sculpted athlete, black shorts, soft lime on front deltoids and abdominals, dark charcoal background).
+IMAGE B: photorealistic athlete, natural skin, short dark hair, black shorts, dark charcoal studio background, soft key light and thin cool rim light.
+
+Do nothing else. Reply with one line per image on how closely the pose matches image 1.

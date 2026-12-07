@@ -1,0 +1,20 @@
+Three images are attached.
+Image 1: character sheet of design A (premium clean 3D animated-film finish, swept-back dark hair).
+Image 2: character sheet of design B (sharp illustrated style with crisp muscle definition).
+Image 3: POSE reference, a plain 3D mannequin holding a full planche; the only source of pose and camera.
+
+Use only the built-in image_gen tool (no CLI fallback, no API key). Create the ORIGINAL mascot of the fitness app MOVALYT by merging them:
+- the clean, high quality 3D finish and smooth lighting of A;
+- the crisp muscle definition and sharp illustrated shape language of B;
+- adult male athlete, athletic realistic proportions, anatomically correct muscles, not bulky;
+- NO scars, no freckles, no face marks, NO coloured muscle highlighting;
+- light cool-grey skin, plain black training shorts, two black wristbands, bare feet;
+- one memorable, simple hair silhouette that reads at thumbnail size and is the same from every angle;
+- dark charcoal background, soft green rim light; no text, no logo.
+
+Make four images, one call each, landscape 3:2:
+ 1) V1 turnaround sheet: front, side, back, head close-up. (hair: short swept-up quiff with tight faded sides)
+ 2) V2 turnaround sheet, same recipe but a different face and a textured forward-swept crop with one distinct front tuft.
+ 3) V1 planche: repaint image 3 with V1. Same silhouette, same pixel positions of every joint, same proportions and framing.
+ 4) V2 planche: same rule with V2.
+Reply with one line per image.

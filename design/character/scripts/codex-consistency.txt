@@ -1,0 +1,7 @@
+The attached image is the character and visual style reference. Use only the built-in image_gen tool (no CLI fallback, no API key). Generate three separate images, one image_gen call each, passing the attached image as the reference every time, landscape 3:2. Keep exactly the same athlete (same head, body proportions, matte off-white material, black shorts), the same dark charcoal background, lighting and strict side-view camera. Only the pose and the highlighted muscles change; highlight the main working muscles in the same soft lime. No text, no logo, no watermark. Do not do anything else. Reply with one line per image describing visible defects.
+
+IMAGE A, front lever: the athlete hangs under a single plain horizontal pull-up bar, body horizontal and completely straight, face and chest toward the ceiling, arms completely straight, overhand grip with thumbs around the bar, legs together, toes pointed. Highlight lats and abdominals.
+
+IMAGE B, tuck planche: only both hands flat on the floor, arms completely locked, shoulders clearly in front of the wrists, upper back rounded with shoulder blades spread, knees pulled tightly toward the chest, shins and feet off the floor, hips about shoulder height. Highlight front deltoids and abdominals.
+
+IMAGE C, chest-to-wall handstand: hands flat on the floor a little away from a plain wall, arms locked, shoulders fully open and pushed up, ears between the arms, body in one straight vertical line, abdomen facing the wall, only the toes lightly touching the wall. Highlight shoulders and abdominals.

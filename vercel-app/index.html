@@ -33,6 +33,8 @@
     <link rel="stylesheet" href="./analysis-experience.css" />
     <link rel="stylesheet" href="./fitness.css" />
     <link rel="stylesheet" href="./product.css" />
+    <link rel="stylesheet" href="./line.css" />
+    <link rel="stylesheet" href="./hub.css" />
   </head>
   <body>
     <svg
@@ -259,9 +261,7 @@
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                 <use href="#i-check"></use></svg
               ><span
-                >ניתוח עמידת ידיים זמין כבר עכשיו.<small
-                  >שאר התרגילים הם תחומי עניין לעתיד.</small
-                ></span
+                >ניתוח עמידת ידיים זמין כבר עכשיו.<small>פלאנץ׳ ופרונט לבר נמדדים באופן ניסיוני, ללא ציון.</small></span
               >
             </div>
           </div>
@@ -872,22 +872,13 @@
       <button type="button" id="closeHistoryReport" class="icon-button" aria-label="סגירת סיכום המדידה">×</button>
       <h2 id="historyReportTitle" tabindex="-1">סיכום מדידה שמורה</h2><div id="historyReportBody"></div>
     </dialog>
-    <nav aria-label="ניווט באפליקציה" class="app-nav">
-      <a aria-current="page" href="#home" id="navHome"
-        ><svg aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"></path></svg
-        ><span>בית</span></a
-      ><a href="#catalog" id="navAnalyze"
-        ><svg aria-hidden="true" viewBox="0 0 24 24">
-          <rect height="14" rx="3" width="18" x="3" y="5"></rect>
-          <path d="m10 9 5 3-5 3z"></path></svg
-        ><span>ניתוח</span></a
-      ><a href="./training.html" id="navTraining"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"></path></svg><span>אימונים</span></a><a href="#history" id="navHistory"
-        ><svg aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M4 4v6h6M4 10a8 8 0 1 1 0 5m8-8v5l3 2"></path></svg
-        ><span>היסטוריה</span></a
-      >
-    </nav>
+    <nav class="app-nav" aria-label="ניווט באפליקציה">
+ <a id="navHome" aria-current="page" href="#home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>בית</span></a>
+ <a id="navTraining" href="./training.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"/></svg><span>אימונים</span></a>
+ <a id="navAnalyze" href="#catalog"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span>ניתוח</span></a>
+ <a href="./skills.html"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><path d="m6.5 17.5 4-4m3-3 4-4"/></svg><span>סקילים</span></a>
+ <a id="navHistory" href="./progress.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-5m7 5V9m7 11V3"/></svg><span>התקדמות</span></a>
+</nav>
     <noscript><p>כדי לנתח סרטון יש להפעיל JavaScript בדפדפן.</p></noscript>
     <script type="module" src="./handstand-engine.js"></script>
     <script type="module" src="./home-ui.js"></script>
@@ -895,5 +886,8 @@
     <script type="module" src="./variation-history-ui.js"></script>
     <script type="module" src="./dashboard-ui.js"></script>
     <script type="module" src="./attempt-comparison.js"></script>
+    <script type="module" src="./home-hub.js"></script>
+    <script type="module" src="./plan-setup.js"></script>
+    <script type="module" src="./report-style.js"></script>
   </body>
 </html>

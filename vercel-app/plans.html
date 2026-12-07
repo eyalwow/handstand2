@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e0d"><title>התוכנית שלי | MOVALYT</title>
+<link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="stylesheet" href="./training.css"><link rel="stylesheet" href="./fitness.css"><link rel="stylesheet" href="./product.css"><link rel="stylesheet" href="./line.css"><link rel="stylesheet" href="./hub.css">
+<script type="module" src="./plans-ui.js"></script></head>
+<body class="training-page hub-page"><a class="skip-link" href="#hub-main">דילוג לתוכן</a>
+<main class="shell hub" id="hub-main" tabindex="-1">
+<header class="header"><a class="brand" href="./" aria-label="MOVALYT — דף הבית"><img class="brand-mark" src="./assets/brand/movalyt-mark.svg" width="28" height="28" alt=""><span class="brand-copy"><b>MOVALYT</b></span></a></header>
+<h1>התוכנית שלי</h1>
+<p class="muted">תוכניות משלכם ולוח שבועי. נשמר במכשיר הזה בלבד.</p>
+<p id="plans-status" role="status" class="hub-status"></p>
+<a id="resume-link" class="secondary resume-link" href="./workout.html" hidden>חזרה לאימון שבאמצע</a>
+<section class="hub-card" aria-labelledby="week-heading"><h2 id="week-heading">הלוח השבועי</h2><p id="week-summary" class="muted"></p><div id="week-editor" class="week-editor"></div></section>
+<section aria-labelledby="routines-heading"><h2 id="routines-heading">תוכניות שמורות</h2>
+<div class="step-actions"><button id="new-routine" type="button" class="primary">תוכנית חדשה</button><button id="from-draft" type="button" class="secondary" hidden>מהאימון האישי</button></div>
+<ul id="routine-list" class="routine-list"></ul></section>
+<section id="editor" class="hub-card" aria-labelledby="editor-heading" hidden><h2 id="editor-heading">עריכת תוכנית</h2>
+<form id="routine-form" novalidate>
+<label class="stack">שם התוכנית<input id="routine-name" type="text" maxlength="48" autocomplete="off"></label>
+<ol id="routine-items" class="routine-items-list"></ol>
+<label class="stack">חיפוש תרגיל<input id="exercise-search" type="search" placeholder="שם תרגיל או ציוד" autocomplete="off"></label>
+<label class="stack">תרגיל להוספה<select id="exercise-pick"></select></label>
+<button id="add-exercise" type="button" class="secondary">הוספת התרגיל</button>
+<p id="editor-status" role="status" class="muted"></p>
+<div class="step-actions"><button type="submit" class="primary">שמירה</button><button id="cancel-routine" type="button" class="secondary">ביטול</button></div>
+</form></section>
+<noscript><p class="panel">כדי לראות את המסך צריך להפעיל JavaScript בדפדפן.</p></noscript>
+</main>
+<nav class="app-nav" aria-label="ניווט באפליקציה">
+ <a href="./#home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>בית</span></a>
+ <a aria-current="page" href="./training.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"/></svg><span>אימונים</span></a>
+ <a href="./#catalog"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span>ניתוח</span></a>
+ <a href="./skills.html"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><path d="m6.5 17.5 4-4m3-3 4-4"/></svg><span>סקילים</span></a>
+ <a href="./progress.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-5m7 5V9m7 11V3"/></svg><span>התקדמות</span></a>
+</nav>
+<script type="module" src="./fitness-ui.js"></script></body></html>

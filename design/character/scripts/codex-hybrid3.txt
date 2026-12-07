@@ -1,0 +1,17 @@
+Four images are attached.
+Image 1: POSE reference, a plain 3D mannequin holding a TUCK PLANCHE.
+Image 2: POSE reference, a plain 3D mannequin holding a STRADDLE PLANCHE.
+Image 3: POSE reference, a plain 3D mannequin holding a freestanding HANDSTAND.
+Image 4: CHARACTER AND STYLE reference (matte off-white sculpted athlete, black shorts, soft lime highlight on working muscles, dark charcoal background).
+
+Use only the built-in image_gen tool (no CLI fallback, no API key). Generate three separate images, one call each, landscape 3:2. For each call pass the matching pose image and image 4. Order: tuck, straddle, handstand.
+
+Critical: reproduce the pose geometry of the pose image exactly, as a repaint over it. Same silhouette and same positions in the frame for head, shoulders, hips, knees, feet and hands. Same joint angles. Do not "improve" or change the pose. Only the surface, anatomy detail and lighting come from image 4: same character, same material, same shorts, same background, same lighting.
+
+Tuck planche: arms straight and slanted, knees pulled in toward the chest, shins and feet off the floor behind, only the hands touch the floor.
+Straddle planche: arms straight and strongly slanted (about 40 degrees from vertical), the hands stay far behind the shoulders, both legs straight and spread apart, body horizontal, only the hands touch the floor.
+Handstand: one straight vertical line, arms straight, no wall, only the hands touch the floor.
+
+Each figure has two arms, two legs, five fingers per hand. No text, no logo, no extra objects.
+
+Do nothing else. Reply with one line per image on how closely the pose matches its reference.

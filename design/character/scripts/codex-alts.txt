@@ -1,0 +1,16 @@
+Two images are attached.
+Image 1: a mood board for our app mascot. Use it ONLY as inspiration for design language (stylised premium athlete, light grey skin, dark hair, black shorts, black wristbands, dark charcoal studio, soft green rim light). Do NOT copy any pose, hand grip or joint angle from it.
+Image 2: the POSE reference, a plain 3D mannequin holding a full planche. This is the only source of pose, proportions and camera.
+
+Use only the built-in image_gen tool (no CLI fallback, no API key). Make six images, one call each, landscape 3:2.
+
+Design three ORIGINAL character alternatives. All are adult male athletes, clearly illustrated and stylised (not photorealistic, not a generic mannequin), with defined and anatomically correct muscles, NO coloured muscle highlighting anywhere, no text, no logo.
+ALT A: premium animated-film 3D look, swept-back dark hair, strong recognisable face, soft smooth shading.
+ALT B: premium editorial illustration, crisp shape-based shading with clean edges, short textured crop, sharper graphic silhouette.
+ALT C: matte collectible-figure sculpt, slightly heroic stylisation, dark undercut hair tied small at the back, calm face.
+
+For each alternative make TWO images:
+ 1) turnaround sheet: the same character standing, front, side, back and a head close-up, in one row.
+ 2) planche: repaint image 2 with that character. Pass image 2 and the sheet you just made. Keep the pose geometry of image 2 exactly: same silhouette, same pixel positions of head, shoulders, elbows, wrists, hips, knees, ankles and toes, same arm slant (about 45 degrees, hands far behind the shoulders), same hand placement with fingers turned out, same body proportions, same framing. Change only surface, face, hair, clothing and light.
+
+Order: A sheet, A planche, B sheet, B planche, C sheet, C planche. Reply with one line per image.
