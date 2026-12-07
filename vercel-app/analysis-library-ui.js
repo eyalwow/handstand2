@@ -38,7 +38,7 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
     const button=node('button',null,'library-card');button.type='button';button.dataset.exercise=x.id;
     button.append(variation?analysisMediaFigure(x.id):catalogArtwork(x.id));
     const content=node('span',null,'library-card-content');
-    content.append(node('span',x.difficulty,'library-difficulty'),node('strong',variation?x.variationLabel:x.name),node('span',exerciseEnglish(x),'library-english'),...(!variation?[node('span',analysisAvailability(x.id).status==='unavailable'?'הדרכת תרגיל':x.experimental||x.id==='front-lever'?'חלון החזקה אפשרי':x.measurement,'library-measurement')]:[]),node('span',analysisAvailability(x.id).status==='experimental'?'ניסיוני · ללא ציון':availabilityLabel(x),'library-status'));
+    content.append(node('span',x.difficulty,'library-difficulty'),node('strong',variation?x.variationLabel:x.name),node('span',exerciseEnglish(x),'library-english'),...(!variation?[node('span',analysisAvailability(x.id).status==='unavailable'?'הדרכת תרגיל':analysisAvailability(x.id).status==='experimental'?'חלון החזקה אפשרי':x.measurement,'library-measurement')]:[]),node('span',analysisAvailability(x.id).status==='experimental'?'ניסיוני · ללא ציון':availabilityLabel(x),'library-status'));
     if(variation){button.setAttribute('aria-pressed',String(x.id===selected));button.onclick=()=>{if(choose(x.id)){renderVariations();$('variationGrid').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});}};}
     else {content.append(node('span',variationsFor(x.id).length?'בחירת וריאציה ←':'הנחיות ופרטים ←','library-action'));button.onclick=()=>open(x);}
     const availability=analysisAvailability(x.id);button.dataset.availability=availability.status;
@@ -106,7 +106,7 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
     $('guideCriteria').replaceChildren(...x.criteria.map(text=>node('li',text)));
     $('guideLimit').textContent=x.id==='handstand'?'זמן ההחזקה ומדד הטכניקה מוצגים בנפרד. הניתוח מבוסס על היטל דו־ממדי ותלוי באיכות המעקב; המדד אינו ציון מאמן מכויל.':x.experimental?'בדיקה ניסיונית בלבד. מנח הווריאציה, האחיזה והיעדר תמיכה אינם מאומתים אוטומטית. אין ציון טכניקה.':'התרגיל זמין לתרגול לפי ההנחיות. ניתוח וידאו עדיין אינו זמין.';
     $('guideLimitDetail').hidden=true;
-    if(x.experimental)$('guideLimit').textContent='בדיקה ניסיונית, ללא ציון. הווריאציה, האחיזה והיעדר תמיכה אינם מאומתים אוטומטית.';
+    if(x.experimental)$('guideLimit').textContent='בדיקה ניסיונית ללא ציון. אפשר להשוות את מנח הרגליים לבחירה לפי היטל הצילום. אחיזה, מגע וסיוע דורשים סקירת וידאו.';
     const button=$('guideAnalyze');button.disabled=!config;button.textContent=config?'להעלאת סרטון':'ניתוח עדיין לא זמין';
     $('guideHistory').textContent='היסטוריית הבחירה הזו';
     if(x.experimental){try{const h=readVariationHistory(localStorage,x.id);$('guideHistory').textContent=h.length?`${h.length} מדידות ניסיוניות בווריאציה זו. המדידה האחרונה: ${h[0].hold.seconds.toFixed(1)} שנ׳ — חלון אפשרי, ללא ציון.`:'אין עדיין מדידות לווריאציה זו.';}catch{$('guideHistory').textContent='קריאת ההיסטוריה אינה זמינה. הנתונים לא שונו.';}}

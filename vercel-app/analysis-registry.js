@@ -5,8 +5,8 @@ export const ANALYSIS_ENGINES = Object.freeze({
     module: "./handstand-engine.js",
     metrics: HANDSTAND_METRICS,
   }),
-  'front-lever-observation-v1': Object.freeze({
-    familyId:'front-lever', module:'./front-lever-analysis.js', metrics:[], experimental:true,
+  'horizontal-hold-v1': Object.freeze({
+    module:'./horizontal-hold-analysis.js', metrics:[], experimental:true,
   }),
 });
 export function analysisFor(exerciseId, {allowExperimental=false}={}) {
@@ -17,7 +17,7 @@ export function analysisFor(exerciseId, {allowExperimental=false}={}) {
 }
 
 // Family display and filtering derive from the same registered, runnable options.
-// This never makes a family itself dispatchable or enables additional variants.
+// A family entry opens the variant picker and is not directly dispatchable.
 export const variationsFor = id => ANALYSIS_CATALOG.filter(x => x.familyId === id && x.variation && x.id !== id);
 export function analysisAvailability(id) {
   const options = [exerciseById(id), ...variationsFor(id)].filter(Boolean);

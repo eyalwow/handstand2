@@ -27,7 +27,7 @@ test("client has no key input, raw video upload to AI, or Gemini key",()=>{
  assert.doesNotMatch(bridge,/fetch\(/);
  assert.match(html,/showCoachFeedback\(res,(?:ent|null)\)/);
  assert.match(html,/טכניקה בלבד/);
- assert.match(html,/scanVideoFrames\(/);
+ assert.match(html,/scanHandstandFrames\(/);
  assert.match(html,/new PoseRuntime\(/);
  assert.match(html,/id="cancelAnalysis"/);
  assert.match(html,/לא נשמרה ולא הוצגה תוצאה/);

@@ -23,15 +23,19 @@ test('Planche and Front Lever define six progressions with assistance inside eac
    const plain=exerciseById(`${family}-${base}`),band=exerciseById(`${family}-${base}-band`);
    assert.equal(band.familyId,family);assert.equal(band.assistance,'band');assert.equal(plain.baseVariation,band.baseVariation);
    assert.notEqual(plain.historyId,band.historyId);assert.ok(plain.definition&&band.criteria.length&&band.filming.includes('עיגון'));
-   assert.equal(analysisFor(band.id,{allowExperimental:true}),null);
+   assert.equal(analysisFor(band.id,{allowExperimental:true})?.module,'./horizontal-hold-analysis.js');
   }
  }
  assert.equal(variationsFor('l-sit').length,3);assert.equal(variationsFor('handstand').length,0);assert.equal(variationsFor('pull-up').length,0);
 });
-test('new variants cannot silently dispatch to Handstand or unverified Front Lever',()=>{
+test('only Handstand and explicit Planche and Front Lever variants dispatch video analysis',()=>{
  const runnable=ANALYSIS_CATALOG.filter(x=>analysisFor(x.id,{allowExperimental:true}));
- assert.deepEqual(runnable.map(x=>x.id).sort(),['handstand',...['tuck','advanced-tuck','one-leg','straddle','full'].map(x=>'front-lever-'+x)].sort());
- assert.equal(analysisFor('front-lever-super-advanced-tuck',{allowExperimental:true}),null);
+ const variants=[...variationsFor('front-lever'),...variationsFor('planche')];
+ assert.deepEqual(runnable.map(x=>x.id).sort(),['handstand',...variants.map(x=>x.id)].sort());
+ for(const variant of variants){
+  assert.equal(analysisFor(variant.id),null);
+  assert.equal(analysisFor(variant.id,{allowExperimental:true})?.experimental,true);
+ }
 });
 test('selection restores supported and future choices without touching histories; corrupt and future data remain intact',()=>{
  const storage=memory();storage.setItem('handstand-lab-analyses-v1','legacy');storage.setItem('movalyt-variation-observations-v1','observations');
@@ -72,7 +76,7 @@ test('measurement, scoring, sampling, runtime and Coach source match the approve
  // PR #34 snapshot with the real-video sampler, timing and eligibility changes pinned below.
  // Scoring policy, temporal detection, runtime and Coach retain their original pins.
  const baseline={
-  "handstand-engine.js": "9064efe4fd750cea69d0ccae9fb0d6a1ff78bab8f86abec7e5d59fd216c4b2b6",
+  "handstand-engine.js": "46f1044ef511782870ce8fe02895a0bc3e7a652fd5a434a7b34b6c6a9c4aaa9e",
   "handstand-measurement.js": "1f66c8a7dff8cfbb9f5a639b8ac7091d576aaf170dd5bad1a5d6e3e5edda02b0",
   "handstand-temporal.js": "2ae69acac4123c0e6533401148776f783475616c33003f19dd1afbced6dd09c2",
   "handstand-score-policy.js": "14fffc29cd6207ce9146f4b309e72ad948d78fb7c905806b6339742988c7e499",
@@ -93,8 +97,8 @@ test('measurement, scoring, sampling, runtime and Coach source match the approve
 test('family availability and supported filter resolve only actually registered analysis options',async()=>{
  const {analysisAvailability,analysisAvailabilityLabel}=await import('../vercel-app/analysis-registry.js');
  assert.deepEqual(analysisAvailability('handstand'),{status:'active',count:1,hasVariations:false});
- assert.deepEqual(analysisAvailability('front-lever'),{status:'experimental',count:5,hasVariations:true});
- assert.match(analysisAvailabilityLabel('front-lever'),/ניסיוני.*5 וריאציות.*ללא ציון/);
+ assert.deepEqual(analysisAvailability('front-lever'),{status:'experimental',count:12,hasVariations:true});
+ assert.match(analysisAvailabilityLabel('front-lever'),/ניסיוני.*12 וריאציות.*ללא ציון/);
  assert.equal(analysisFor('front-lever',{allowExperimental:true}),null);
  for(const x of ANALYSIS_CATALOG){
   const options=[x,...variationsFor(x.id)].filter(v=>analysisFor(v.id,{allowExperimental:true}));
@@ -103,7 +107,8 @@ test('family availability and supported filter resolve only actually registered 
   assert.equal(availability.count,options.length,x.id);
  }
  assert.deepEqual(analysisAvailability('unknown'),{status:'unavailable',count:0,hasVariations:false});
- for(const id of ['planche','front-lever-full-band','front-lever-super-advanced-tuck'])assert.equal(analysisAvailability(id).status,'unavailable');
+ assert.deepEqual(analysisAvailability('planche'),{status:'experimental',count:13,hasVariations:true});
+ for(const id of ['l-sit','pull-up'])assert.equal(analysisAvailability(id).status,'unavailable');
 });
 test('Hebrew exercise terminology stays consistent while every original exercise/history identity is preserved',()=>{
  const names={'front-lever':'פרונט לבר','back-lever':'בק לבר',planche:'פלאנץ׳'};
@@ -140,7 +145,7 @@ test('Planche Lean is a unique unassisted Planche choice with grounded feet and 
  assert.equal(variationsFor('planche').filter(x=>x.id===lean.id).length,1);
  assert.equal(lean.english,'Planche Lean');assert.equal(lean.assistance,'none');
  assert.ok(lean.criteria.some(x=>x.includes('הרגליים נשארות על הרצפה')));
- assert.equal(analysisFor(lean.id,{allowExperimental:true}),null);
+ assert.equal(analysisFor(lean.id,{allowExperimental:true})?.experimental,true);
  assert.equal(approvedMedia(ANALYSIS_MEDIA[lean.id]).image,'./assets/anatomy/planche-lean.webp');
  assert.equal(approvedMedia(ANALYSIS_MEDIA.handstand).image,'./assets/anatomy/handstand-corrected.webp');
  const storage=memory();saveLibrarySelection(storage,lean.id);

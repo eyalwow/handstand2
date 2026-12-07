@@ -2,7 +2,7 @@
 import { athleteHistory } from "./analysis-history.js";
 import { holdBoundaryNote } from "./handstand-insights-ui.js";
 import { presentationArtwork as analysisMediaFigure } from "./presentation-artwork.js";
-import { renderFrontLever } from "./front-lever-ui.js";
+import { renderHoldObservation } from "./front-lever-ui.js";
 const dialog = document.getElementById("historyReportDialog"),
   body = document.getElementById("historyReportBody");
 const paragraph = (text) => {
@@ -61,7 +61,7 @@ document.addEventListener("click", (event) => {
       paragraph(new Date(entry.date).toLocaleString("he-IL"));
       const host = document.createElement("section");
       body.append(host);
-      renderFrontLever({ ...entry, status: "observed", score: null }, host);
+      renderHoldObservation({ ...entry, status: "observed", score: null }, host);
       paragraph(
         "מדידה ניסיונית שנשמרה במכשיר. סרטון המקור אינו נשמר; אין כאן ציון ביצוע.",
       );

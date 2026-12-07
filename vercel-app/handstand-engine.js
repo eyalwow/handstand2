@@ -7,15 +7,15 @@ import {analysisUI} from "./movalyt-ui.js";
 import {overallHandstandScore,observedEntryWindow,observedExerciseWindow} from "./handstand-summary.js";
 import {setupCoach,resetCoachFeedback,showCoachFeedback} from "./ai-feedback.js";
 import {reportAnalysisTiming} from "./analysis-performance.js";
-import {PoseRuntime,analysisTimeoutMs,sampleTimes,loadVideo,seekVideoFrame,scanVideoFrames} from "./analysis-pipeline.js";
+import {PoseRuntime,analysisTimeoutMs,sampleTimes,loadVideo,seekVideoFrame} from "./analysis-pipeline.js";
 import {selectedExerciseId} from './analysis-selection.js';
 import {measureHandstand,HANDSTAND_MEASUREMENT_VERSION} from './handstand-measurement.js';
 import {connectsObservedInversion} from "./handstand-entry.js";
 import {extractTemporalSamples,TEMPORAL_POLICY} from "./handstand-temporal.js";
 import {HANDSTAND_METRICS} from "./analysis-catalog.js";
 import {scanHandstandFrames} from './handstand-sampling.js';
-import {analyzeFrontLever} from './front-lever-analysis.js';
-import {renderFrontLever,persistFrontLever} from './front-lever-ui.js';
+import {analyzeHorizontalHold} from './horizontal-hold-analysis.js';
+import {renderHoldObservation,persistHoldObservation} from './front-lever-ui.js';
 const $=id=>document.getElementById(id);
 setupCoach();
 let stopReplay=()=>{};
@@ -112,25 +112,28 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
   const scanOptions={video:v,times,signal:controller.signal,
    capture:async timestamp=>{cx.drawImage(v,0,0,cvs.width,cvs.height);return det(timestamp)},
    onProgress:value=>{analysisUI.progress(value);pg.value=value;st.textContent="מנתח את הסרטון... "+Math.round(value*100)+"%"}};
-  const sampled=exerciseId==='handstand'?await scanHandstandFrames(scanOptions):await scanVideoFrames(scanOptions);
+  const sampled=await scanHandstandFrames(scanOptions);
   fr=sampled.frames;sampledTimes=sampled.timestamps;
   timing.scanMs=performance.now()-samplingStarted;timing.poseMs=poseMs;timing.poseRoundTripMs=poseRoundTripMs;timing.workerOverheadMs=Math.max(0,poseRoundTripMs-poseMs);timing.frameExtractionMs=frameExtractionMs;timing.samplingWaitMs=Math.max(0,timing.scanMs-poseRoundTripMs-frameExtractionMs);timing.poseFrames=poseFrames;
   pg.style.display="none";
   if(exerciseId!=='handstand'){
    const started=performance.now(),poseTimes=sampledTimes.map(t=>t.actual);
-   const result=analyzeFrontLever({frames:fr,timestamps:poseTimes,width:w,height:h,exerciseId,sideViewConfirmed});
+   const result=analyzeHorizontalHold({frames:fr,timestamps:poseTimes,width:w,height:h,exerciseId,sideViewConfirmed});
    timing.scoringMs=performance.now()-started;
    if(controller.signal.aborted)throw controller.signal.reason;
-   renderFrontLever(result,$('frontLeverReport'));$('frontLeverReport').hidden=false;
+   renderHoldObservation(result,$('frontLeverReport'));$('frontLeverReport').hidden=false;
    $('holdSec').style.display='none';$('measurementNotice').hidden=true;
    st.textContent='';
    if(fr.some(Boolean)){
-    await replay(fr,v,w,h,K[sideOf(fr)],null,fps,0,null,poseTimes);
+    const representative=result.hold ? result.hold.start+(result.hold.seconds/2) : poseTimes[0];
+    const frameIndex=poseTimes.findIndex(time=>time>=representative);
+    const observedSide=result.metrics?.observedSide==='left'?'L':result.metrics?.observedSide==='right'?'R':sideOf(fr);
+    await replay(fr,v,w,h,K[observedSide],null,fps,Math.max(0,frameIndex),null,poseTimes);
     if(controller.signal.aborted)throw controller.signal.reason;
-    $('replayTrimNotice').textContent='הסרטון המלא · Front Lever ניסיוני, ללא אימות הווריאציה וללא ציון.';
+    $('replayTrimNotice').textContent='הסרטון המלא · מדידה ניסיונית בהיטל הצילום.';
     $('out').style.display='block';timing.outcome='unreliable';
    }else{timing.outcome='no-pose';st.textContent='לא זוהה גוף. נסו צילום צד ברור עם כל הגוף בפריים.';}
-   persistFrontLever(result,$('attemptSave'));
+   persistHoldObservation(result,$('attemptSave'));
    return;
   }
   analysisUI.stage("scoring");timing.stage="scoring";const scoringStarted=performance.now();LAST={fr,fps,v,w,h};

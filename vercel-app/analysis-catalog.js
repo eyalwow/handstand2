@@ -48,7 +48,6 @@ variants.push(...[['tuck','טאק','בסיס'],['one-leg','רגל אחת','בי�
 variants.push({familyId:'planche',variation:'lean',label:'הטיית פלאנץ׳',difficulty:'בינוני',
   definition:'הטיית פלאנץ׳ — Planche Lean: מעמידת פלאנק על ידיים ישרות, הטו את הכתפיים לפנים בהדרגה תוך שמירת גוף ישר ואצבעות הרגליים על הרצפה. חזרו בשליטה ובטווח ללא כאב.',
   assistance:'none',baseVariation:'lean'});
-const experimentalVariants = new Set(['tuck','advanced-tuck','one-leg','straddle','full']);
 const holds = new Set(['handstand','planche','front-lever','back-lever','l-sit','v-sit','human-flag','hollow-body','arch-hold','ring-support']);
 export const measurementFor = id => holds.has(id) ? 'זמן החזקה + טכניקה' : 'חזרות + טכניקה';
 // Training records use their existing Hebrew names as identity. New deterministic
@@ -89,8 +88,8 @@ export const ANALYSIS_CATALOG = Object.freeze([
     ]:criteriaFor(familyId)),
     filming:(familyId==='front-lever'?leverFilming:filming)+(assistance==='band'?' כללו את עיגון הגומייה ואת מגע התמיכה באגן בפריים. כוח הסיוע אינו נמדד.':''),
     artwork:null, status:'coming-soon', validation:'unvalidated',
-    experimental:familyId==='front-lever' && experimentalVariants.has(variation),
-    engineId:familyId==='front-lever' && experimentalVariants.has(variation)?'front-lever-observation-v1':null,
+    experimental:familyId==='front-lever' || familyId==='planche',
+    engineId:familyId==='front-lever' || familyId==='planche'?'horizontal-hold-v1':null,
     historyId:`${familyId}-${variation}`
   })),
   ...EXERCISES.map(item=>Object.freeze({

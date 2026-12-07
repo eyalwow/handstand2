@@ -52,7 +52,7 @@ test('short, moving, gapped, duplicated and nonmonotonic timing cannot be called
  ]){const d=input();mutate(d);assert.equal(analyzeFrontLever(d).status,'insufficient');}
 });
 test('family IDs, unknown variations and future exercises never dispatch a fallback Handstand analysis',()=>{
- for(const id of ['front-lever','front-lever-unknown','planche-full','l-sit-full','__proto__']){
+ for(const id of ['front-lever','front-lever-unknown','planche','l-sit-full','__proto__']){
   assert.equal(analysisFor(id,{allowExperimental:true}),null);
   assert.equal(analyzeFrontLever({...input(),exerciseId:id}).status,'insufficient');
  }
