@@ -10,6 +10,7 @@ Latest presentation work: [fitness upgrade and verification](docs/FITNESS_UPGRAD
 - [Current status and known limits](docs/CURRENT_STATUS.md)
 - [Architecture and product boundaries](docs/ARCHITECTURE.md)
 - [Handstand, Planche and Front Lever video pilot](docs/movalyt-hold-engine-pilot.md)
+- [Paired validation against the local Windows archive](docs/movalyt-windows-validation.md)
 - [Analysis engine and a 30-video validation plan](docs/ANALYSIS_ENGINE.md)
 - [Repository/PR inventory and cleanup decisions](docs/PROJECT_CLEANUP.md)
 - [Instructions for Claude Code](CLAUDE.md)
