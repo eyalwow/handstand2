@@ -86,7 +86,7 @@ export async function buildWeb() {
     await writeFile(resolve(output,page),html);
   }
   await cp(resolve(mobileRoot, 'native-shell.js'), resolve(output, 'native-shell.js'));
-  for (const name of ['training.css','workout.css','app.css', 'mobile-flow.css', 'premium-analysis.css', 'analysis-experience.css', 'fitness.css', 'product.css', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'assets']) {
+  for (const name of ['training.css','workout.css','app.css', 'mobile-flow.css', 'premium-analysis.css', 'analysis-experience.css', 'fitness.css', 'product.css', 'i18n.css', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'assets']) {
     await cp(resolve(sourceRoot, name), resolve(output, name), { recursive: true });
   }
   const vision = resolve(mobileRoot, 'node_modules/@mediapipe/tasks-vision');

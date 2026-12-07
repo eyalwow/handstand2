@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {athleteHistory} from '../vercel-app/analysis-history.js';
-const code=readFileSync(new URL('../vercel-app/home-ui.js',import.meta.url),'utf8').replace('import {athleteHistory} from "./analysis-history.js";','');
+import { t, intl } from '../vercel-app/i18n.js';
+import { exerciseName } from '../vercel-app/exercise-i18n.js';
+import { exerciseById } from '../vercel-app/analysis-catalog.js';
+const code=readFileSync(new URL('../vercel-app/home-ui.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,"");
 function openHistory(raw){
  const nodes={};class Element{constructor(){this.children=[];this.textContent=''}replaceChildren(){this.children=[];this.textContent=''}append(...items){this.children.push(...items)}setAttribute(){}}
  const text=node=>node.textContent+node.children.map(text).join(' ');
  let writes=0;const storage={getItem:key=>key==="handstand-lab-analyses-v1"?raw:null,setItem(){writes++},removeItem(){writes++}};
- runInNewContext(code,{athleteHistory,document:{getElementById:id=>nodes[id]??=(new Element()),createElement:()=>new Element()},localStorage:storage,window:{addEventListener(){}},Intl,Date});
+ runInNewContext(code,{athleteHistory,t,intl,exerciseName,exerciseById,document:{getElementById:id=>nodes[id]??=(new Element()),createElement:()=>new Element()},localStorage:storage,window:{addEventListener(){}},Intl,Date});
  return {recent:text(nodes['home-analysis-history']),history:text(nodes['history-list']),writes};
 }
 test('fresh and corrupt analysis history never seeds or overwrites user storage',()=>{

@@ -1,0 +1,37 @@
+:root {
+  --app-direction: ltr;
+  --back-arrow-rotation: 0deg;
+}
+
+:root[dir="rtl"] {
+  --app-direction: rtl;
+  --back-arrow-rotation: 180deg;
+}
+
+.language-setting {
+  display: grid;
+  gap: .375rem;
+  margin-block: .75rem;
+  text-align: start;
+}
+
+.language-setting select {
+  max-inline-size: 100%;
+  min-block-size: 44px;
+}
+
+.language-setting [role="status"]:empty {
+  display: none;
+}
+
+:root[dir="ltr"] :is(.library-english, .exercise-english) {
+  display: none;
+}
+
+:root[dir="rtl"] #onboardingBack .icon {
+  rotate: 180deg;
+}
+
+:root[dir="rtl"] .welcome-actions .primary .icon {
+  transform: none;
+}

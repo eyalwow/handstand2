@@ -24,8 +24,8 @@ test("analysis-first home retains the honest video analysis flow", () => {
   assert.match(home, /href=".\/training.html"/);
   assert.match(home, /id="cameraFile"[^>]*capture="environment"/);
   assert.match(home, /href="#analyze"/);
-  assert.match(home, /פרונט לבר בבדיקה ניסיונית ללא ציון/);
-  assert.match(home, /הווידאו נשאר במכשיר/);
+  assert.match(home, /Front Lever analysis is experimental and unscored/);
+  assert.match(home, /Your video stays on your device/);
   for (const id of [
     "analyzerView",
     "file",
@@ -42,7 +42,7 @@ test("analysis-first home retains the honest video analysis flow", () => {
   assert.match(home, /<section(?=[^>]*id="coachPanel")(?=[^>]*\bhidden\b)/);
   assert.doesNotMatch(home, /id="aiConsent"/);
   assert.match(home, /id="cloudRequest"/);
-  assert.match(home, /הווידאו נשאר במכשיר/);
+  assert.match(home, /Your video stays on your device/);
 });
 
 test("branding does not rename persisted athlete data", () => {

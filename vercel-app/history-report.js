@@ -1,3 +1,5 @@
+import { evidenceTextInLocale } from "./analysis-evidence-i18n.js";
+import { t, intl } from "./i18n.js";
 // Read-only stored summaries. Legacy records contain no video or full metric report.
 import { athleteHistory } from "./analysis-history.js";
 import { holdBoundaryNote } from "./handstand-insights-ui.js";
@@ -25,49 +27,45 @@ document.addEventListener("click", (event) => {
     if (entry.exerciseId === "handstand") {
       body.append(analysisMediaFigure("handstand"));
       paragraph(
-        "עמידת ידיים · " + new Date(entry.date).toLocaleString("he-IL"),
+        t("history-report.handstand-2", { p0: new Date(entry.date).toLocaleString(intl) }),
       );
       if (Number.isFinite(entry.hold?.seconds))
-        paragraph("זמן שנמדד: " + entry.hold.seconds.toFixed(1) + " שנ׳");
+        paragraph(t("history-report.measured-time-s", { p0: entry.hold.seconds.toFixed(1) }));
       if (
         Number.isFinite(entry.hold?.start) &&
         Number.isFinite(entry.hold?.end)
       )
         paragraph(holdBoundaryNote(entry.hold));
       if (Number.isFinite(entry.score))
-        paragraph("מדד טכניקה ניסיוני: " + Math.round(entry.score) + " / 100");
+        paragraph(t("history-report.experimental-technique-index-100", { p0: Math.round(entry.score) }));
       for (const item of Array.isArray(entry.evidence) ? entry.evidence : [])
-        if (typeof item?.text === "string") paragraph(item.text);
+        if (typeof item?.text === "string") paragraph(evidenceTextInLocale(item.text));
       const metrics = {
-        banana: ["היסט אגן מאורך הגוף", 100, "%"],
-        sway: ["תנודת אגן מאורך הגוף", 100, "%"],
-        shoulder: ["סטייה מיישור כתף", 1, "°"],
-        elbow: ["סטייה מיישור מרפק", 1, "°"],
-        lean: ["נטייה מהאנך", 1, "°"],
+        banana: [t("history-report.shift-pelvis-from-body-length"), 100, "%"],
+        sway: [t("history-report.pelvic-oscillation-from-body-length"), 100, "%"],
+        shoulder: [t("history-report.aberration-from-shoulder-alignment"), 1, "°"],
+        elbow: [t("history-report.elbow-straightening-aberration"), 1, "°"],
+        lean: [t("history-report.tendency-from-the-vertical"), 1, "°"],
       };
       for (const [key, [label, factor, unit]] of Object.entries(metrics)) {
         if (Number.isFinite(entry.metrics?.[key]))
           paragraph(
-            label +
-              " · " +
-              (entry.metrics[key] * factor).toFixed(1) +
-              unit +
-              " בהיטל הצילום",
+            t("history-report.in-the-camera-plane", { p0: label, p1: (entry.metrics[key] * factor).toFixed(1), p2: unit }),
           );
       }
-      paragraph("שיטת המדידה: " + entry.model);
+      paragraph(t("history-report.measurement-method", { p0: entry.model }));
     } else {
       body.append(analysisMediaFigure(entry.exerciseId));
-      paragraph(new Date(entry.date).toLocaleString("he-IL"));
+      paragraph(new Date(entry.date).toLocaleString(intl));
       const host = document.createElement("section");
       body.append(host);
       renderFrontLever({ ...entry, status: "observed", score: null }, host);
       paragraph(
-        "מדידה ניסיונית שנשמרה במכשיר. סרטון המקור אינו נשמר; אין כאן ציון ביצוע.",
+        t("history-report.an-experimental-measurement-saved-on-the"),
       );
     }
   } catch {
-    paragraph("לא ניתן לפתוח את המדידה השמורה. הנתונים הקיימים לא שונו.");
+    paragraph(t("history-report.the-saved-measurement-could-not-be"));
   }
   dialog.showModal();
   document.getElementById("historyReportTitle").focus();

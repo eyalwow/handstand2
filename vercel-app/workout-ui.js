@@ -1,3 +1,4 @@
+import { t, legacyText } from "./i18n.js";
 import { LIBRARY } from "./training-core.js";
 import { ACTIVE_KEY, TRAINING_KEY, createWorkout, changeWorkout, readWorkout, saveWorkout, saveFinishedWorkout, workoutSummary, remainingRest, readTraining, exerciseRecords } from "./workout-core.js";
 
@@ -14,12 +15,12 @@ const AUTO_REST_KEY = "movalyt-workout-auto-rest-v1";
 let previousRecords = [];
 $("auto-rest").addEventListener("change", () => {
   try { storage.setItem(AUTO_REST_KEY, $("auto-rest").checked ? "1" : "0"); }
-  catch { status("בחירת המנוחה תחול באימון הזה בלבד."); }
+  catch { status(t("workout-ui.the-choice-of-rest-will-apply")); }
 });
 const formatTime = seconds => Math.floor(seconds/60).toString().padStart(2,"0") + ":" + (seconds%60).toString().padStart(2,"0");
 const node = (tag,text,className) => {
   const el = document.createElement(tag);
-  if (text !== undefined) el.textContent = text;
+  if (text !== undefined) el.textContent = legacyText(text);
   if (className) el.className = className;
   return el;
 };
@@ -41,7 +42,7 @@ function syncHistory() {
     status("");
   } catch {
     historySaved = false;
-    status("האימון נשמר במכשיר, אבל לא הצלחנו להוסיף אותו להיסטוריה. נסו שוב לפני תחילת אימון חדש.",true);
+    status(t("workout-ui.the-training-was-saved-on-the"),true);
   }
 }
 function withLock(fn) {
@@ -52,7 +53,7 @@ async function act(action, focused = document.activeElement) {
     try {
       if (storage.getItem(ACTIVE_KEY) !== savedSnapshot) {
         load();
-        status("האימון עודכן בחלון אחר. נטענה ההתקדמות האחרונה.");
+        status(t("workout-ui.training-was-updated-in-another-window"));
         return;
       }
       const next = changeWorkout(workout,action);
@@ -68,7 +69,7 @@ async function act(action, focused = document.activeElement) {
         return;
       }
     } catch {
-      status("השינוי לא נשמר. בדקו שהאחסון בדפדפן זמין ונסו שוב. ההתקדמות השמורה נשארה ללא שינוי.");
+      status(t("workout-ui.the-change-has-not-been-saved"));
     }
     const operationalTop = action.type === "exercise" && focused?.closest?.('.exercise-navigation')
       ? document.querySelector('.rest-panel').getBoundingClientRect().top : null;
@@ -105,7 +106,7 @@ function load() {
     $("ready").hidden = true;
     $("active-workout").hidden = true;
     $("summary").hidden = true;
-    status("לא ניתן לקרוא את האימון השמור. לא שינינו את המידע. בדקו את הגדרות האחסון ונסו לטעון מחדש.");
+    status(t("workout-ui.the-saved-training-could-not-be"));
   }
 }
 function render() {
@@ -114,10 +115,10 @@ function render() {
   $("summary").hidden = !workout?.finishedAt;
   if (!workout) {
     const preview = createWorkout(requested);
-    $("ready-title").textContent = preview.name;
-    $("ready-description").textContent = preview.exercises.length + " תרגילים · " + workoutSummary(preview).totalSets + " סטים";
+    $("ready-title").textContent = legacyText(preview.name);
+    $("ready-description").textContent = t("workout-ui.exercises-sets", { p0: preview.exercises.length, p1: workoutSummary(preview).totalSets });
     $("ready-exercises").replaceChildren(...preview.exercises.map(exercise =>
-      node("li", LIBRARY[exercise.id].name + " · " + exercise.sets + " × " + exercise.target)
+      node("li", legacyText(LIBRARY[exercise.id].name) + " · " + exercise.sets + " × " + legacyText(exercise.target))
     ));
     return;
   }
@@ -125,8 +126,8 @@ function render() {
   const summary = workoutSummary(workout);
   const exercise = workout.exercises[workout.currentExercise];
   const info = LIBRARY[exercise.id];
-  $("session-name").textContent = workout.name;
-  $("progress-label").textContent = summary.completedSets + " מתוך " + summary.totalSets + " סטים הושלמו";
+  $("session-name").textContent = legacyText(workout.name);
+  $("progress-label").textContent = t("workout-ui.of-sets-completed", { p0: summary.completedSets, p1: summary.totalSets });
   $("workout-progress").max = summary.totalSets;
   $("workout-progress").value = summary.completedSets;
   const tabs = $("exercise-tabs");
@@ -135,20 +136,20 @@ function render() {
     const done = ex.completed.every(Boolean);
     const button = node("button",String(index+1) + (done ? " ✓" : ""));
     button.type = "button";
-    button.setAttribute("aria-label",LIBRARY[ex.id].name + (done ? " — הושלם" : ""));
+    button.setAttribute("aria-label",legacyText(LIBRARY[ex.id].name) + (done ? (" " + t("workout-ui.completed")) : ""));
     button.setAttribute("aria-pressed",String(index === workout.currentExercise));
     button.addEventListener("click",() => act({type:"exercise",index},button));
     tabs.append(button);
   });
-  $("exercise-position").textContent = "תרגיל " + (workout.currentExercise+1) + " מתוך " + workout.exercises.length;
-  $("exercise-name").textContent = info.name;
-  $("prescription").textContent = exercise.sets + " סטים × " + exercise.target + " · " + info.equipment;
-  $("exercise-tip").textContent = info.tip;
+  $("exercise-position").textContent = t("workout-ui.exercise-of", { p0: workout.currentExercise+1, p1: workout.exercises.length });
+  $("exercise-name").textContent = legacyText(info.name);
+  $("prescription").textContent = t("workout-ui.sets-6", { p0: exercise.sets, p1: legacyText(exercise.target), p2: legacyText(info.equipment) });
+  $("exercise-tip").textContent = legacyText(info.tip);
   $("exercise-details").href = "./training.html?" + new URLSearchParams({exercise:exercise.id});
   const lastMeasurement = previousRecords.find(record => record.id === exercise.id);
   const previous = $("previous-exercise-measurement");
   previous.hidden = !lastMeasurement;
-  if (lastMeasurement) previous.textContent = "באימון האחרון עם מדידה: " + lastMeasurement.latest + " " + lastMeasurement.unit;
+  if (lastMeasurement) previous.textContent = t("workout-ui.last-practice-with-measurement-2", { p0: lastMeasurement.latest, p1: legacyText(lastMeasurement.unit) });
   const sets = $("set-list");
   sets.replaceChildren();
   exercise.completed.forEach((done,index) => {
@@ -158,10 +159,10 @@ function render() {
     checkbox.type = "checkbox";
     checkbox.checked = done;
     checkbox.addEventListener("change",() => act({type:"set",index,done:checkbox.checked,startRest:$("auto-rest").checked}));
-    choice.append(checkbox,node("span","סט " + (index+1)));
+    choice.append(checkbox,node("span",t("workout-ui.set-2", { p0: index+1 })));
     const unit = info.perSide
-      ? info.unit === "sec" ? "שניות לכל צד" : "חזרות לכל רגל"
-      : info.unit === "sec" ? "שניות" : "חזרות";
+      ? info.unit === "sec" ? t("workout-ui.seconds-on-each-side") : t("workout-ui.rehearsals-per-foot")
+      : info.unit === "sec" ? t("workout-ui.seconds") : t("workout-ui.repetitions");
     const measurement = node("label",undefined,"set-measurement");
     measurement.append(node("span",unit));
     const field = document.createElement("input");
@@ -171,12 +172,12 @@ function render() {
     field.step = "1";
     field.inputMode = "numeric";
     field.value = Number.isInteger(exercise.setValues?.[index]) ? String(exercise.setValues[index]) : "";
-    field.setAttribute("aria-label",info.name + " · סט " + (index+1) + " · " + unit);
+    field.setAttribute("aria-label",t("workout-ui.set-7", { p0: legacyText(info.name), p1: index+1, p2: unit }));
     field.addEventListener("change",() => {
       if (field.value === "") { act({type:"set-value",index,value:null},field); return; }
       const value = Number(field.value);
       if (!Number.isInteger(value) || value < 1 || value > 1000) {
-        status("הזינו מספר שלם בין 1 ל־1000 " + unit + ".");
+        status(t("workout-ui.enter-an-integer-from-1-to-3", { p0: unit }));
         field.value = Number.isInteger(exercise.setValues?.[index]) ? String(exercise.setValues[index]) : "";
         return;
       }
@@ -186,9 +187,9 @@ function render() {
     row.append(choice,measurement);
     sets.append(row);
   });
-  $("rest-note").textContent = "מנוחה מוצעת: " + exercise.rest + " שניות";
+  $("rest-note").textContent = t("workout-ui.suggested-rest-seconds", { p0: exercise.rest });
   $("previous").disabled = workout.currentExercise === 0;
-  $("next").textContent = workout.currentExercise === workout.exercises.length-1 ? "לסיכום האימון" : "התרגיל הבא";
+  $("next").textContent = workout.currentExercise === workout.exercises.length-1 ? t("workout-ui.to-conclude-the-training") : t("workout-ui.next-exercise");
   $("finish").disabled = !summary.completedSets;
   tick();
 }
@@ -198,14 +199,14 @@ function tick() {
   const remaining = remainingRest(workout);
   $("rest-time").textContent = formatTime(remaining);
   const paused = Number.isInteger(workout.restPausedRemaining);
-  $("start-rest").textContent = paused ? "המשך מנוחה" : remaining ? "התחלה מחדש" : "הפעלת מנוחה";
+  $("start-rest").textContent = paused ? t("workout-ui.continued-rest") : remaining ? t("workout-ui.restart") : t("workout-ui.start-rest");
   $("pause-rest").hidden = !remaining || paused;
   $("skip-rest").hidden = !remaining && !paused;
   if (paused) {
-    $("rest-announcement").textContent = "המנוחה מושהית. אפשר להמשיך אותה כשמוכנים.";
+    $("rest-announcement").textContent = t("workout-ui.rest-is-suspended-it-can-be");
   } else if (workout.restEndsAt !== null && !remaining) {
     if (announcedEnd !== workout.restEndsAt) {
-      $("rest-announcement").textContent = "המנוחה הסתיימה. אפשר להמשיך כשמוכנים.";
+      $("rest-announcement").textContent = t("workout-ui.rest-is-over-we-can-proceed");
       announcedEnd = workout.restEndsAt;
     }
   } else {
@@ -214,36 +215,36 @@ function tick() {
 }
 function renderSummary() {
   const summary = workoutSummary(workout);
-  $("summary-name").textContent = workout.name;
+  $("summary-name").textContent = legacyText(workout.name);
   const stats = $("summary-stats");
   stats.replaceChildren();
-  for (const [value,label] of [[summary.completedSets + "/" + summary.totalSets,"סטים שהושלמו"],[summary.completedExercises + "/" + summary.totalExercises,"תרגילים שהושלמו"],[Math.floor(summary.seconds/60),"דקות מאז ההתחלה"]]) {
+  for (const [value,label] of [[summary.completedSets + "/" + summary.totalSets,t("workout-ui.completed-sets-2")],[summary.completedExercises + "/" + summary.totalExercises,t("workout-ui.completed-exercises")],[Math.floor(summary.seconds/60),t("workout-ui.minutes-since-the-start")]]) {
     const card = node("div",undefined,"stat");
     card.append(node("strong",String(value)),node("span",label));
     stats.append(card);
   }
-  $("summary-duration").textContent = "זמן כולל: " + formatTime(summary.seconds) + " · כולל זמן מחוץ למסך האימון.";
+  $("summary-duration").textContent = t("workout-ui.total-time-including-time-off-screen", { p0: formatTime(summary.seconds) });
   const list = $("summary-exercises");
   list.replaceChildren();
   for (const ex of summary.setResults) {
     const item = node("article");
-    item.append(node("strong",LIBRARY[ex.id].name),node("p",ex.completedSets + " מתוך " + ex.plannedSets + " סטים הושלמו · יעד: " + ex.target));
-    const unit = ex.unitLabel ?? (ex.unit === "sec" ? "שניות" : "חזרות");
-    const recorded = ex.values.map((value,index) => Number.isInteger(value) ? "סט " + (index+1) + ": " + value + " " + unit : null).filter(Boolean);
-    if (recorded.length) item.append(node("p","תוצאות: " + recorded.join(" · ")));
+    item.append(node("strong",LIBRARY[ex.id].name),node("p",t("workout-ui.of-sets-completed-destination-2", { p0: ex.completedSets, p1: ex.plannedSets, p2: legacyText(ex.target) })));
+    const unit = legacyText(ex.unitLabel) ?? (ex.unit === "sec" ? t("workout-ui.seconds") : t("workout-ui.repetitions"));
+    const recorded = ex.values.map((value,index) => Number.isInteger(value) ? t("workout-ui.set-10", { p0: index+1, p1: value, p2: unit }) : null).filter(Boolean);
+    if (recorded.length) item.append(node("p",t("workout-ui.results-2", { p0: recorded.join(" · ") })));
     list.append(item);
   }
-  $("history-status").textContent = historySaved ? "האימון נשמר בהיסטוריה." : "ההוספה להיסטוריה ממתינה לשמירה.";
+  $("history-status").textContent = historySaved ? t("workout-ui.training-is-preserved-in-history") : t("workout-ui.the-addition-to-history-is-awaiting");
 }
 function confirmFinish() {
   const summary = workoutSummary(workout);
   if (!summary.completedSets) {
-    status("סמנו לפחות סט אחד שבוצע כדי לשמור סיכום.");
+    status(t("workout-ui.mark-at-least-one-set-performed"));
     return;
   }
   $("finish-description").textContent = summary.completedSets === summary.totalSets ?
-    "כל הסטים הושלמו. לשמור את האימון בהיסטוריה?" :
-    "הושלמו " + summary.completedSets + " מתוך " + summary.totalSets + " סטים. רק הסטים שסומנו יישמרו כסטים שבוצעו.";
+    t("workout-ui.all-sets-completed-keep-the-practice") :
+    t("workout-ui.completed-out-of-sets-only-the", { p0: summary.completedSets, p1: summary.totalSets });
   $("finish-dialog").showModal();
 }
 $("begin").addEventListener("click",() => withLock(() => {
@@ -260,7 +261,7 @@ $("begin").addEventListener("click",() => withLock(() => {
     status("");
     render();
     $("exercise-name").focus({preventScroll:true});
-  } catch { status("לא הצלחנו להתחיל ולשמור את האימון. בדקו שהאחסון בדפדפן זמין ונסו שוב."); }
+  } catch { status(t("workout-ui.we-couldn-t-get-started-and")); }
 }));
 $("start-rest").addEventListener("click",() => act({type:Number.isInteger(workout?.restPausedRemaining) ? "resume-rest" : "rest"}));
 $("pause-rest").addEventListener("click",() => act({type:"pause-rest"}));

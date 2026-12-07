@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 // UI review before dispatching the existing engine's unchanged file-change handler.
 // Files/object URLs live only in memory; no upload, storage or inference happens here.
 import {selectedExerciseId} from './analysis-selection.js';
@@ -13,10 +14,10 @@ export function handstandCaptureConfirmed(){
 
 function updateStartLabel(){
   if(selection!=='handstand') {
-    start.textContent='התחלת ניתוח';
+    start.textContent=t("upload-review.start-analysis");
     return;
   }
-  start.textContent=handstandCaptureConfirmed()?'התחלת ניתוח ומדד טכניקה':'מדידת זמן בלבד';
+  start.textContent=handstandCaptureConfirmed()?t("upload-review.commence-analysis-and-measurement-technique"):t("upload-review.measuring-time-only");
 }
 let approvedInput=null,pendingInput=null,objectURL=null,selection=null,revision=0;
 function clearReview(preserveInput=null){
@@ -55,27 +56,27 @@ for(const id of ['file','cameraFile'])$(id).addEventListener('change',event=>{
   const input=event.currentTarget,file=input.files?.[0];if(!file)return;
   clearReview(input);pendingInput=input;selection=selectedExerciseId();const token=revision;
   review.hidden=false;captureQuestions.hidden=selection!=='handstand';updateStartLabel();$('uploadFileLabel').textContent=file.name;
-  if(!file.size || (file.type && !file.type.startsWith('video/'))){reviewError('יש לבחור קובץ וידאו תקין. נסה סרטון MP4 שמתנגן במכשיר.');return;}
-  $('uploadReviewStatus').textContent='בודקים שאפשר לנגן את הסרטון…';
+  if(!file.size || (file.type && !file.type.startsWith('video/'))){reviewError(t("upload-review.select-a-valid-video-file-try"));return;}
+  $('uploadReviewStatus').textContent=t("upload-review.checking-that-the-video-can-be");
   objectURL=URL.createObjectURL(file);preview.src=objectURL;
   preview.onloadedmetadata=()=>{
     if(token!==revision)return;
     const valid=Number.isFinite(preview.duration)&&preview.duration>0&&preview.duration<=120&&preview.videoWidth>0;
     start.disabled=!valid;
-    if(!valid){reviewError('יש לבחור סרטון תקין באורך של עד שתי דקות.');return;}
-    $('uploadReviewStatus').textContent=`${preview.duration.toFixed(1)} שנ׳ · אפשר למדוד זמן גם כשהתנאים אינם ודאיים.`;
+    if(!valid){reviewError(t("upload-review.a-proper-video-should-be-selected"));return;}
+    $('uploadReviewStatus').textContent=t("upload-review.can-be-measured-even-when-conditions", { p0: preview.duration.toFixed(1) });
     if(location.hash==='#analyze'){
       $('upload-review-title').focus({preventScroll:true});
       review.scrollIntoView({block:'start',behavior:'instant'});
     }
   };
-  preview.onerror=()=>{if(token===revision&&review.dataset.state!=='error')reviewError('לא ניתן לנגן את הקובץ. נסה לשמור עותק MP4 תואם ולבחור אותו שוב.');};
+  preview.onerror=()=>{if(token===revision&&review.dataset.state!=='error')reviewError(t("upload-review.the-file-cannot-be-played-try"));};
 },true);
 captureQuestions.addEventListener('change',updateStartLabel);
 start.addEventListener('click',()=>{
   if(start.disabled||!pendingInput)return;
   if(selection!==selectedExerciseId()){clearReview();return;}
-  if(selection!=='handstand'&&!$('frontLeverSideView').checked){$('uploadReviewStatus').textContent='לפני ההמשך יש לאשר צילום צד יציב לניתוח הניסיוני.';$('frontLeverSideView').focus();return;}
+  if(selection!=='handstand'&&!$('frontLeverSideView').checked){$('uploadReviewStatus').textContent=t("upload-review.before-proceeding-a-stable-side-shot");$('frontLeverSideView').focus();return;}
   preview.pause();start.disabled=true;approvedInput=pendingInput;
   pendingInput.dispatchEvent(new Event('change',{bubbles:true}));
 });

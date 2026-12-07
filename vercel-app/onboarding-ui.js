@@ -1,3 +1,5 @@
+import { exerciseName } from "./exercise-i18n.js";
+import { t, legacyText } from "./i18n.js";
 import {analysisAvailabilityLabel} from './analysis-registry.js';
 import { ANALYSIS_CATALOG, exerciseById } from "./analysis-catalog.js";
 import {
@@ -39,8 +41,8 @@ export function createOnboarding({ onShow, onComplete }) {
     const copy = document.createElement("span"),
       title = document.createElement("strong"),
       description = document.createElement("small");
-    title.textContent = goal.title;
-    description.textContent = goal.description;
+    title.textContent = legacyText(goal.title);
+    description.textContent = legacyText(goal.description);
     copy.append(title, description);
     label.append(input, icon(goal.icon), copy);
     $("goalChoices").append(label);
@@ -60,9 +62,7 @@ export function createOnboarding({ onShow, onComplete }) {
     input.id = "interest-" + exercise.id;
     input.setAttribute(
       "aria-label",
-      exercise.name +
-        " — תחום עניין" +
-        (" — " + analysisAvailabilityLabel(exercise.id)),
+      t("onboarding-ui.area-of-interest-3", { p0: exerciseName(exercise), p1: " — " + analysisAvailabilityLabel(exercise.id) }),
     );
     label.append(
       input,
@@ -94,14 +94,13 @@ export function createOnboarding({ onShow, onComplete }) {
     next.disabled = step === 1 && !draft.goal;
     next.textContent =
       step === 4
-        ? "לאפליקציה"
+        ? t("onboarding-ui.for-the-app")
         : step === 2
-          ? "המשך" +
-            (draft.interests.length
-              ? " · " + draft.interests.length + " תרגילים"
-              : "")
-          : "המשך";
-    $("onboardingError").textContent = error || "";
+          ? t("onboarding-ui.continue-2", { p0: draft.interests.length
+              ? (" " + t("onboarding-ui.exercises-2", { p0: draft.interests.length }))
+              : "" })
+          : t("onboarding-ui.continue");
+    $("onboardingError").textContent = legacyText(error) || "";
   }
   function render() {
     steps.forEach((id, index) => ($(id).hidden = index !== step));
@@ -115,13 +114,13 @@ export function createOnboarding({ onShow, onComplete }) {
       );
     if (step === 4) {
       $("onboardingSummary").textContent = draft.goal
-        ? "הכיוון שבחרת: " + GOALS.find((goal) => goal.id === draft.goal).title
-        : "מתחילים בצילום אחד ובמבט חדש על התנועה.";
+        ? t("onboarding-ui.the-direction-you-chose-2", { p0: legacyText(GOALS.find((goal) => goal.id === draft.goal).title) })
+        : t("onboarding-ui.start-with-one-shot-and-a");
       const chips = $("chosenInterests");
       chips.replaceChildren();
       for (const id of draft.interests) {
         const chip = document.createElement("span");
-        chip.textContent = exerciseById(id).name;
+        chip.textContent = exerciseName(exerciseById(id));
         chips.append(chip);
       }
     }

@@ -1,14 +1,16 @@
+import { exerciseName } from "./exercise-i18n.js";
+import { t, legacyText } from "./i18n.js";
 import { persistWithRetry } from "./analysis-history.js";
 import { exerciseById } from "./analysis-catalog.js";
 import { saveVariationObservation } from "./variation-history.js";
 const reasons = {
-  "choose-variation": "יש לבחור וריאציה מפורשת.",
-  "camera-angle": "יש לאשר צילום צד יציב לפני הניתוח.",
-  "invalid-input": "נתוני הסרטון אינם תקינים.",
-  "invalid-timing": "תזמון הפריימים אינו רציף.",
-  "no-hold": "לא נצפתה החזקה רציפה ויציבה מספיק.",
+  "choose-variation": t("front-lever-ui.choose-a-specific-variation"),
+  "camera-angle": t("front-lever-ui.confirm-you-filmed-from-the-side"),
+  "invalid-input": t("front-lever-ui.could-not-read-the-video-measurements"),
+  "invalid-timing": t("front-lever-ui.frame-timestamps-are-discontinuous"),
+  "no-hold": t("front-lever-ui.no-continuous-sufficiently-stable-hold-was"),
   "tracking-or-view":
-    "המעקב או זווית הצילום אינם מספיקים למדידה. יש לכלול כתפיים, מרפקים, כפות ידיים ואגן.",
+    t("front-lever-ui.tracking-or-camera-angle-was-insufficient"),
 };
 export function renderFrontLever(result, host) {
   host.replaceChildren();
@@ -17,57 +19,55 @@ export function renderFrontLever(result, host) {
     node.textContent = text;
     host.append(node);
   };
-  add("h2", exerciseById(result.exerciseId)?.name || "פרונט לבר");
-  add("p", "ניתוח ניסיוני · טרם אומת בווידאו אמיתי · ללא ציון");
+  add("h2", exerciseName(exerciseById(result.exerciseId)) || t("front-lever-ui.front-lever"));
+  add("p", t("front-lever-ui.experimental-analysis-awaiting-validation-on-real"));
   add(
     "p",
-    "הווריאציה נבחרה ידנית ואינה מאומתת אוטומטית. השלד אינו מוכיח תלייה, היעדר תמיכה או מנח בעומק.",
+    t("front-lever-ui.you-selected-the-variation-pose-tracking"),
   );
   if (result.status !== "observed") {
-    add("p", reasons[result.reason] || "אין מדידה מספקת.");
+    add("p", reasons[result.reason] || t("front-lever-ui.insufficient-data-for-measurement"));
     return;
   }
   add(
     "p",
-    `חלון החזקה אפשרי שנצפה: ${result.hold.seconds.toFixed(1)} שנ׳. זו אינה קביעה שהתרגיל בוצע נכון.`,
+    t("front-lever-ui.possible-hold-observed-for-s-this", { p0: result.hold.seconds.toFixed(1) }),
   );
   if (Number.isFinite(result.hold.start) && Number.isFinite(result.hold.end))
     add(
       "p",
-      `דגימות מ־${result.hold.start.toFixed(1)} עד ${result.hold.end.toFixed(1)} שנ׳. תחילת ההחזקה וסופה בפועל אינן מאומתות.`,
+      t("front-lever-ui.samples-from-to-s-the-actual", { p0: result.hold.start.toFixed(1), p1: result.hold.end.toFixed(1) }),
     );
   if (!result.metrics) return;
   if (["left", "right"].includes(result.metrics.observedSide))
     add(
       "p",
-      "הגו והזרוע נמדדו בצד " +
-        (result.metrics.observedSide === "left" ? "שמאל" : "ימין") +
-        " שנראה במעקב. אין להסיק סימטריה בין הצדדים.",
+      t("front-lever-ui.the-torso-and-arm-were-measured", { p0: result.metrics.observedSide === "left" ? t("front-lever-ui.left") : t("front-lever-ui.right") }),
     );
   const labels = {
-    trunkTiltDegrees: "נטיית הגו מהאופק",
-    elbowDegrees: "זווית מרפק",
-    shoulderDegrees: "זווית כתף",
-    hipDegrees: "זווית אגן",
-    leftKneeDegrees: "זווית ברך שמאל",
-    rightKneeDegrees: "זווית ברך ימין",
+    trunkTiltDegrees: t("front-lever-ui.torso-angle-from-horizontal"),
+    elbowDegrees: t("front-lever-ui.elbow-angle"),
+    shoulderDegrees: t("front-lever-ui.shoulder-angle"),
+    hipDegrees: t("front-lever-ui.hip-angle"),
+    leftKneeDegrees: t("front-lever-ui.left-knee-angle"),
+    rightKneeDegrees: t("front-lever-ui.right-knee-angle"),
   };
   for (const [key, label] of Object.entries(labels))
     if (Number.isFinite(result.metrics[key]))
-      add("p", `${label}: ${Math.round(result.metrics[key])}° (היטל דו־ממדי)`);
+      add("p", t("front-lever-ui.2d-projection", { p0: label, p1: Math.round(result.metrics[key]) }));
   if (Number.isFinite(result.metrics.lineDeviationTorsoLengths))
     add(
       "p",
-      `סטיית קרסול מקו הגו: ${result.metrics.lineDeviationTorsoLengths.toFixed(2)} אורכי גו. פיסוק ועומק משפיעים על המדידה.`,
+      t("front-lever-ui.ankle-offset-from-the-torso-line", { p0: result.metrics.lineDeviationTorsoLengths.toFixed(2) }),
     );
   if (Number.isFinite(result.metrics.trackingConfidence))
     add(
       "p",
-      `ביטחון נקודות המעקב בחלון: ${Math.round(result.metrics.trackingConfidence * 100)}%. זה אינו מדד לדיוק התרגיל.`,
+      t("front-lever-ui.pose-landmark-confidence-during-this-window", { p0: Math.round(result.metrics.trackingConfidence * 100) }),
     );
   add(
     "p",
-    "ליישור ברכיים יש לעיין בזווית הנמדדת רק כשהברך והקרסול נראים. אין יעד ניקוד או המלצת אימון בשלב זה.",
+    t("front-lever-ui.review-knee-extension-only-when-the"),
   );
 }
 export function persistFrontLever(result, host) {

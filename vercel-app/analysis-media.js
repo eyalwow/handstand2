@@ -1,3 +1,5 @@
+import { exerciseName } from "./exercise-i18n.js";
+import { t, legacyText } from "./i18n.js";
 import {illustrationSlugs} from './exercise-media.js';
 // Premium Fitness Anatomy — MOVALYT. Only reviewed, local assets may render.
 import { ANALYSIS_CATALOG } from './analysis-catalog.js';
@@ -58,13 +60,13 @@ export function analysisMediaFigure(id, {motion=false}={}) {
   const asset=ANALYSIS_MEDIA[id],media=approvedMedia(asset);
   function showPlaceholder(){
     const mark=document.createElement('span');mark.className='anatomy-monogram';mark.textContent='—';mark.setAttribute('aria-hidden','true');
-    const caption=document.createElement('figcaption');caption.textContent='לתרגיל הזה יש הנחיה כתובה';figure.replaceChildren(mark,caption);
+    const caption=document.createElement('figcaption');caption.textContent=t("analysis-media.this-exercise-has-a-written-instruction");figure.replaceChildren(mark,caption);
   }
+  const exercise=ANALYSIS_CATALOG.find(x=>x.id===id);
   if(!media){
-    const exercise=ANALYSIS_CATALOG.find(x=>x.id===id);
     const slug=exercise?.source==='training'&&illustrationSlugs[exercise.name];
     if(slug){
-      const img=document.createElement('img');img.alt=exercise.name;img.loading='lazy';img.src='./assets/exercises/'+slug+'/frame-1.svg';
+      const img=document.createElement('img');img.alt=exerciseName(exercise);img.loading='lazy';img.src='./assets/exercises/'+slug+'/frame-1.svg';
       const credit=document.createElement('figcaption');credit.textContent='Workout Guide / Everkinetic · CC BY-SA 4.0';
       figure.append(img,credit);
     }else showPlaceholder();
@@ -73,11 +75,11 @@ export function analysisMediaFigure(id, {motion=false}={}) {
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(motion && !reduced && media.animation){
     const video=document.createElement('video');video.src=media.animation.src;video.poster=media.image;
-    video.controls=true;video.muted=true;video.playsInline=true;video.preload='none';video.setAttribute('aria-label',media.alt);figure.append(video);
+    video.controls=true;video.muted=true;video.playsInline=true;video.preload='none';video.setAttribute('aria-label',exerciseName(exercise) || legacyText(media.alt));figure.append(video);
   }else{
     const img=document.createElement('img');
     img.addEventListener('error', showPlaceholder, {once:true});
-    Object.assign(img,{alt:media.alt,loading:'lazy',decoding:'async',src:media.image});
+    Object.assign(img,{alt:exerciseName(exercise) || legacyText(media.alt),loading:'lazy',decoding:'async',src:media.image});
     // Reserve the figure's fitted box before decoding; never crop a pose.
     img.width=640;img.height=640;
     figure.append(img);
