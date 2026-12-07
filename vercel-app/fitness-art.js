@@ -1,3 +1,4 @@
+import { t, legacyText } from "./i18n.js";
 // Original AI-generated art direction study, seven exact movements only.
 // Muscle colors are illustrative emphasis, not a validated activation map.
 export const FITNESS_ART = {
@@ -19,7 +20,7 @@ export function fitnessFigure(slug,name,context="detail",doc=document) {
     // Cards show the loaded/held position; details retain natural left-to-right order.
     const frame=context==="card" && !staticHolds.has(slug) ? 2 : i;
     image.src="./assets/fitness/"+slug+"-"+(context==="card" ? "card" : frame)+".jpg";
-    image.alt=name+" — "+(staticHolds.has(slug) ? "מבט "+frame : frame===1 ? "תנוחת התחלה" : "תנוחת סיום");
+    image.alt=legacyText(name)+" — "+(staticHolds.has(slug) ? t("fitness-art.view-2", { p0: frame }) : frame===1 ? t("fitness-art.starting-position") : t("fitness-art.end-position"));
     image.loading=context==="workout" ? "eager" : "lazy";
     image.decoding="async";
     image.width=context==="card" ? 320 : 512;
@@ -27,7 +28,7 @@ export function fitnessFigure(slug,name,context="detail",doc=document) {
     panel.append(image);
     if(context!=="card"){
       const label=doc.createElement("span");
-      label.textContent=staticHolds.has(slug) ? "מבט "+frame : frame===1 ? "התחלה" : "סיום";
+      label.textContent=staticHolds.has(slug) ? t("fitness-art.view-2", { p0: frame }) : frame===1 ? t("fitness-art.start") : t("fitness-art.finish");
       panel.append(label);
     }
     frames.append(panel);
@@ -35,7 +36,7 @@ export function fitnessFigure(slug,name,context="detail",doc=document) {
   figure.append(frames);
   if(context!=="card"){
     const caption=doc.createElement("figcaption");
-    caption.textContent="המחשה מקורית · הדגשת שרירים כללית להמחשה בלבד";
+    caption.textContent=t("fitness-art.original-illustration-general-muscle-emphasis-for");
     figure.append(caption);
   }
   return figure;

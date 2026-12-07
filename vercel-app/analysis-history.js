@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { readVariationHistory } from "./variation-history.js";
 export const ANALYSIS_HISTORY_KEY = "handstand-lab-analyses-v1";
 function rows(storage) {
@@ -71,10 +72,10 @@ export function persistWithRetry(host, write) {
     } catch {
       const retry = document.createElement("button");
       retry.type = "button";
-      retry.textContent = "לנסות לשמור שוב";
+      retry.textContent = t("analysis-history.try-to-save-again");
       retry.onclick = save;
       status.append(
-        "הסיכום לא נשמר. פנו מקום במכשיר ונסו שוב לפני היציאה. ",
+        (t("analysis-history.the-summary-is-not-saved-make") + " "),
         retry,
       );
     }

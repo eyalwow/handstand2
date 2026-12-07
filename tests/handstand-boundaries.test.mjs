@@ -22,12 +22,12 @@ test('names the uncertain measurement boundary while keeping the sampled range',
   const interval = {start: 47.53, end: 49.83};
   for (const [startObserved, endObserved, uncertain] of [
     [true, true, ''],
-    [false, true, 'תחילת ההחזקה לא נקבעה בביטחון.'],
-    [true, false, 'סוף ההחזקה לא נקבע בביטחון.'],
-    [false, false, 'תחילת ההחזקה וסופה לא נקבעו בביטחון.'],
+    [false, true, 'The start of the hold could not be identified with confidence.'],
+    [true, false, 'The end of the hold could not be identified with confidence.'],
+    [false, false, 'Neither endpoint of the hold could be identified with confidence.'],
   ]) {
     const note = holdBoundaryNote({...interval, startObserved, endObserved});
-    const range = 'הדגימות שנכללו במדידה הן מ־47.5 עד 49.8 שנ׳ בסרטון.';
+    const range = 'The measurement uses samples from 47.5 to 49.8 s.';
     assert.equal(note, uncertain ? range + ' ' + uncertain : range);
   }
 });
@@ -40,5 +40,5 @@ test('an entry score cannot display a short hold candidate as measured time', ()
     null,
   );
   assert.deepEqual(nodes.get('holdDuration').children.map(child => child.textContent),
-    ['רצף החזקה שנמדד', 'לא נמדד בביטחון']);
+    ['Measured hold window', 'No reliable measurement']);
 });

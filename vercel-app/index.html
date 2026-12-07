@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="utf-8" />
+    <script type="module" src="./i18n-page.js"></script>
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
@@ -12,7 +13,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <title>MOVALYT — ניתוח טכניקה בקליסטניקס</title>
+    <title data-i18n="athlete.movalyt-calisthenics-technique-analysis">MOVALYT — Calisthenics Technique Analysis</title>
     <link rel="manifest" href="./app.webmanifest" />
     <link
       rel="icon"
@@ -33,6 +34,7 @@
     <link rel="stylesheet" href="./analysis-experience.css" />
     <link rel="stylesheet" href="./fitness.css" />
     <link rel="stylesheet" href="./product.css" />
+  <link rel="stylesheet" href="./i18n.css">
   </head>
   <body>
     <svg
@@ -117,29 +119,27 @@
         <circle cx="12" cy="12" r="9"></circle>
         <path d="M12 11v6m0-10v1"></path>
       </symbol></svg
-    ><a class="skip-link" href="#mainContent">דילוג לתוכן</a>
+    ><a class="skip-link" href="#mainContent" data-i18n="athlete.skip-to-content">Skip to content</a>
     <p id="storageNotice" class="storage-notice" role="status" hidden=""></p>
     <main id="mainContent" class="mobile-app" tabindex="-1">
       <section
         id="onboardingView"
         class="view onboarding-view"
-        aria-label="היכרות עם MOVALYT"
+        aria-label="Welcome to MOVALYT"
         hidden=""
-      >
+       data-i18n-attrs="aria-label:athlete.welcome-to-movalyt">
         <header id="onboardingHeader" class="onboard-header" hidden="">
           <button
             id="onboardingBack"
             class="icon-button"
             type="button"
-            aria-label="חזרה לשלב הקודם"
-          >
+            aria-label="Back to previous step"
+           data-i18n-attrs="aria-label:athlete.back-to-previous-step">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
               <use href="#i-arrow"></use>
             </svg></button
           ><span id="onboardingStepLabel"></span
-          ><button id="onboardingSkip" class="text-button" type="button">
-            דילוג
-          </button>
+          ><button id="onboardingSkip" class="text-button" type="button" data-i18n="athlete.skip">Skip</button>
         </header>
         <section
           aria-labelledby="welcome-title"
@@ -161,106 +161,100 @@
             >
           </header>
           <div class="welcome-copy">
-            <h1 id="welcome-title" tabindex="-1">אימוני קליסטניקס</h1>
-            <p>בנו תוכנית, תעדו סטים ובדקו טכניקה בסרטון.</p>
+            <h1 id="welcome-title" tabindex="-1" data-i18n="athlete.calisthenics-training">Calisthenics Training</h1>
+            <p data-i18n="athlete.build-a-training-plan-log-your">Build a training plan, log your sets, and review your technique on video.</p>
           </div>
           <dl class="welcome-practice">
-            <div><dt>אימון</dt><dd>תרגילים לפי רמה, יומן סטים וטיימר מנוחה.</dd></div>
-            <div><dt>ניתוח תנועה</dt><dd>צפייה בהחזקה ובהדגשת נקודות הגוף. הסרטון נשאר במכשיר.</dd></div>
+            <div><dt data-i18n="athlete.training">Training</dt><dd data-i18n="athlete.exercises-by-level-a-set-log">Exercises by level, a set log, and a rest timer.</dd></div>
+            <div><dt data-i18n="athlete.movement-analysis">Movement analysis</dt><dd data-i18n="athlete.review-your-hold-with-a-pose">Review your hold with a pose overlay. Your video stays on your device.</dd></div>
           </dl>
           <div class="welcome-actions">
             <button class="primary" id="welcomeStart" type="button">
-              מתחילים<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <span data-i18n="athlete.get-started">Get started</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                 <use href="#i-arrow"></use>
               </svg></button
-            ><button class="skip" id="welcomeSkip" type="button">
-              דלגו לאפליקציה</button
+            ><button class="skip" id="welcomeSkip" type="button" data-i18n="athlete.skip-to-app">Skip to app</button
             >
           </div>
         </section>
         <article id="onboardingGoals" class="onboard-step" hidden="">
           <div class="onboard-body">
 
-            <h1 tabindex="-1">מה מטרת התרגול שלך?</h1>
-            <p class="subline">בחר מטרה שתלווה את התרגול שלך.</p>
+            <h1 tabindex="-1" data-i18n="athlete.what-s-your-training-goal">What's your training goal?</h1>
+            <p class="subline" data-i18n="athlete.choose-a-goal-to-guide-your">Choose a goal to guide your training.</p>
             <fieldset id="goalChoices" class="goal-choices">
-              <legend class="visually-hidden">בחירת מטרה</legend>
+              <legend class="visually-hidden" data-i18n="athlete.choose-a-goal">Choose a goal</legend>
             </fieldset>
           </div>
         </article>
         <article id="onboardingExercises" class="onboard-step" hidden="">
           <div class="onboard-body">
 
-            <h1 tabindex="-1">מה תרצו לתרגל?</h1>
-            <p class="subline">
-              אפשר לבחור כמה תרגילים כתחומי עניין. כרגע ניתן לנתח עמידת ידיים
-              ופרונט לבר בבדיקה ניסיונית ללא ציון; הניתוח לשאר התרגילים עדיין אינו זמין.
-            </p>
+            <h1 tabindex="-1" data-i18n="athlete.what-would-you-like-to-practice">What would you like to practice?</h1>
+            <p class="subline" data-i18n="athlete.choose-a-few-skills-you-re">Choose a few skills you want to work on. Handstand analysis is available, and Front Lever analysis is experimental and unscored. Other skills can be saved as interests.</p>
             <fieldset id="interestChoices" class="exercise-grid">
-              <legend class="visually-hidden">תחומי עניין בתרגילים</legend>
+              <legend class="visually-hidden" data-i18n="athlete.skills-you-re-interested-in">Skills you're interested in</legend>
             </fieldset>
           </div>
         </article>
         <article id="onboardingExplain" class="onboard-step" hidden="">
           <div class="onboard-body">
 
-            <h1 tabindex="-1">איך ניתוח עובד</h1>
+            <h1 tabindex="-1" data-i18n="athlete.how-analysis-works">How analysis works</h1>
             <div class="explain-visual">
               <img
                 src="./assets/campaign/capture-handstand.webp"
                 width="1024"
                 height="1536"
-                alt="תמונת AI להדגמת זיהוי נקודות גוף"
-              /><svg
+                alt="AI-generated image demonstrating pose tracking"
+               data-i18n-attrs="alt:athlete.ai-generated-image-demonstrating-pose-tracking"/><svg
                 id="onboardingPose"
                 viewBox="0 0 1024 1536"
-                aria-label="דוגמת נקודות גוף על תמונת AI"
-              ></svg
-              ><span>הדגמה על תמונת AI · לא תוצאת משתמש</span>
+                aria-label="Pose landmarks on an AI-generated image"
+               data-i18n-attrs="aria-label:athlete.pose-landmarks-on-an-ai-generated"></svg
+              ><span data-i18n="athlete.pose-tracking-demo-on-an-ai">Pose tracking demo on an AI-generated image</span>
             </div>
             <ol class="explain-steps">
               <li>
                 <strong>01</strong
                 ><span
-                  >בוחרים וידאו<small
-                    >צילום מהצד, כשהגוף כולו בפריים.</small
+                  ><span data-i18n="athlete.choose-a-video">Choose a video</span><small
+                     data-i18n="athlete.film-from-the-side-with-your">Film from the side with your whole body in frame.</small
                   ></span
                 >
               </li>
               <li>
                 <strong>02</strong
                 ><span
-                  >מזהים את התנועה<small
-                    >נקודות גוף ומדדים מהסרטון שלך.</small
+                  ><span data-i18n="athlete.track-the-movement">Track the movement</span><small
+                     data-i18n="athlete.get-pose-landmarks-and-measurements-from">Get pose landmarks and measurements from your video.</small
                   ></span
                 >
               </li>
               <li>
                 <strong>03</strong
                 ><span
-                  >מתקדמים עם כיוון ברור<small
-                    >ציון טכניקה, נקודות חוזק ומשוב מקומי.</small
+                  ><span data-i18n="athlete.find-your-next-focus">Find your next focus</span><small
+                     data-i18n="athlete.see-your-technique-score-strengths-and">See your technique score, strengths, and on-device feedback.</small
                   ></span
                 >
               </li>
             </ol>
-            <p class="privacy-inline">
-              הווידאו ונקודות הגוף נשארים במכשיר. אין הרשמה ואין העלאה לענן.
-            </p>
+            <p class="privacy-inline" data-i18n="athlete.your-video-and-pose-landmarks-stay">Your video and pose landmarks stay on your device. No account or cloud upload is required.</p>
           </div>
         </article>
         <article id="onboardingFinish" class="onboard-step" hidden="">
           <div class="onboard-body">
 
-            <h1 tabindex="-1">העדפות התרגול שלך</h1>
+            <h1 tabindex="-1" data-i18n="athlete.your-training-preferences">Your training preferences</h1>
             <p id="onboardingSummary" class="subline"></p>
             <div id="chosenInterests" class="interest-chips"></div>
             <div class="available-note">
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                 <use href="#i-check"></use></svg
               ><span
-                >ניתוח עמידת ידיים זמין כבר עכשיו.<small
-                  >שאר התרגילים הם תחומי עניין לעתיד.</small
+                ><span data-i18n="athlete.handstand-analysis-is-available-now">Handstand analysis is available now.</span><small
+                   data-i18n="athlete.save-other-skills-as-interests-for">Save other skills as interests for future training.</small
                 ></span
               >
             </div>
@@ -271,101 +265,99 @@
           <div
             class="onboard-progress"
             id="onboardingProgress"
-            aria-label="התקדמות בתהליך ההיכרות"
-          ></div>
-          <button id="onboardingNext" class="primary" type="button">
-            המשך
-          </button>
+            aria-label="Onboarding progress"
+           data-i18n-attrs="aria-label:athlete.onboarding-progress"></div>
+          <button id="onboardingNext" class="primary" type="button" data-i18n="athlete.continue">Continue</button>
         </footer>
       </section>
       <section aria-labelledby="home-title" class="view home" hidden id="homeView">
         <span id="home"></span><div class="home-page">
           <header class="floating-header">
             <a aria-label="MOVALYT" class="brand" href="#home"><img alt="" height="28" src="./assets/brand/movalyt-mark.svg" width="28" /><span>MOVALYT</span></a>
-            <button aria-label="הגדרות ופרטיות" class="icon-button" id="aboutButton" type="button"><svg class="icon" aria-hidden="true"><use href="#i-gear"></use></svg></button>
+            <button aria-label="Settings and privacy" class="icon-button" id="aboutButton" type="button" data-i18n-attrs="aria-label:athlete.settings-and-privacy"><svg class="icon" aria-hidden="true"><use href="#i-gear"></use></svg></button>
           </header>
           <div class="dashboard-title">
             <p id="home-date"></p>
-            <h1 id="home-title" tabindex="-1">האימון שלי</h1>
+            <h1 id="home-title" tabindex="-1" data-i18n="athlete.my-workout">My workout</h1>
           </div>
           <div class="dashboard-grid">
             <section class="home-hero" aria-labelledby="home-workout-name">
-              <p id="home-workout-label" class="section-caption">האימון הבא</p>
-              <h2 id="home-workout-name">התוכנית שלי</h2>
+              <p id="home-workout-label" class="section-caption" data-i18n="athlete.next-workout">Next workout</p>
+              <h2 id="home-workout-name" data-i18n="athlete.my-plan">My plan</h2>
               <p id="home-workout-meta"></p>
               <ul id="home-workout-exercises"></ul>
-              <a id="home-workout-start" class="primary" href="./training.html">לתוכנית האימון</a>
-              <a class="quiet-link" href="./training.html#plan">שינוי תוכנית</a>
+              <a id="home-workout-start" class="primary" href="./training.html" data-i18n="athlete.view-training-plan">View training plan</a>
+              <a class="quiet-link" href="./training.html#plan" data-i18n="athlete.change-of-plan">Change of plan</a>
             </section>
             <div class="dashboard-side">
               <section class="dashboard-section" aria-labelledby="home-analysis-title">
                 <img class="home-photo" src="./assets/catalog/handstand-corrected.webp" width="720" height="720" alt="" decoding="async" />
-                <h2 id="home-analysis-title">ניתוח תנועה</h2>
-                <p>בדיקת טכניקה וזמן החזקה מסרטון. הווידאו נשאר במכשיר.</p>
-                <a class="secondary home-primary" href="#catalog">בחירת תרגיל לניתוח</a>
+                <h2 id="home-analysis-title" data-i18n="athlete.movement-analysis">Movement analysis</h2>
+                <p data-i18n="athlete.measure-hold-time-and-review-your">Measure hold time and review your technique. Your video stays on your device.</p>
+                <a class="secondary home-primary" href="#catalog" data-i18n="athlete.choose-an-exercise-to-analyze">Choose an exercise to analyze</a>
               </section>
               <section class="dashboard-section" aria-labelledby="home-progress-title">
-                <h2 id="home-progress-title">התקדמות באימון</h2>
+                <h2 id="home-progress-title" data-i18n="athlete.training-progress">Training progress</h2>
                 <p id="home-workout-progress"></p>
-                <a class="quiet-link" href="./training.html#progress-title">אימונים ומדידות שמורות</a>
+                <a class="quiet-link" href="./training.html#progress-title" data-i18n="athlete.saved-workouts-and-measurements">Saved workouts and measurements</a>
               </section>
             </div>
           </div>
-          <section aria-labelledby="recent-heading" class="home-recent dashboard-section"><h2 id="recent-heading">ניתוחים אחרונים</h2><div id="home-analysis-history"></div><a class="quiet-link" href="#history">כל הניתוחים</a></section>
+          <section aria-labelledby="recent-heading" class="home-recent dashboard-section"><h2 id="recent-heading" data-i18n="athlete.recent-analyses">Recent analyses</h2><div id="home-analysis-history"></div><a class="quiet-link" href="#history" data-i18n="athlete.all-analyses">All analyses</a></section>
         </div>
       </section>
       <section id="catalogView" class="view catalog-view" hidden="">
         <span id="catalog"></span>
         <header class="page-header">
-          <a class="icon-button back" href="#home" aria-label="חזרה"
-            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <a class="icon-button back" href="#home" aria-label="Back"
+             data-i18n-attrs="aria-label:athlete.back"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
               <use href="#i-arrow"></use></svg
           ></a>
           <div class="library-brand" dir="ltr"><span></span><img src="./assets/brand/movalyt-mark.svg" width="32" height="32" alt="" /><b>MOVALYT</b><span></span></div>
-          <h1 id="catalog-title" tabindex="-1">בחר תרגיל לניתוח</h1>
+          <h1 id="catalog-title" tabindex="-1" data-i18n="athlete.select-an-exercise-for-analysis">Select an exercise for analysis</h1>
         </header>
         <div class="view-body">
           <span id="catalogCount" class="eyebrow"></span>
-          <p class="subline catalog-intro">בחרו תרגיל עם ניתוח זמין או עיינו בהנחיות הצילום.</p>
+          <p class="subline catalog-intro" data-i18n="athlete.choose-an-exercise-to-analyze-or">Choose an exercise to analyze or review its filming guide.</p>
           <p id="libraryNotice" class="storage-notice" role="status" hidden></p>
           <div class="library-tools">
-            <label class="catalog-search"><span>חיפוש תרגיל בעברית או באנגלית</span><input id="librarySearch" type="search" placeholder="חיפוש תרגיל" autocomplete="off" /></label>
-            <details id="catalogOptions" class="catalog-options"><summary aria-label="סינון ומיון" title="סינון ומיון"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 4v6m8 4v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></summary><div class="catalog-filter-fields">
-            <label>הצגה<select id="libraryFilter"><option value="skills">מיומנויות</option><option value="all">כל הספרייה</option><option value="supported">זמין או ניסיוני</option><option value="training">תרגילי הכנה</option></select></label>
-            <label>מיון<select id="librarySort"><option value="recommended">סדר מומלץ</option><option value="name">לפי שם</option><option value="available">זמינות ניתוח</option></select></label>
+            <label class="catalog-search"><span data-i18n="athlete.search-in-english-or-hebrew">Search in English or Hebrew</span><input id="librarySearch" type="search" placeholder="Search exercises" autocomplete="off"  data-i18n-attrs="placeholder:athlete.search-exercises"/></label>
+            <details id="catalogOptions" class="catalog-options"><summary aria-label="Filter and sort" title="Filter and sort" data-i18n-attrs="aria-label:athlete.filter-and-sort title:athlete.filter-and-sort"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 4v6m8 4v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></summary><div class="catalog-filter-fields">
+            <label><span data-i18n="athlete.show">Show</span><select id="libraryFilter"><option value="skills" data-i18n="athlete.skills">Skills</option><option value="all" data-i18n="athlete.full-library">Full library</option><option value="supported" data-i18n="athlete.available-or-experimental">Available or experimental</option><option value="training" data-i18n="athlete.training-drills">Training drills</option></select></label>
+            <label><span data-i18n="athlete.sort">Sort</span><select id="librarySort"><option value="recommended" data-i18n="athlete.recommended-order">Recommended order</option><option value="name" data-i18n="athlete.by-name">By name</option><option value="available" data-i18n="athlete.analysis-availability">Analysis availability</option></select></label>
             </div></details>
           </div>
-          <p id="catalogEmpty" role="status" hidden>לא נמצאו תרגילים. נסה שם אחר או שנה סינון.</p>
+          <p id="catalogEmpty" role="status" hidden data-i18n="athlete.no-exercises-found-try-a-different">No exercises found. Try a different search or filter.</p>
           <div id="catalogGrid" class="library-grid"></div>
         </div>
       </section>
       <section id="variationsView" class="view library-view" hidden aria-labelledby="variations-title">
-        <header class="page-header"><a class="icon-button back" href="#catalog" aria-label="חזרה לספרייה"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a><h1 id="variations-title" tabindex="-1">בחר וריאציה</h1></header>
+        <header class="page-header"><a class="icon-button back" href="#catalog" aria-label="Back to library" data-i18n-attrs="aria-label:athlete.back-to-library"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a><h1 id="variations-title" tabindex="-1" data-i18n="athlete.choose-a-variation">Choose a variation</h1></header>
         <div class="view-body">
           <div class="library-brand" dir="ltr"><span></span><img src="./assets/brand/movalyt-mark.svg" width="32" height="32" alt="" /><b>MOVALYT</b><span></span></div>
           <div id="familyHero" class="family-hero"></div>
-          <p class="subline family-intro">בחר את המנח שאתה מבצע</p>
-          <div id="assistanceOptions" class="library-assistance" role="group" aria-label="עזרה בגומייה"><button type="button" data-assistance="none" aria-pressed="true">ללא גומייה</button><button type="button" data-assistance="band" aria-pressed="false">עם גומיית עזר</button></div>
+          <p class="subline family-intro" data-i18n="athlete.choose-the-position-you-re-practicing">Choose the position you're practicing</p>
+          <div id="assistanceOptions" class="library-assistance" role="group" aria-label="Band assistance" data-i18n-attrs="aria-label:athlete.band-assistance"><button type="button" data-assistance="none" aria-pressed="true" data-i18n="athlete.unassisted">Unassisted</button><button type="button" data-assistance="band" aria-pressed="false" data-i18n="athlete.band-assisted">Band-assisted</button></div>
           <div id="variationGrid" class="library-grid variation-grid"></div>
-          <div id="variationActionbar" class="variation-actionbar" aria-label="המשך עם הווריאציה שנבחרה">
+          <div id="variationActionbar" class="variation-actionbar" aria-label="Continue with the selected variation" data-i18n-attrs="aria-label:athlete.continue-with-the-selected-variation">
             <p id="selectedVariationName" role="status"></p>
-            <button type="button" id="variationContinue" class="primary">להנחיות צילום</button>
+            <button type="button" id="variationContinue" class="primary" data-i18n="athlete.filming-guide">Filming guide</button>
           </div>
         </div>
       </section>
       <section id="guideView" class="view library-view" hidden aria-labelledby="guide-title">
-        <header class="page-header"><a id="guideBack" class="icon-button back" href="#catalog" aria-label="חזרה לבחירה"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a><h1 id="guide-title" tabindex="-1"></h1></header>
+        <header class="page-header"><a id="guideBack" class="icon-button back" href="#catalog" aria-label="Back to exercise selection" data-i18n-attrs="aria-label:athlete.back-to-exercise-selection"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a><h1 id="guide-title" tabindex="-1"></h1></header>
         <div class="view-body">
           <div class="library-brand" dir="ltr"><span></span><img src="./assets/brand/movalyt-mark.svg" width="32" height="32" alt="" /><b>MOVALYT</b><span></span></div>
-          <a id="guideSelection" class="selection-pill" href="#catalog" aria-label="שינוי תרגיל או וריאציה"></a><p id="guideAvailability" class="library-status"></p>
+          <a id="guideSelection" class="selection-pill" href="#catalog" aria-label="Change exercise or variation" data-i18n-attrs="aria-label:athlete.change-exercise-or-variation"></a><p id="guideAvailability" class="library-status"></p>
           <div id="guideArtwork" class="library-hero"></div><p id="guideEnglish" class="exercise-english" dir="ltr"></p><p id="guideDefinition" class="subline"></p>
-          <fieldset id="guideChecklist" class="filming-checklist"><legend class="visually-hidden">תנאי הצילום לבדיקה לפני ההעלאה</legend><label><input type="checkbox" />צילום מהצד</label><label><input type="checkbox" />מצלמה קבועה בגובה הגוף</label><label><input type="checkbox" />כל הגוף ונקודות המגע בפריים</label><label><input type="checkbox" />תאורה ברורה</label></fieldset>
-          <p class="filming-complete">כלול כניסה, החזקה ויציאה.</p>
+          <fieldset id="guideChecklist" class="filming-checklist"><legend class="visually-hidden" data-i18n="athlete.filming-checklist">Filming checklist</legend><label><input type="checkbox" /><span data-i18n="athlete.side-view">Side view</span></label><label><input type="checkbox" /><span data-i18n="athlete.steady-camera-at-body-height">Steady camera at body height</span></label><label><input type="checkbox" /><span data-i18n="athlete.full-body-and-contact-points-in">Full body and contact points in frame</span></label><label><input type="checkbox" /><span data-i18n="athlete.clear-lighting">Clear lighting</span></label></fieldset>
+          <p class="filming-complete" data-i18n="athlete.include-the-entry-hold-and-exit">Include the entry, hold, and exit.</p>
           <p id="guideLimit" class="library-limit"></p>
-          <button id="guideAnalyze" type="button" class="primary">התחל ניתוח</button>
-          <details class="guide-more"><summary>דגשים לביצוע ולצילום</summary><p id="guideLimitDetail"></p><section class="guide-instructions"><h2>דגשים לביצוע</h2><ol id="guideInstructions"></ol></section><div class="guide-panels"><article><h2>כך מכינים סרטון לניתוח</h2><p id="guideFilming"></p></article><article><h2>מנח ומדדים רלוונטיים</h2><ul id="guideCriteria"></ul></article></div>
-          <div class="library-history"><h2>הביצועים שלך</h2><p id="guideHistory"></p><a id="guideHistoryLink" href="#history">פתח היסטוריה ←</a></div>
-          <a id="guideWorkout" class="text-link" href="./workout.html?start=1&amp;exercise=plancheLean" hidden>בחירת הטיית פלאנץ׳ לאימון</a>
+          <button id="guideAnalyze" type="button" class="primary" data-i18n="athlete.start-analysis">Start analysis</button>
+          <details class="guide-more"><summary data-i18n="athlete.technique-and-filming-tips">Technique and filming tips</summary><p id="guideLimitDetail"></p><section class="guide-instructions"><h2 data-i18n="athlete.technique-tips">Technique tips</h2><ol id="guideInstructions"></ol></section><div class="guide-panels"><article><h2 data-i18n="athlete.how-to-film-your-attempt">How to film your attempt</h2><p id="guideFilming"></p></article><article><h2 data-i18n="athlete.position-and-measurements">Position and measurements</h2><ul id="guideCriteria"></ul></article></div>
+          <div class="library-history"><h2 data-i18n="athlete.your-performance">Your Performance</h2><p id="guideHistory"></p><a id="guideHistoryLink" href="#history" data-i18n="athlete.open-history">Open history →</a></div>
+          <a id="guideWorkout" class="text-link" href="./workout.html?start=1&amp;exercise=plancheLean" hidden data-i18n="athlete.add-planche-lean-to-your-workout">Add Planche Lean to your workout</a>
           </details>
         </div>
       </section>
@@ -378,181 +370,174 @@
         <span id="analyze"></span><span id="results"></span
         ><span id="replay"></span><span id="processing"></span>
         <header class="page-header analyzer-heading">
-          <a class="icon-button back" href="#home" aria-label="חזרה"
-            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <a class="icon-button back" href="#home" aria-label="Back"
+             data-i18n-attrs="aria-label:athlete.back"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
               <use href="#i-arrow"></use></svg
           ></a>
-          <h1 id="analyzer-title" tabindex="-1">העלאת סרטון</h1>
-          <a class="icon-button" href="#catalog" aria-label="קטלוג התרגילים"
-            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <h1 id="analyzer-title" tabindex="-1" data-i18n="athlete.upload-a-video">Upload a video</h1>
+          <a class="icon-button" href="#catalog" aria-label="Exercise catalog"
+             data-i18n-attrs="aria-label:athlete.exercise-catalog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
               <use href="#i-pose"></use></svg
           ></a>
         </header>
         <p id="resultExercise" class="result-exercise"></p>
-        <p id="sessionNotice" class="storage-notice" hidden="">
-          אחרי רענון צריך לבחור את הסרטון שוב. המדידות השמורות עדיין זמינות
-          בהיסטוריה.
-        </p>
+        <p id="sessionNotice" class="storage-notice" hidden="" data-i18n="athlete.refreshing-clears-the-selected-video-saved">Refreshing clears the selected video. Saved measurements remain in History.</p>
         <section class="upload-panel" aria-labelledby="upload-title">
           <div class="upload-intro capture-only">
-            <label for="exerciseSelect">התרגיל והווריאציה לניתוח</label>
+            <label for="exerciseSelect" data-i18n="athlete.exercise-and-variation-to-analyze">Exercise and variation to analyze</label>
             <select id="exerciseSelect"></select>
-            <a href="#catalog" class="quiet-link">שינוי תרגיל או וריאציה ←</a>
+            <a href="#catalog" class="quiet-link" data-i18n="athlete.change-exercise-or-variation-2">Change exercise or variation →</a>
             <p id="exerciseFilming"></p>
-            <label id="frontLeverConsent" hidden><input type="checkbox" id="frontLeverSideView" /> הסרטון צולם מהצד במצלמה קבועה. ברור לי שזה ניתוח ניסיוני, ללא ציון וללא אימות הווריאציה.</label>
-            <span class="eyebrow">עמידת ידיים · ניתוח במכשיר</span>
-            <h2 id="upload-title">בדיקת סרטון תרגול</h2>
-            <p class="upload-description">צלמו מהצד, כשכל הגוף בפריים.</p>
+            <label id="frontLeverConsent" hidden><input type="checkbox" id="frontLeverSideView" /> <span data-i18n="athlete.i-filmed-from-the-side-with">I filmed from the side with a steady camera. I understand that this experimental analysis gives no score and cannot verify the variation.</span></label>
+            <span class="eyebrow" data-i18n="athlete.handstand-on-device-analysis">Handstand · On-device analysis</span>
+            <h2 id="upload-title" data-i18n="athlete.review-a-training-video">Review a training video</h2>
+            <p class="upload-description" data-i18n="athlete.film-from-the-side-with-your-2">Film from the side with your whole body in frame.</p>
           </div>
-          <div id="uploadArtwork" class="upload-artwork capture-only" aria-label="איור התרגיל להמחשה"></div>
+          <div id="uploadArtwork" class="upload-artwork capture-only" aria-label="Exercise illustration" data-i18n-attrs="aria-label:athlete.exercise-illustration"></div>
           <label class="primary pick capture-only"
             ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
               <use href="#i-video"></use></svg
-            >בחירת סרטון<input id="file" type="file" accept="video/*" /></label
+            ><span data-i18n="athlete.choose-a-video-2">Choose a video</span><input id="file" type="file" accept="video/*" /></label
           ><input
             id="cameraFile"
             type="file"
             accept="video/*"
             capture="environment"
             hidden=""
-            aria-label="צילום וידאו במצלמה"
-          />
+            aria-label="Record with your camera"
+           data-i18n-attrs="aria-label:athlete.record-with-your-camera"/>
           <div class="capture-alternatives capture-only">
             <button id="openCamera" type="button">
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                 <use href="#i-camera"></use></svg
-              >צילום וידאו חדש
+              ><span data-i18n="athlete.record-a-new-video">Record a new video</span>
             </button>
           </div>
           <p class="private-note capture-only">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
               <use href="#i-check"></use></svg
-            >הווידאו נשאר במכשיר.
+            ><span data-i18n="athlete.your-video-stays-on-your-device">Your video stays on your device.</span>
           </p>
           <details class="capture-tips capture-only">
-            <summary>הנחיות לצילום טוב</summary>
+            <summary data-i18n="athlete.filming-tips">Filming tips</summary>
             <div class="capture-guidelines">
               <div>
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <use href="#i-camera"></use></svg
                 ><span
-                  ><strong>צילום מהצד</strong><small>בגובה הגוף</small></span
+                  ><strong data-i18n="athlete.side-view">Side view</strong><small data-i18n="athlete.body-height">Body height</small></span
                 >
               </div>
               <div>
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <use href="#i-frame"></use></svg
                 ><span
-                  ><strong>כל הגוף בפריים</strong
-                  ><small>מכפות הידיים עד הרגליים</small></span
+                  ><strong data-i18n="athlete.the-whole-body-in-frame">The whole body in frame.</strong
+                  ><small data-i18n="athlete.from-hands-to-feet">From hands to feet</small></span
                 >
               </div>
               <div>
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <use href="#i-sun"></use></svg
                 ><span
-                  ><strong>תאורה ברורה</strong
-                  ><small>ללא אור חזק מאחור</small></span
+                  ><strong data-i18n="athlete.clear-lighting">Clear lighting</strong
+                  ><small data-i18n="athlete.avoid-strong-backlighting">Avoid strong backlighting</small></span
                 >
               </div>
               <div>
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <use href="#i-stable"></use></svg
                 ><span
-                  ><strong>טלפון יציב</strong
-                  ><small>מרחק של כ־2–3 מטרים</small></span
+                  ><strong data-i18n="athlete.keep-your-phone-steady">Keep your phone steady</strong
+                  ><small data-i18n="athlete.about-2-3-meters-away">About 2–3 meters away</small></span
                 >
               </div>
             </div>
           </details>
 
-          <section id="uploadReview" class="upload-review capture-only" hidden aria-label="בדיקת הסרטון לפני ניתוח">
-            <h2 id="upload-review-title" tabindex="-1">בדיקת הסרטון</h2>
+          <section id="uploadReview" class="upload-review capture-only" hidden aria-label="Review your video before analysis" data-i18n-attrs="aria-label:athlete.review-your-video-before-analysis">
+            <h2 id="upload-review-title" tabindex="-1" data-i18n="athlete.review-video">Review video</h2>
             <p id="uploadReviewStatus" role="status"></p>
             <fieldset id="handstandCaptureQuestions" aria-describedby="handstandCaptureNote" hidden>
-              <legend>תנאי הצילום</legend>
-              <label for="handstandCaptureAngle">צילום ישירות מהצד?</label>
+              <legend data-i18n="athlete.filming-conditions">Filming conditions</legend>
+              <label for="handstandCaptureAngle" data-i18n="athlete.was-the-video-filmed-directly-from">Was the video filmed directly from the side?</label>
               <select id="handstandCaptureAngle">
-                <option value="unsure" selected>לא בטוח</option>
-                <option value="yes">כן</option>
-                <option value="no">לא</option>
+                <option value="unsure" selected data-i18n="athlete.not-sure">Not sure</option>
+                <option value="yes" data-i18n="athlete.yes">Yes</option>
+                <option value="no" data-i18n="athlete.no">No</option>
               </select>
-              <label for="handstandCaptureFraming">כל הגוף נראה לאורך הניסיון?</label>
+              <label for="handstandCaptureFraming" data-i18n="athlete.is-your-whole-body-visible-throughout">Is your whole body visible throughout the attempt?</label>
               <select id="handstandCaptureFraming">
-                <option value="unsure" selected>לא בטוח</option>
-                <option value="yes">כן</option>
-                <option value="no">לא</option>
+                <option value="unsure" selected data-i18n="athlete.not-sure">Not sure</option>
+                <option value="yes" data-i18n="athlete.yes">Yes</option>
+                <option value="no" data-i18n="athlete.no">No</option>
               </select>
-              <label for="handstandCaptureSupport">נעזרת בקיר או בתמיכה?</label>
+              <label for="handstandCaptureSupport" data-i18n="athlete.did-you-use-a-wall-or">Did you use a wall or support?</label>
               <select id="handstandCaptureSupport">
-                <option value="unsure" selected>לא בטוח</option>
-                <option value="yes">כן</option>
-                <option value="no">לא</option>
+                <option value="unsure" selected data-i18n="athlete.not-sure">Not sure</option>
+                <option value="yes" data-i18n="athlete.yes">Yes</option>
+                <option value="no" data-i18n="athlete.no">No</option>
               </select>
             </fieldset>
-            <button id="startReviewedAnalysis" type="button" class="primary" disabled>התחלת ניתוח</button>
-            <details class="upload-preview"><summary>צפייה בסרטון שנבחר</summary><p id="uploadFileLabel"></p><video id="uploadPreview" controls playsinline muted preload="metadata" aria-label="תצוגה מקדימה של הסרטון שנבחר"></video><p class="note">צפייה מקדימה אינה ניתוח. התוצאות יופיעו רק אחרי עיבוד הסרטון.</p></details>
-              <details class="capture-measurement-info"><summary>מתי מוצג מדד טכניקה?</summary><p id="handstandCaptureNote">הציון מסתמך על התשובות שלך. האפליקציה אינה מאמתת אוטומטית את תנאי הצילום או את התמיכה. אפשר למדוד זמן גם כשהתנאים אינם ודאיים.</p></details>
-            <button id="replaceUpload" type="button" class="primary" hidden>בחירת סרטון אחר</button>
-            <button id="discardUpload" type="button" class="secondary">ביטול בחירת הסרטון</button>
+            <button id="startReviewedAnalysis" type="button" class="primary" disabled data-i18n="athlete.start-analysis-2">Start analysis</button>
+            <details class="upload-preview"><summary data-i18n="athlete.view-selected-video">View selected video</summary><p id="uploadFileLabel"></p><video id="uploadPreview" controls playsinline muted preload="metadata" aria-label="Preview of the selected video" data-i18n-attrs="aria-label:athlete.preview-of-the-selected-video"></video><p class="note" data-i18n="athlete.analysis-starts-after-you-confirm-the">Analysis starts after you confirm the video. Results appear once processing finishes.</p></details>
+              <details class="capture-measurement-info"><summary data-i18n="athlete.when-is-a-technique-score-available">When is a technique score available?</summary><p id="handstandCaptureNote" data-i18n="athlete.the-score-depends-on-your-answers">The score depends on your answers. The app cannot independently verify the camera setup or use of support. Hold time may still be available.</p></details>
+            <button id="replaceUpload" type="button" class="primary" hidden data-i18n="athlete.select-another-video">Select another video</button>
+            <button id="discardUpload" type="button" class="secondary" data-i18n="athlete.clear-selected-video">Clear selected video</button>
           </section>
           <div id="analysisStage" hidden="">
             <p id="processingExercise" class="processing-exercise"></p>
-            <div class="processing-illustration"><div id="processingIllustration"></div><p>איור להמחשה · אינו פריים מהסרטון</p></div>
+            <div class="processing-illustration"><div id="processingIllustration"></div><p data-i18n="athlete.exercise-illustration-separate-from-your-video">Exercise illustration · separate from your video</p></div>
             <canvas
               id="analysisCanvas"
-              aria-label="הפריים הנוכחי בניתוח"
-            ></canvas>
+              aria-label="Current video frame"
+             data-i18n-attrs="aria-label:athlete.current-video-frame"></canvas>
             <p id="trackingStatus" role="status"></p>
             <div class="progress-readout">
-              <span>התקדמות הסריקה</span
+              <span data-i18n="athlete.scan-progress">Scan progress</span
               ><output id="analysisPercent">0%</output>
             </div>
             <progress
               id="prog"
               value="0"
               max="1"
-              aria-label="התקדמות הניתוח"
-            ></progress>
+              aria-label="Analysis progress"
+             data-i18n-attrs="aria-label:athlete.analysis-progress"></progress>
             <ol class="analysis-steps">
-              <li data-stage="decode">בדיקת הסרטון</li>
-              <li data-stage="model">טעינת מודל התנועה</li>
-              <li data-stage="scan">זיהוי נקודות גוף</li>
-              <li data-stage="scoring">ניתוח טכניקה</li>
-              <li data-stage="render">יצירת המשוב</li>
+              <li data-stage="decode" data-i18n="athlete.review-video">Review video</li>
+              <li data-stage="model" data-i18n="athlete.loading-pose-model">Loading pose model</li>
+              <li data-stage="scan" data-i18n="athlete.tracking-pose-landmarks">Tracking pose landmarks</li>
+              <li data-stage="scoring" data-i18n="athlete.technique-analysis">Technique Analysis</li>
+              <li data-stage="render" data-i18n="athlete.preparing-feedback">Preparing feedback</li>
             </ol>
-            <p class="privacy-inline">
-              הניתוח מתבצע במכשיר. משך העיבוד תלוי באורך הסרטון ובמכשיר שלך.
-            </p>
+            <p class="privacy-inline" data-i18n="athlete.analysis-runs-on-your-device-processing">Analysis runs on your device. Processing time depends on your device and video length.</p>
           </div>
           <div id="status" role="status" aria-live="polite"></div>
-          <button id="retryAnalysis" class="secondary" type="button" hidden="">
-            בחר וידאו לניסיון חוזר</button
+          <button id="retryAnalysis" class="secondary" type="button" hidden="" data-i18n="athlete.select-video-for-retry">Select Video for Retry</button
           ><button
             id="cancelAnalysis"
             class="secondary"
             type="button"
             hidden=""
-          >
-            ביטול הניתוח</button
+           data-i18n="athlete.cancel-analysis">Cancel analysis</button
           ><video id="v" muted="" playsinline="" preload="auto"></video>
         </section>
         <div id="attemptSave"></div>
         <section id="frontLeverReport" class="front-lever-report" hidden aria-live="polite"></section>
-        <section id="out" aria-label="דוח המדידה והמשוב">
+        <section id="out" aria-label="Measurements and feedback" data-i18n-attrs="aria-label:athlete.measurements-and-feedback">
           <div id="replaySec">
             <header class="page-header player-heading">
-              <a class="icon-button back" href="#results" aria-label="חזרה"
-                ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <a class="icon-button back" href="#results" aria-label="Back"
+                 data-i18n-attrs="aria-label:athlete.back"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <use href="#i-arrow"></use></svg
               ></a>
-              <h1 id="playerTitle" tabindex="-1">צפייה בניסיון</h1>
+              <h1 id="playerTitle" tabindex="-1" data-i18n="athlete.watch-attempt">Watch attempt</h1>
               <button
                 id="expandPlayer"
                 class="icon-button"
                 type="button"
-                aria-label="הגדלת הסרטון"
-              >
+                aria-label="Expand video"
+               data-i18n-attrs="aria-label:athlete.expand-video">
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <use href="#i-expand"></use>
                 </svg>
@@ -566,16 +551,16 @@
                   viewBox="0 0 24 24"
                 >
                   <use href="#i-pose"></use></svg
-                >שלד</label
+                ><span data-i18n="athlete.pose-overlay">Pose overlay</span></label
               >
-              <a class="secondary next-attempt" href="#analyze">ניסיון נוסף</a>
+              <a class="secondary next-attempt" href="#analyze" data-i18n="athlete.analyze-another-attempt">Analyze another attempt</a>
             </div>
             <p id="handstandTimingOnly" class="note" role="status" hidden></p>
             <div class="player-surface">
               <canvas
                 id="cv"
-                aria-label="הסרטון המנותח עם נקודות הגוף"
-              ></canvas>
+                aria-label="Analyzed video with pose landmarks"
+               data-i18n-attrs="aria-label:athlete.analyzed-video-with-pose-landmarks"></canvas>
             </div>
             <div class="playback-controls">
               <div class="timeline" dir="ltr">
@@ -586,13 +571,11 @@
                   max="1"
                   step="0.01"
                   value="0"
-                  aria-label="מיקום בסרטון"
-                />
+                  aria-label="Video position"
+                 data-i18n-attrs="aria-label:athlete.video-position"/>
                 <div class="playback-meta">
                   <output id="playerTime"></output
-                  ><button id="spd" class="speed" type="button">
-                    מהירות ×1
-                  </button>
+                  ><button id="spd" class="speed" type="button" data-i18n="athlete.speed-1">Speed ×1</button>
                 </div>
               </div>
               <div class="transport frame-controls" dir="ltr">
@@ -600,34 +583,32 @@
                   id="prev"
                   class="icon-button"
                   type="button"
-                  aria-label="פריים קודם"
-                >
+                  aria-label="Previous frame"
+                 data-i18n-attrs="aria-label:athlete.previous-frame">
                   <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                     <use href="#i-arrow" /></svg
-                  ><span class="control-caption">קודם</span>
+                  ><span class="control-caption" data-i18n="athlete.previous">Previous</span>
                 </button>
                 <button
                   id="play"
                   class="play-button"
                   type="button"
-                  aria-label="נגן"
-                >
-                  נגן
-                </button>
+                  aria-label="Play"
+                 data-i18n-attrs="aria-label:athlete.play" data-i18n="athlete.play">Play</button>
                 <button
                   id="next"
                   class="icon-button"
                   type="button"
-                  aria-label="פריים הבא"
-                >
+                  aria-label="Next frame"
+                 data-i18n-attrs="aria-label:athlete.next-frame">
                   <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                     <use href="#i-arrow" /></svg
-                  ><span class="control-caption">הבא</span>
+                  ><span class="control-caption" data-i18n="athlete.next">Next</span>
                 </button>
               </div>
             </div>
             <details class="overlay-options">
-              <summary>עוד אפשרויות תצוגה</summary>
+              <summary data-i18n="athlete.more-view-options">More View Options</summary>
 <label class="angle-switch"
                 ><input id="showAngles" type="checkbox" /><svg
                   class="icon"
@@ -635,12 +616,12 @@
                   viewBox="0 0 24 24"
                 >
                   <use href="#i-angle"></use></svg
-                >זוויות מפרקים</label
+                ><span data-i18n="athlete.joint-angles">Joint Angles</span></label
               >
 
               <label class="advanced-overlay-control"
-                ><input id="advancedOverlay" type="checkbox" />שלד מתקדם
-                <small>כל נקודות הזיהוי האמינות</small></label
+                ><input id="advancedOverlay" type="checkbox" /><span data-i18n="athlete.detailed-pose-overlay">Detailed pose overlay</span>
+                <small data-i18n="athlete.all-reliable-pose-landmarks">All reliable pose landmarks</small></label
               >
               <div id="replayMoments" class="replay-moments" hidden=""></div>
             </details>
@@ -654,28 +635,26 @@
               id="playerInsights"
               class="handstand-insights"
               hidden=""
-              aria-label="שלבי התרגיל והשליטה"
-            ></section>
+              aria-label="Movement phases and control"
+             data-i18n-attrs="aria-label:athlete.movement-phases-and-control"></section>
             <a class="secondary report-link" href="#results" id="reportLink"
-              >לתוצאות ולהמלצות</a
+               data-i18n="athlete.see-results-and-recommendations">See results and recommendations</a
             >
-            <h3 class="section-label" hidden="" id="playerMetricsHeading">
-              מדדי הטכניקה שלך
-            </h3>
+            <h3 class="section-label" hidden="" id="playerMetricsHeading" data-i18n="athlete.your-technique-metrics">Your Technique Metrics</h3>
             <div
               class="result-metrics metric-grid"
               hidden=""
               id="playerMetrics"
             ></div>
             <p id="replayTrimNotice" class="note"></p>
-            <p id="tlLabel" class="hold">קו הגוף לאורך התנועה</p>
+            <p id="tlLabel" class="hold" data-i18n="athlete.body-line-throughout-the-movement">Body line throughout the movement</p>
             <canvas id="tl"></canvas>
           </div>
           <div id="holdSec" style="display: none">
-            <canvas id="attemptFrame" aria-label="פריים מלא מהניסיון שנמדד"></canvas>
+            <canvas id="attemptFrame" aria-label="Full frame from the measured attempt" data-i18n-attrs="aria-label:athlete.full-frame-from-the-measured-attempt"></canvas>
             <div class="result-summary">
-              <div aria-label="ציון הטכניקה" class="score-ring" role="img">
-                <span class="score-label">מדד טכניקה ניסיוני</span>
+              <div aria-label="Technique score" class="score-ring" role="img" data-i18n-attrs="aria-label:athlete.technique-score">
+                <span class="score-label" data-i18n="athlete.experimental-technique-index">Experimental Technique Index</span>
                 <svg aria-hidden="true" viewBox="0 0 200 200">
                   <circle class="ring-track" cx="100" cy="100" r="86"></circle>
                   <circle
@@ -701,81 +680,79 @@
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                 <use href="#i-play" />
               </svg>
-              צפה בסרטון עם שלד
+              <span data-i18n="athlete.watch-video-with-pose-overlay">Watch video with pose overlay</span>
             </a>
             <h2 hidden="" id="resultQuality"></h2>
-            <a class="secondary next-attempt" href="#analyze">בחירת סרטון לניסיון נוסף</a>
+            <a class="secondary next-attempt" href="#analyze" data-i18n="athlete.choose-a-video-for-another-attempt">Choose a video for another attempt</a>
             <div hidden="" id="legacyScoreElements">
               <svg
-                aria-label="מדדי הביצוע"
+                aria-label="Performance metrics"
                 id="scoreRadar"
                 preserveaspectratio="xMidYMid meet"
                 role="img"
                 viewBox="0 0 380 360"
-              ></svg
+               data-i18n-attrs="aria-label:athlete.performance-metrics"></svg
               ><span class="score" id="score"></span>
-              <p class="radar-score-note" id="hold">ציון טכניקה בלבד</p>
+              <p class="radar-score-note" id="hold" data-i18n="athlete.technique-score-only">Technique score only</p>
               <div class="result-metrics" id="resultMetrics"></div>
               <div class="result-highlights" id="resultHighlights"></div>
             </div>
           </div>
           <section
-            aria-label="המשוב שלך"
+            aria-label="Your Feedback"
             class="coach-panel"
             hidden=""
             id="coachPanel"
-          >
+           data-i18n-attrs="aria-label:athlete.your-feedback">
             <div class="coach-topline">
               <span class="coach-badge" id="coachBadge"></span>
             </div>
-            <h2 class="visually-hidden">ניתוח הביצוע</h2>
+            <h2 class="visually-hidden" data-i18n="athlete.performance-analysis">Performance Analysis</h2>
             <section class="report-section report-focus">
               <button id="resultMoment" class="secondary" type="button" hidden></button>
-              <h3>מה אפשר לבדוק בניסיון הבא</h3>
+              <h3 data-i18n="athlete.what-to-look-for-in-the">What to look for in the next attempt</h3>
               <p class="coach-summary" id="coachSummary"></p>
             </section>
             <p id="measurementNotice" class="note" role="status" hidden=""></p>
             <section class="report-section report-strength">
-              <h3>נקודת חוזק במדידה</h3>
+              <h3 data-i18n="athlete.measured-strength">Measured strength</h3>
               <p class="coach-strength" id="coachStrength"></p>
             </section>
             <section class="report-section report-evidence">
-              <h3>מה המדידות מראות</h3>
+              <h3 data-i18n="athlete.what-the-measurements-show">What the measurements show</h3>
               <div class="coach-observations" id="coachObservations"></div>
             </section>
             <details class="measurement-details" id="advancedReport">
-              <summary>פירוט מדדים מתקדם</summary>
+              <summary data-i18n="athlete.detailed-measurements">Detailed measurements</summary>
             <section class="report-section report-practice">
-              <h3>אפשרויות תרגול</h3>
+              <h3 data-i18n="athlete.practice-options">Practice Options</h3>
               <div class="coach-drills" id="coachDrills"></div>
             </section>
             <section class="report-section" hidden="" id="reportTarget">
-              <h3>יעד לאימון הבא</h3>
+              <h3 data-i18n="athlete.goal-for-your-next-session">Goal for your next session</h3>
               <p id="reportTargetText"></p>
             </section>
-            <section class="report-section report-metrics"><h3>מדדי הטכניקה</h3><div aria-label="הסבר מדדי הציון" class="score-breakdown" id="scoreBreakdown"></div></section>
+            <section class="report-section report-metrics"><h3 data-i18n="athlete.technique-metrics">Technique metrics</h3><div aria-label="How to read the scores" class="score-breakdown" id="scoreBreakdown" data-i18n-attrs="aria-label:athlete.how-to-read-the-scores"></div></section>
               <section
                 id="resultInsights"
                 class="handstand-insights"
                 hidden=""
-                aria-label="שלבי התרגיל והשליטה"
-              ></section>
+                aria-label="Movement phases and control"
+               data-i18n-attrs="aria-label:athlete.movement-phases-and-control"></section>
 
               <div id="advancedEvidence"></div>
               <p class="coach-quality" id="coachQuality"></p>
               <p class="gemini-status" id="geminiStatus"></p>
             </details>
-            <p class="note">
-              תרגלו לצד קיר ובמרחב פנוי. אם מופיע כאב, הפסיקו את התרגיל.
-            </p>
+            <p class="note" data-i18n="athlete.practice-near-a-wall-with-plenty">Practice near a wall with plenty of clear space. Stop if you feel pain.</p>
 
           </section>
         </section>
       </section>
       <section aria-labelledby="history-title" hidden="" id="historyView">
         <span id="history"></span
-        ><a aria-label="חזרה לבית" class="icon-button back" href="#home"
-          ><svg
+        ><a aria-label="Back to Home" class="icon-button back" href="#home"
+           data-i18n-attrs="aria-label:athlete.back-to-home"><svg
             aria-hidden="true"
             fill="none"
             stroke="currentColor"
@@ -786,36 +763,31 @@
           >
             <path d="m14 5-7 7 7 7"></path></svg
         ></a>
-        <h1 id="history-title" tabindex="-1">ההיסטוריה שלך</h1>
-        <nav class="history-destinations" aria-label="סוג היסטוריה"><a href="#history" aria-current="page">ניתוחי וידאו</a><a href="./training.html#progress-title">אימונים שמורים</a></nav>
-        <p class="history-note">
-          מדידות שנשמרו במכשיר הזה. הסרטונים אינם נשמרים. תנאי הצילום לא נשמרו, ולכן שינוי בציון אינו הוכחה להתקדמות.
-        </p>
-        <div aria-label="תצוגת היסטוריה" class="history-switch" role="group">
-          <button aria-pressed="true" id="historyGraphTab" type="button">
-            מדידות</button
-          ><button aria-pressed="false" id="historyListTab" type="button">
-            רשימה
-          </button>
+        <h1 id="history-title" tabindex="-1" data-i18n="athlete.your-history">Your history</h1>
+        <nav class="history-destinations" aria-label="History Type" data-i18n-attrs="aria-label:athlete.history-type"><a href="#history" aria-current="page" data-i18n="athlete.video-analysis">Video Analysis</a><a href="./training.html#progress-title" data-i18n="athlete.saved-workouts">Saved workouts</a></nav>
+        <p class="history-note" data-i18n="athlete.measurements-are-saved-on-this-device">Measurements are saved on this device. Videos and filming conditions are not stored, so changes in score alone cannot establish progress.</p>
+        <div aria-label="History view" class="history-switch" role="group" data-i18n-attrs="aria-label:athlete.history-view">
+          <button aria-pressed="true" id="historyGraphTab" type="button" data-i18n="athlete.measurements">Measurements</button
+          ><button aria-pressed="false" id="historyListTab" type="button" data-i18n="athlete.list">List</button>
         </div>
         <div class="history-chart" id="historyChart"></div>
         <details id="attempt-comparison" class="attempt-comparison" hidden>
-          <summary>השוואת זמני החזקה</summary>
-          <p>השוו את מקטעי ההחזקה שנמדדו. אם תחילת ההחזקה או סופה אינם נראים, הזמן המלא עשוי להיות ארוך יותר.</p>
+          <summary data-i18n="athlete.compare-hold-times">Compare hold times</summary>
+          <p data-i18n="athlete.compare-the-observed-hold-windows-if">Compare the observed hold windows. If either endpoint is out of view, the full hold may be longer.</p>
           <div id="comparison-controls" class="comparison-controls">
-            <label>ניסיון אחד<select id="compare-first"></select></label>
-            <label>ניסיון נוסף<select id="compare-second"></select></label>
+            <label><span data-i18n="athlete.1-attempt">1 attempt</span><select id="compare-first"></select></label>
+            <label><span data-i18n="athlete.analyze-another-attempt">Analyze another attempt</span><select id="compare-second"></select></label>
           </div>
           <div id="compare-output" role="status" aria-live="polite"></div>
         </details>
-        <h2>הניתוחים האחרונים</h2>
+        <h2 data-i18n="athlete.recent-analyses-2">Recent analyses</h2>
         <div aria-live="polite" id="history-list"></div>
-        <details class="experimental-history"><summary id="variationHistoryTitle">מדידות פרונט לבר ניסיוניות</summary>
-        <label for="variationHistoryFilter">היסטוריית וריאציה</label>
+        <details class="experimental-history"><summary id="variationHistoryTitle" data-i18n="athlete.experimental-front-lever-measurements">Experimental Front Lever measurements</summary>
+        <label for="variationHistoryFilter" data-i18n="athlete.variation-history">Variation history</label>
         <select id="variationHistoryFilter"></select>
         <div id="variationHistory" aria-live="polite"></div>
         </details>
-        <a class="feature-action" href="#catalog">בחירת תרגיל לניתוח חדש</a>
+        <a class="feature-action" href="#catalog" data-i18n="athlete.choose-an-exercise-for-a-new">Choose an exercise for a new analysis</a>
       </section>
     </main>
     <dialog id="aboutDialog" aria-labelledby="aboutTitle">
@@ -823,8 +795,8 @@
         id="closeAbout"
         class="icon-button"
         type="button"
-        aria-label="סגירה"
-      >
+        aria-label="Close"
+       data-i18n-attrs="aria-label:athlete.close">
         ×</button
       ><img
         src="./assets/brand/movalyt-mark.svg"
@@ -832,63 +804,59 @@
         height="42"
         alt=""
       />
-      <h2 id="aboutTitle">הפרופיל שלי</h2>
+      <h2 id="aboutTitle" data-i18n="athlete.my-profile">My profile</h2>
+      <div class="language-setting">
+        <label for="appLanguage" data-i18n="settings.language">App language</label>
+        <select id="appLanguage" aria-describedby="appLanguageStatus"></select>
+        <p id="appLanguageStatus" class="note" role="status"></p>
+      </div>
       <div id="savedPreferences"></div>
       <p id="preferencesError" class="note" role="status"></p>
-      <button id="restartOnboarding" class="secondary" type="button">
-        עריכת מטרות ותחומי עניין</button
+      <button id="restartOnboarding" class="secondary" type="button" data-i18n="athlete.edit-goals-and-interests">Edit goals and interests</button
       ><a href="#catalog" id="settingsCatalog" class="secondary"
-        >קטלוג התרגילים</a
+         data-i18n="athlete.exercise-catalog">Exercise catalog</a
       >
-      <a href="./training.html#plan" class="secondary">הגדרות תוכנית האימון</a>
+      <a href="./training.html#plan" class="secondary" data-i18n="athlete.training-plan-settings">Training plan settings</a>
       <details class="privacy-details">
-        <summary>פרטיות ונתונים</summary>
-        <p>
-          הווידאו ונקודות הגוף נשארים במכשיר. ההיסטוריה כוללת מדידות בלבד, ללא
-          הסרטונים.
-        </p>
-        <p class="version-note">MOVALYT · ניתוח מקומי · גרסה ניסיונית</p>
-        <p>עמידת ידיים נתמכת. פרונט לבר בבדיקה ניסיונית ללא ציון. הניתוח לפלאנץ׳ ולאל־סיט עדיין אינו זמין. משוב Gemini בענן נשאר חסום.</p>
-        <p>
-          איורי התרגילים הם המחשה בלבד, ואינם תוצאות ניתוח של משתמש.
-        </p>
+        <summary data-i18n="athlete.privacy-and-data">Privacy and data</summary>
+        <p data-i18n="athlete.your-video-and-pose-landmarks-stay-2">Your video and pose landmarks stay on your device. History stores measurements only.</p>
+        <p class="version-note" data-i18n="athlete.movalyt-on-device-analysis-experimental">MOVALYT · On-device analysis · Experimental</p>
+        <p data-i18n="athlete.handstand-analysis-is-available-front-lever">Handstand analysis is available. Front Lever analysis is experimental and unscored. Planche and L-Sit analysis are unavailable. Gemini cloud feedback is disabled.</p>
+        <p data-i18n="athlete.exercise-illustrations-are-for-guidance-only">Exercise illustrations are for guidance only and do not depict user results.</p>
       </details>
       <section class="cloud-choice">
         <p id="cloudNotice"></p>
-        <button id="cloudRequest" type="button" class="text-button">
-          מידע על משוב ענן</button
+        <button id="cloudRequest" type="button" class="text-button" data-i18n="athlete.about-cloud-feedback">About cloud feedback</button
         ><button
           id="revokeCloudConsent"
           type="button"
           class="text-button"
           hidden=""
-        >
-          ביטול הסכמה קודמת
-        </button>
+         data-i18n="athlete.withdraw-prior-consent">Withdraw prior consent</button>
       </section>
-      <a id="aboutAnalyze" class="primary" href="#catalog">לניתוח ניסיון חדש</a>
+      <a id="aboutAnalyze" class="primary" href="#catalog" data-i18n="athlete.analyze-a-new-attempt">Analyze a new attempt</a>
     </dialog>
     <dialog id="historyReportDialog" aria-labelledby="historyReportTitle">
-      <button type="button" id="closeHistoryReport" class="icon-button" aria-label="סגירת סיכום המדידה">×</button>
-      <h2 id="historyReportTitle" tabindex="-1">סיכום מדידה שמורה</h2><div id="historyReportBody"></div>
+      <button type="button" id="closeHistoryReport" class="icon-button" aria-label="Close measurement summary" data-i18n-attrs="aria-label:athlete.close-measurement-summary">×</button>
+      <h2 id="historyReportTitle" tabindex="-1" data-i18n="athlete.saved-measurement-summary">Saved measurement summary</h2><div id="historyReportBody"></div>
     </dialog>
-    <nav aria-label="ניווט באפליקציה" class="app-nav">
+    <nav aria-label="App navigation" class="app-nav" data-i18n-attrs="aria-label:athlete.app-navigation">
       <a aria-current="page" href="#home" id="navHome"
         ><svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"></path></svg
-        ><span>בית</span></a
+        ><span data-i18n="athlete.home">Home</span></a
       ><a href="#catalog" id="navAnalyze"
         ><svg aria-hidden="true" viewBox="0 0 24 24">
           <rect height="14" rx="3" width="18" x="3" y="5"></rect>
           <path d="m10 9 5 3-5 3z"></path></svg
-        ><span>ניתוח</span></a
-      ><a href="./training.html" id="navTraining"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"></path></svg><span>אימונים</span></a><a href="#history" id="navHistory"
+        ><span data-i18n="athlete.analysis">Analysis</span></a
+      ><a href="./training.html" id="navTraining"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12"></path></svg><span data-i18n="athlete.training-2">Training</span></a><a href="#history" id="navHistory"
         ><svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M4 4v6h6M4 10a8 8 0 1 1 0 5m8-8v5l3 2"></path></svg
-        ><span>היסטוריה</span></a
+        ><span data-i18n="athlete.history">History</span></a
       >
     </nav>
-    <noscript><p>כדי לנתח סרטון יש להפעיל JavaScript בדפדפן.</p></noscript>
+    <noscript data-i18n="athlete.enable-javascript-in-your-browser-to">Enable JavaScript in your browser to analyze a video.</noscript>
     <script type="module" src="./handstand-engine.js"></script>
     <script type="module" src="./home-ui.js"></script>
     <script type="module" src="./fitness-ui.js"></script>

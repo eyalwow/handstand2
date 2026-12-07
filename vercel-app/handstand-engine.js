@@ -1,3 +1,4 @@
+import { t, legacyText } from "./i18n.js";
 import {saveAttempt,persistWithRetry} from './analysis-history.js';
 import {handstandCaptureConfirmed} from "./upload-review.js";
 import {buildIntelligentCoaching} from "./handstand-coaching.js";
@@ -22,13 +23,13 @@ let stopReplay=()=>{};
 const K={L:{ear:7,shoulder:11,elbow:13,wrist:15,hip:23,ankle:27},R:{ear:8,shoulder:12,elbow:14,wrist:16,hip:24,ankle:28}};
 const NAME=Object.fromEntries(HANDSTAND_METRICS.map(({key,label})=>[key,label]));
 const TIP={
- arch:"האגן בורח קדימה מעבר לקו (גב מקושת). כווץ ישבן, הכנס צלעות פנימה והחזר את האגן מעל הכתפיים.",
- back:"האגן נשאר מאחורי הקו. הבא את האגן קדימה מעל הכתפיים וכווץ ישבן.",
- lean:"הגוף נוטה מהאנך. תאזן עם לחץ באצבעות: נופל קדימה = לחץ בקצות האצבעות, נופל אחורה = לחץ בכף היד.",
- shoulder:"הכתפיים לא פתוחות עד הסוף. דחוף גבוה דרך הכתפיים, אוזניים בין הידיים.",
- elbow:"המרפקים מתכופפים. נעל את הידיים והמשך לדחוף את הרצפה.",
- sway:"הרבה התנדנדות. תתרגל החזקות קצרות עם לחץ יציב באצבעות, או החזקות על קיר.",
- short:"ההחזקה קצרה (פחות מ-5 שניות), אז הציון פחות מדויק. נסה להחזיק 5 שניות ומעלה כדי לקבל תמונה מלאה."};
+ arch:t("handstand-engine.the-pelvis-runs-forward-over-the"),
+ back:t("handstand-engine.the-pelvis-stays-behind-the-line"),
+ lean:t("handstand-engine.body-tilts-from-the-vertical-balance"),
+ shoulder:t("handstand-engine.the-shoulders-are-not-open-to"),
+ elbow:t("handstand-engine.elbows-bend-lock-your-hands-and"),
+ sway:t("handstand-engine.a-lot-of-pitching-practice-short"),
+ short:t("handstand-engine.the-hold-is-short-less-than")};
 let LAST=null;
 const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 const ang=(a,b,c)=>{const u=[a[0]-b[0],a[1]-b[1]],w=[c[0]-b[0],c[1]-b[1]];
@@ -52,19 +53,19 @@ function analyzeEntry(fr,fps){
  const hiF=ms.filter(m=>m.hi&&m.a<12),arch=hiF.length>=2?med(hiF.map(m=>m.ban)):null;
  const sc={reach:ups.length?band(best.a,[8,40]):0,arch:arch==null?100:band(Math.max(0,arch),[.04,.15]),shoulder:band(med(ms.map(m=>m.sh)),[10,40]),elbow:band(med(ms.map(m=>m.el)),[10,35])};
  return{sc,total:sc.reach*.4+sc.arch*.25+sc.shoulder*.2+sc.elbow*.15,minAng:best.a,over:best.side<0,reached:ups.length>0&&best.a<=10,arch}}
-const ENAME={reach:"גובה הבעיטה",arch:"קו הגוף",shoulder:"כתפיים",elbow:"ידיים"};
-const ENTRYD={reach:["בעיטות לקיר: 5 x 5, מתמקדים בכוח הבעיטה ובכתפיים מעל הידיים","בעיטה בפעימה אחת עם רגל מובילה ישרה, ולא קפיצה על שתי הרגליים"],
- arch:["הולו בודי: 3 סטים של 20-30 שניות","בעיטות לקיר עם צלעות פנימה וישבן מכווץ כבר מההתחלה, גם אם הבעיטה קצרה יותר"]};
+const ENAME={reach:t("handstand-engine.kick-height"),arch:t("handstand-engine.body-line"),shoulder:t("handstand-engine.shoulders"),elbow:t("handstand-engine.hands")};
+const ENTRYD={reach:[t("handstand-engine.kicks-to-the-wall-5-x"),t("handstand-engine.kick-in-one-beat-with-a")],
+ arch:[t("handstand-engine.hollow-body-3-sets-of-20"),t("handstand-engine.kicks-to-the-wall-with-ribs")]};
 function showEntry(e){
- const T={reach:e.reached?"הרגליים הגיעו עד הקו האנכי מעל הידיים.":e.over?"עברת את הקו האנכי עם הרגליים. האט את הבעיטה ושמור על הגוף ישר כשאתה מגיע.":"הרגליים לא הגיעו עד הקו האנכי (עצרו בערך "+f1(e.minAng)+"° ממנו). בעט חזק יותר, והבא את הכתפיים מעל הידיים לפני הבעיטה.",
-  arch:e.sc.arch>=80?"הגוף נשאר ישר בעלייה, בלי קשת.":"הגב מתקשת בעלייה. התחל כבר בהתחלה עם צלעות פנימה, ישבן מכווץ וגב קעור (הולו), ורק אז בעט.",
-  shoulder:e.sc.shoulder>=80?"הכתפיים נשארות פתוחות בעלייה.":"הכתפיים נסגרות בעלייה. דחוף את הרצפה והרם את הכתפיים לכיוון האוזניים כבר בבעיטה.",
-  elbow:e.sc.elbow>=80?"הידיים נשארות ישרות בעלייה.":"המרפקים מתכופפים בעלייה. נעל את הידיים לפני שאתה בועט."};
+ const T={reach:e.reached?t("handstand-engine.the-legs-reached-up-to-the"):e.over?t("handstand-engine.you-ve-crossed-the-vertical-line"):t("handstand-engine.your-legs-stopped-about-short-of", { p0: f1(e.minAng) }),
+  arch:e.sc.arch>=80?t("handstand-engine.the-body-stays-straight-on-the"):t("handstand-engine.the-back-hardens-in-the-ascent"),
+  shoulder:e.sc.shoulder>=80?t("handstand-engine.the-shoulders-remain-open-on-the"):t("handstand-engine.shoulders-close-on-the-rise-push"),
+  elbow:e.sc.elbow>=80?t("handstand-engine.the-hands-remain-straight-on-the"):t("handstand-engine.the-elbows-bend-up-in-the")};
  const col=x=>x>=80?"good":x>=50?"mid":"bad";
- $("entrySum").textContent="ציון עלייה: "+Math.round(e.total)+" מתוך 100";
+ $("entrySum").textContent=t("handstand-engine.kick-up-score-out-of-100", { p0: Math.round(e.total) });
  $("entryList").innerHTML=Object.keys(T).map(n=>`<li><b>${ENAME[n]}</b> · <span style="color:var(--${col(e.sc[n])})">${lab(e.sc[n])}</span><br>${T[n]}</li>`).join("");
  const wk=Object.keys(T).filter(n=>e.sc[n]<80).sort((a,b)=>e.sc[a]-e.sc[b]).slice(0,2);
- $("entryDrills").innerHTML=wk.length?wk.map(n=>`<li style="margin:10px 0"><b>${ENAME[n]}</b><br>${(ENTRYD[n]||DRILLS[n]).map(d=>"• "+d).join("<br>")}</li>`).join(""):"<li>עלייה טובה. נסה להאריך את ההחזקה אחרי העלייה.</li>"}
+ $("entryDrills").innerHTML=wk.length?wk.map(n=>`<li style="margin:10px 0"><b>${ENAME[n]}</b><br>${(ENTRYD[n]||DRILLS[n]).map(d=>"• "+d).join("<br>")}</li>`).join(""):`<li>${t("handstand-engine.good-increase-try-to-extend-the")}</li>`}
 let poseRuntime=null,activeAnalysis=null;
 const seek=(v,t)=>seekVideoFrame(v,t);
 let videoObjectUrl=null;
@@ -78,7 +79,7 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
  $('attemptSave').replaceChildren();
  timingOnly.hidden=true;
  timingOnly.textContent='';
- if(exerciseId!=='handstand'&&!sideViewConfirmed){$('status').textContent='יש לאשר צילום צד יציב לפני הניתוח הניסיוני.';e.target.value='';return;}
+ if(exerciseId!=='handstand'&&!sideViewConfirmed){$('status').textContent=t("handstand-engine.stable-side-photography-should-be-confirmed");e.target.value='';return;}
  const timing={kind:"video-analysis",outcome:"error",capturePath:"none",stage:"decode"},analysisStarted=performance.now();
  const controller=new AbortController();activeAnalysis=controller;let analysisTimer;
  poseRuntime=new PoseRuntime({initOptions:{preferredDelegate:"CPU"}});
@@ -90,28 +91,28 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
   resetCoachFeedback();
  const st=$("status"),pg=$("prog"),v=$("v"),cancel=$("cancelAnalysis");$("out").style.display="none";pg.style.display="block";pg.value=0;cancel.hidden=false;
  try{
-  analysisUI.stage("decode");const decodeStarted=performance.now();st.textContent="בודק את הסרטון...";
+  analysisUI.stage("decode");const decodeStarted=performance.now();st.textContent=t("handstand-engine.checking-the-video");
   v.muted=true;if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=URL.createObjectURL(file);
   await loadVideo(v,videoObjectUrl,controller.signal);
   timing.decodeMs=performance.now()-decodeStarted;
-  if(v.duration>120){timing.outcome="too-long";pg.style.display="none";st.textContent="הסרטון ארוך מדי לניתוח. נסו לבחור סרטון של עד שתי דקות.";return}
+  if(v.duration>120){timing.outcome="too-long";pg.style.display="none";st.textContent=t("handstand-engine.the-video-is-too-long-for");return}
   const w=v.videoWidth,h=v.videoHeight,fps=10,times=sampleTimes(v.duration,fps),n=times.length;
   analysisUI.preview(v,w,h);
-  if(!w||!h||!(n>0))throw Object.assign(new Error("הסרטון קצר מדי או שאינו ניתן לפענוח."),{code:"video-decode"});
+  if(!w||!h||!(n>0))throw Object.assign(new Error(t("handstand-engine.the-video-is-too-short-or")),{code:"video-decode"});
   const cvs=document.createElement("canvas");const sc=Math.min(1,480/Math.max(w,h));cvs.width=Math.round(w*sc);cvs.height=Math.round(h*sc);const cx=cvs.getContext("2d");
-  analysisUI.stage("model");timing.stage="model";st.textContent="טוען מודל (בפעם הראשונה לוקח כמה שניות)...";const modelStarted=performance.now();
+  analysisUI.stage("model");timing.stage="model";st.textContent=t("handstand-engine.loading-model-first-time-takes-a");const modelStarted=performance.now();
   const ready=await poseRuntime.init(controller.signal);timing.modelMs=performance.now()-modelStarted;timing.poseDelegate=ready.delegate;timing.execution=ready.execution;
-  analysisTimer=setTimeout(()=>controller.abort(new DOMException("הניתוח עבר את מגבלת הזמן.","TimeoutError")),analysisTimeoutMs(v.duration));
+  analysisTimer=setTimeout(()=>controller.abort(new DOMException(t("handstand-engine.the-surgery-exceeded-the-time-limit"),"TimeoutError")),analysisTimeoutMs(v.duration));
   let fr=null,poseMs=0,poseRoundTripMs=0,frameExtractionMs=0,poseFrames=0;let sampledTimes=[];
   const det=async timestamp=>{const extractionStarted=performance.now(),bitmap=await createImageBitmap(cvs);frameExtractionMs+=performance.now()-extractionStarted;const started=performance.now();
    const result=await poseRuntime.detect(bitmap,controller.signal,timestamp);poseRoundTripMs+=performance.now()-started;poseMs+=result.inferenceMs;poseFrames++;
    const landmarks=result.landmarks?result.landmarks.map(p=>({x:p.x*w,y:p.y*h,v:p.v})):null;analysisUI.frame(cvs,landmarks,w,h,v.currentTime);return landmarks};
-  analysisUI.stage("scan");timing.stage="scan";st.textContent="מנתח את הסרטון...";
+  analysisUI.stage("scan");timing.stage="scan";st.textContent=t("handstand-engine.analyzing-the-video");
   const samplingStarted=performance.now();
   timing.capturePath="fixed-sequential-seek";
   const scanOptions={video:v,times,signal:controller.signal,
    capture:async timestamp=>{cx.drawImage(v,0,0,cvs.width,cvs.height);return det(timestamp)},
-   onProgress:value=>{analysisUI.progress(value);pg.value=value;st.textContent="מנתח את הסרטון... "+Math.round(value*100)+"%"}};
+   onProgress:value=>{analysisUI.progress(value);pg.value=value;st.textContent=t("handstand-engine.analyzing-video", { p0: Math.round(value*100) })}};
   const sampled=exerciseId==='handstand'?await scanHandstandFrames(scanOptions):await scanVideoFrames(scanOptions);
   fr=sampled.frames;sampledTimes=sampled.timestamps;
   timing.scanMs=performance.now()-samplingStarted;timing.poseMs=poseMs;timing.poseRoundTripMs=poseRoundTripMs;timing.workerOverheadMs=Math.max(0,poseRoundTripMs-poseMs);timing.frameExtractionMs=frameExtractionMs;timing.samplingWaitMs=Math.max(0,timing.scanMs-poseRoundTripMs-frameExtractionMs);timing.poseFrames=poseFrames;
@@ -127,9 +128,9 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
    if(fr.some(Boolean)){
     await replay(fr,v,w,h,K[sideOf(fr)],null,fps,0,null,poseTimes);
     if(controller.signal.aborted)throw controller.signal.reason;
-    $('replayTrimNotice').textContent='הסרטון המלא · Front Lever ניסיוני, ללא אימות הווריאציה וללא ציון.';
+    $('replayTrimNotice').textContent=t("handstand-engine.the-full-video-front-lever-is");
     $('out').style.display='block';timing.outcome='unreliable';
-   }else{timing.outcome='no-pose';st.textContent='לא זוהה גוף. נסו צילום צד ברור עם כל הגוף בפריים.';}
+   }else{timing.outcome='no-pose';st.textContent=t("handstand-engine.no-body-detected-try-a-clear");}
    persistFrontLever(result,$('attemptSave'));
    return;
   }
@@ -160,7 +161,7 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
 
   timing.scoringMs=performance.now()-scoringStarted;
   const seen=fr.map((f,i)=>f?i:-1).filter(i=>i>=0);
-  if(!seen.length){timing.outcome="no-pose";$("retryAnalysis").hidden=false;st.textContent="לא הצלחנו לזהות גוף בסרטון. נסו לצלם מהצד כשכל הגוף מופיע בפריים.";return}
+  if(!seen.length){timing.outcome="no-pose";$("retryAnalysis").hidden=false;st.textContent=t("handstand-engine.we-couldn-t-identify-a-body");return}
   st.textContent="";
   $("measurementNotice").hidden=reliable;
   $("holdSec").style.display=reliable?"block":"none";
@@ -177,19 +178,19 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
    evidence=plan.evidence.filter(item=>Number.isFinite(item.start)&&Number.isFinite(item.end));
    renderHandstandInsights(feedbackTimeline,plan,holdTiming);
    $("measurementNotice").hidden=false;
-    $("measurementNotice").textContent=(res&&ent?"הציון כולל את חלונות העלייה וההחזקה ששויכו לאותו ניסיון. ":res?"הציון מתייחס להחזקה בלבד; לא התקבל ציון עלייה לניסיון הזה. ":"הציון מתייחס לעלייה בלבד; לא נמדדה החזקה מספקת. ")+"זהו מדד דו־ממדי ניסיוני של טכניקה ותנודת אגן אופקית, שטרם כויל מול דירוג מאמן. משך ההחזקה מוצג בנפרד ואינו מוסיף נקודות. אין אפשרות לקבוע מהצילום אם הייתה תמיכת קיר.";
+    $("measurementNotice").textContent=t("handstand-engine.this-experimental-2d-score-covers-technique", { p0: res&&ent?(t("handstand-engine.the-score-includes-the-ascending-and") + " "):res?(t("handstand-engine.the-score-refers-to-possession-only") + " "):(t("handstand-engine.the-score-only-refers-to-the") + " ") });
    timing.renderMs=performance.now()-renderStarted;timing.outcome="scored";
   }else{
    $("measurementNotice").textContent=measurement.diagnostics.legsApart
-    ?"בפיסוק הרגליים קשה לנו להעריך את קו הגוף בצורה הוגנת. נסו סרטון נוסף עם רגליים קרובות, כשהגוף כולו בפריים."
-    :"לא הצלחנו למדוד את העמידה בביטחון. נסו לצלם מהצד, עם כל הגוף בפריים והחזקה ברורה של כמה שניות.";
+    ?t("handstand-engine.in-pie-punctuation-it-is-difficult")
+    :t("handstand-engine.we-couldn-t-measure-the-stance");
    if(!scoreSetupConfirmed || holdTiming){
     const timingText=holdTiming
-     ?"קטע החזקה שנמדד: "+holdTiming.seconds.toFixed(1)+" שניות. "+holdBoundaryNote(holdTiming)
-     :"לא נמדדה החזקה בביטחון.";
+     ?t("handstand-engine.measured-hold-window-s", { p0: holdTiming.seconds.toFixed(1), p1: holdBoundaryNote(holdTiming) })
+     :t("handstand-engine.not-measured-possession-with-confidence");
     timingOnly.textContent=scoreSetupConfirmed
-     ?timingText+" לא ניתן להציג מדד טכניקה בביטחון."
-     :timingText+" תנאי הצילום לא אושרו למדידת טכניקה.";
+     ?t("handstand-engine.a-reliable-technique-score-could-not", { p0: timingText })
+     :t("handstand-engine.filming-conditions-were-not-confirmed-for", { p0: timingText });
     timingOnly.hidden=false;
     if(holdTiming)$("measurementNotice").hidden=true;
    }
@@ -215,38 +216,38 @@ for(const inputId of ["file","cameraFile"]) $(inputId).addEventListener("change"
    persistWithRetry($('attemptSave'),()=>saveAttempt(localStorage,entry));
   }
  }catch(err){$('frontLeverReport').hidden=true;$('frontLeverReport').replaceChildren();pg.style.display="none";console.error(err);timing.errorName=err?.name;timing.errorCode=err?.code;$("out").style.display="none";$("retryAnalysis").hidden=false;
-  if(err?.name==="AbortError"){timing.outcome="cancelled";st.textContent="הניתוח בוטל. לא נשמרה ולא הוצגה תוצאה."}
-  else if(err?.name==="TimeoutError"){timing.outcome="timeout";st.textContent="הניתוח נעצר כי העיבוד ארך יותר מדי. לא הוצגה תוצאה; אפשר לנסות סרטון קצר יותר."}
-  else if(err?.code==="video-decode"){timing.outcome="decode-error";st.textContent=err.message+" נסו לשמור עותק MP4 תואם ולבחור אותו שוב."}
-  else if(timing.stage==="model"){timing.outcome="model-error";st.textContent="רכיב ניתוח התנועה לא נטען. בדקו את החיבור לרשת ונסו שוב. לא הוצגה תוצאה."}
-  else st.textContent="לא הצלחנו לנתח את הסרטון. בדקו שהוא מתנגן במכשיר, שהחיבור לרשת פעיל, ונסו שוב."}
+  if(err?.name==="AbortError"){timing.outcome="cancelled";st.textContent=t("handstand-engine.the-surgery-was-canceled-no-result")}
+  else if(err?.name==="TimeoutError"){timing.outcome="timeout";st.textContent=t("handstand-engine.the-analysis-stopped-because-the-processing")}
+  else if(err?.code==="video-decode"){timing.outcome="decode-error";st.textContent=t("handstand-engine.save-a-compatible-mp4-copy-and", { p0: legacyText(err.message) })}
+  else if(timing.stage==="model"){timing.outcome="model-error";st.textContent=t("handstand-engine.the-traffic-analysis-component-was-not")}
+  else st.textContent=t("handstand-engine.we-were-unable-to-analyze-the")}
  finally{analysisUI.finish(timing.outcome);clearTimeout(analysisTimer);poseRuntime?.terminate();v.pause();$("analyzerView").removeAttribute("aria-busy");if(activeAnalysis===controller)activeAnalysis=null;cancel.hidden=true;timing.totalMs=performance.now()-analysisStarted;reportAnalysisTiming(timing);$("file").disabled=false;$("cameraFile").disabled=false;$('exerciseSelect').disabled=false;$('frontLeverSideView').disabled=false;e.target.value=""}
 });
-$("cancelAnalysis").addEventListener("click",()=>{if(activeAnalysis&&!activeAnalysis.signal.aborted){activeAnalysis.abort(new DOMException("הניתוח בוטל על ידי המשתמש.","AbortError"));poseRuntime?.terminate()}});
+$("cancelAnalysis").addEventListener("click",()=>{if(activeAnalysis&&!activeAnalysis.signal.aborted){activeAnalysis.abort(new DOMException(t("handstand-engine.the-analysis-was-cancelled-by-the"),"AbortError"));poseRuntime?.terminate()}});
 $("retryAnalysis").addEventListener("click",()=>$("file").click());
 const f1=x=>String(Math.round(x*10)/10);
 function why(n){
- if(n==="banana")return "נמדד היסט האגן מקו הכתף–קרסול בתמונה. ההיסט אינו מדידה של קשת הגב.";
- if(n==="lean")return "נמדדה נטיית הקו מפרק כף היד לקרסול ביחס לאנך בתמונה.";
- if(n==="shoulder")return "נמדדה זווית הכתף המוקרנת בצד שנמדד.";
- if(n==="elbow")return "נמדדה זווית המרפק המוקרנת בצד שנמדד. המדד אינו מתאר את הזרוע השנייה.";
- return "נמדדה תנודת האגן האופקית ביחס לפרק כף היד בתמונה. המדד אינו בודק הנמכה אנכית, כיפוף מרפקים או יציבות כוללת.";
+ if(n==="banana")return t("handstand-engine.measured-the-pelvic-offset-from-the");
+ if(n==="lean")return t("handstand-engine.the-inclination-of-the-line-from");
+ if(n==="shoulder")return t("handstand-engine.measured-the-angle-of-the-shoulder");
+ if(n==="elbow")return t("handstand-engine.measured-the-angle-of-the-elbow");
+ return t("handstand-engine.horizontal-pelvic-oscillation-was-measured-relative");
 }
-const lab=s=>s>=80?"מצוין":s>=50?"בסדר":"דורש תרגול";
+const lab=s=>s>=80?t("handstand-engine.excellent"):s>=50?t("handstand-engine.fine"):t("handstand-engine.requires-practice");
 function plain(n,res){const s=res.sc[n],g=s>=80,b=res.val.banana>0;
- return({banana:g?"הגוף שלך ישר כמו קו, בלי קשת.":b?"הגב שלך מקושת והאגן בורח קדימה.":"האגן נשאר קצת אחורה והגוף לא ישר.",
-  lean:g?"אתה מאוזן ישר מעל הידיים.":"הגוף נוטה קדימה או אחורה במקום לעמוד אנכי מעל הידיים.",
-  shoulder:g?"הכתפיים פתוחות והזרועות קרובות לאוזניים.":"הכתפיים לא פתוחות עד הסוף.",
-  elbow:g?"הידיים ישרות ונעולות.":"המרפקים מתכופפים.",
-  sway:g?"אתה יציב, כמעט בלי התנדנדות.":"יש התנדנדות, הגוף זז הרבה בזמן ההחזקה."})[n]}
+ return({banana:g?t("handstand-engine.your-body-is-straight-as-a"):b?t("handstand-engine.your-back-is-arched-and-your"):t("handstand-engine.the-pelvis-remains-slightly-back-and"),
+  lean:g?t("handstand-engine.you-re-balanced-right-above-the"):t("handstand-engine.the-body-leans-forward-or-backward"),
+  shoulder:g?t("handstand-engine.the-shoulders-are-open-and-the"):t("handstand-engine.the-shoulders-are-not-open-until"),
+  elbow:g?t("handstand-engine.the-hands-are-straight-and-locked"):t("handstand-engine.elbows-bend"),
+  sway:g?t("handstand-engine.you-re-stable-almost-without-pitching"):t("handstand-engine.there-s-pitching-the-body-moves")})[n]}
 const DRILLS={
- banana:["הולו בודי: 3 סטים של 20-30 שניות","עמידת ידיים בקיר עם הפנים לקיר: 3 סטים של 20 שניות, מחזיקים קו ישר"],
- lean:["משיכות עקב מהקיר: מרימים את הרגליים מהקיר לשנייה-שתיים ומאזנים עם האצבעות","עמידת ידיים בקיר: 5 החזקות של 10 שניות, מתמקדים בלחץ באצבעות"],
- shoulder:["מתיחת כתפיים בקיר: ידיים על הקיר וחזה למטה, 3 x 30 שניות","הרמת כתפיים בעמידת ידיים בקיר: דוחפים את הכתפיים לכיוון האוזניים, 3 x 10 חזרות"],
- elbow:["פלאנק עם ידיים נעולות לגמרי: 3 x 30 שניות","עמידת ידיים בקיר עם דגש על נעילת הידיים: 3 x 20 שניות"],
- sway:["החזקות קצרות בקיר: 8 x 10 שניות עם מנוחה בין סט לסט","תרגול יציאה בטוחה (גלגול קדימה) כדי לא לפחד ולהתמקד באיזון"]};
-const KEEP={banana:"קו גוף ישר: האגן מעל הכתפיים והקרסוליים. תמשיך לכווץ ישבן ובטן.",lean:"איזון טוב מעל הידיים. תמשיך עם לחץ עדין באצבעות.",
- shoulder:"כתפיים פתוחות. תמשיך לדחוף גבוה, אוזניים בין הידיים.",elbow:"ידיים נעולות וישרות. תמשיך לדחוף את הרצפה.",sway:"יציבות טובה, כמעט בלי התנדנדות. תשמור על לחץ קבוע."};
+ banana:[t("handstand-engine.hollow-body-3-sets-of-20"),t("handstand-engine.handstand-against-wall-face-to-wall")],
+ lean:[t("handstand-engine.heel-strokes-from-the-wall-lift"),t("handstand-engine.handstand-in-the-wall-5-10")],
+ shoulder:[t("handstand-engine.shoulderlift-in-the-wall-hands-on"),t("handstand-engine.lifting-the-shoulders-standing-hands-against")],
+ elbow:[t("handstand-engine.plank-with-hands-completely-locked-3"),t("handstand-engine.handstand-in-the-wall-with-emphasis")],
+ sway:[t("handstand-engine.short-wall-holds-8-x-10"),t("handstand-engine.safe-exit-practice-forward-rolling-so")]};
+const KEEP={banana:t("handstand-engine.straight-body-line-the-pelvis-above"),lean:t("handstand-engine.a-good-balance-over-the-hands"),
+ shoulder:t("handstand-engine.keep-pushing-high-ears-between-hands"),elbow:t("handstand-engine.hands-locked-and-straight-keep-pushing"),sway:t("handstand-engine.good-stability-almost-no-pitching")};
 async function replay(fr,v,w,h,k,ser,fps,mid,windowFrames,poseTimes=fr.map((_,i)=>.05+i/fps)){
  stopReplay();
  const displayFrames=smoothDisplayTrack(fr,poseTimes);
@@ -260,7 +261,7 @@ async function replay(fr,v,w,h,k,ser,fps,mid,windowFrames,poseTimes=fr.map((_,i)
  const N=ser.length,X=i=>i/Math.max(1,N-1)*600,Y=s=>112-s;
  const start=windowFrames?.start??0,end=windowFrames?.end??N-1;
  sl.min=start;sl.max=end;sl.step=.01;
- $("replayTrimNotice").textContent=windowFrames?.fullVideo?"מוצג הסרטון המלא לבדיקת ההחזקה והיציאה.":windowFrames?(windowFrames.observedStart&&windowFrames.observedEnd?"ניגון הקטע מתחילת העלייה שזוהתה עד הירידה שזוהתה.":"מוצג הסרטון המלא לבדיקת ההחזקה והיציאה. "+(!windowFrames.observedStart?"תחילת העלייה לא זוהתה בביטחון. ":"")+(!windowFrames.observedEnd?"הירידה לא זוהתה בביטחון.":"")):"גבולות התרגיל אינם מזוהים בביטחון; מוצג הסרטון המלא.";
+ $("replayTrimNotice").textContent=windowFrames?.fullVideo?t("handstand-engine.the-full-video-is-shown-to"):windowFrames?(windowFrames.observedStart&&windowFrames.observedEnd?t("handstand-engine.play-the-segment-from-the-beginning"):t("handstand-engine.showing-the-full-video-so-you", { p0: !windowFrames.observedStart?(t("handstand-engine.the-beginning-of-the-rise-was") + " "):"", p1: !windowFrames.observedEnd?t("handstand-engine.the-drop-was-not-identified-with"):"" })):t("handstand-engine.the-boundaries-of-the-exercise-are");
  const draw=(p,mediaTime=v.currentTime)=>{
   p=Math.max(start,Math.min(end,p));c.drawImage(v,0,0,w,h);
   const time=mediaTime;
@@ -281,23 +282,23 @@ async function replay(fr,v,w,h,k,ser,fps,mid,windowFrames,poseTimes=fr.map((_,i)
  const goTo=async p=>{if(disposed)return;pend=p;if(busy)return;busy=true;try{while(pend!=null&&!disposed){const q=Math.max(start,Math.min(end,pend));pend=null;await seek(v,frameTime(q));if(!disposed)draw(q)}}finally{busy=false}};
  const moments=$("replayMoments");moments.replaceChildren();moments.hidden=!windowFrames;
  if(windowFrames){
-  const points=[...(windowFrames.observedStart?[[start,"תחילת העלייה"]]:[]),[Math.max(start,Math.min(end,mid)),"רגע המדידה"],...(windowFrames.observedEnd?[[end,"סיום התנועה"]]:[])];
-  for(const [frame,label] of points){const button=document.createElement("button");button.type="button";button.className="moment-button";button.textContent=label+" · "+frameTime(frame).toFixed(1)+" שנ׳";button.onclick=()=>{v.pause();goTo(frame)};moments.append(button);}
+  const points=[...(windowFrames.observedStart?[[start,t("handstand-engine.beginning-of-ascension")]]:[]),[Math.max(start,Math.min(end,mid)),t("handstand-engine.measuring-moment")],...(windowFrames.observedEnd?[[end,t("handstand-engine.end-of-traffic")]]:[])];
+  for(const [frame,label] of points){const button=document.createElement("button");button.type="button";button.className="moment-button";button.textContent=t("handstand-engine.s-2", { p0: label, p1: frameTime(frame).toFixed(1) });button.onclick=()=>{v.pause();goTo(frame)};moments.append(button);}
  }
  $('resultMoment').onclick=()=>{const at=Number($('resultMoment').dataset.time);location.hash='replay';v.pause();goTo(posOf(at));};
  const pb=$("play");
- pb.onclick=async()=>{if(v.paused||v.ended){if(v.ended||v.currentTime>=frameTime(end)||v.currentTime<frameTime(start))await goTo(start);v.playbackRate=rate;await v.play();pb.textContent="עצור";schedule()}else v.pause()};
- v.onpause=()=>{cancelFrame();pb.textContent="נגן"};
+ pb.onclick=async()=>{if(v.paused||v.ended){if(v.ended||v.currentTime>=frameTime(end)||v.currentTime<frameTime(start))await goTo(start);v.playbackRate=rate;await v.play();pb.textContent=t("handstand-engine.halt");schedule()}else v.pause()};
+ v.onpause=()=>{cancelFrame();pb.textContent=t("handstand-engine.play")};
  $("prev").onclick=()=>{v.pause();goTo(Math.round(posOf())-1)};
  $("next").onclick=()=>{v.pause();goTo(Math.round(posOf())+1)};
- $("spd").onclick=()=>{rate=rate===1?.5:rate===.5?.25:1;v.playbackRate=rate;$("spd").textContent="מהירות ×"+rate};
+ $("spd").onclick=()=>{rate=rate===1?.5:rate===.5?.25:1;v.playbackRate=rate;$("spd").textContent=t("handstand-engine.speed-2", { p0: rate })};
  sl.oninput=()=>{v.pause();goTo(+sl.value)};
  tl.onclick=e=>{const r=tl.getBoundingClientRect();v.pause();goTo(start+(e.clientX-r.left)/r.width*(end-start))};
  $("showSkeleton").onchange=()=>draw(posOf());
  $("showAngles").onchange=()=>draw(posOf());
  $("advancedOverlay").onchange=()=>draw(posOf());
  if(typeof ResizeObserver==="function"){resizeObserver=new ResizeObserver(()=>{const box=cv.getBoundingClientRect();if(!disposed&&v.paused&&v.readyState>=2&&box.width>0&&box.height>0)draw(posOf())});resizeObserver.observe(cv);}
- pb.textContent="נגן";$("spd").textContent="מהירות ×1";
+ pb.textContent=t("handstand-engine.play");$("spd").textContent=t("handstand-engine.speed-1");
  await seek(v,frameTime(Math.max(start,Math.min(end,mid))));draw(Math.max(start,Math.min(end,mid)));
 }
 function drawScoreRadar(res,overall){
@@ -307,12 +308,12 @@ function drawScoreRadar(res,overall){
  const keys=res?["banana","lean","shoulder","elbow",...(res.swayOk?["sway"]:[])]:[];
  const vals=keys.map(key=>({key,label:NAME[key],score:Math.max(0,Math.min(100,res.sc[key])),description:why(key)}));
  if(!vals.length){
-  svg.setAttribute("aria-label","אין מדדי החזקה זמינים לגרף");
-  detail.textContent="הציון מבוסס על שלב העלייה בלבד; לא נמדדו מספיק נתונים לגרף מדדי ההחזקה.";
+  svg.setAttribute("aria-label",t("handstand-engine.no-holding-indices-available-for-graphing"));
+  detail.textContent=t("handstand-engine.the-score-is-based-on-the");
   svg.hidden=true;return;
  }
  svg.hidden=false;
- svg.setAttribute("aria-label","מדדי החזקה: "+vals.map(v=>v.label+" "+Math.round(v.score)+" מתוך 100").join(", "));
+ svg.setAttribute("aria-label",t("handstand-engine.hold-metrics", { p0: vals.map(v=>t("handstand-engine.out-of-100-2", { p0: legacyText(v.label), p1: Math.round(v.score) })).join(", ") }));
  const N=vals.length,cx=190,cy=180,r=117,axis=i=>-Math.PI/2+2*Math.PI*i/N;
  const at=(i,value)=>{const a=axis(i),d=r*value/100;return[cx+d*Math.cos(a),cy+d*Math.sin(a)]};
  const el=(tag,attributes={},textValue)=>{const node=document.createElementNS(ns,tag);Object.entries(attributes).forEach(([key,value])=>node.setAttribute(key,String(value)));if(textValue!==undefined)node.textContent=textValue;svg.appendChild(node);return node};
@@ -323,10 +324,10 @@ function drawScoreRadar(res,overall){
  vals.forEach((v,i)=>{const p=at(i,v.score);el("circle",{cx:p[0],cy:p[1],r:4.5,fill:"#B6FF4A",stroke:"#10200C","stroke-width":2});
   const end=at(i,124),anchor=end[0]<cx-12?"end":end[0]>cx+12?"start":"middle";
   const y=end[1]+(end[1]<cy-10?-3:end[1]>cy+10?10:4);
-  el("text",{x:end[0],y,"text-anchor":anchor,fill:"#DCE9D3","font-size":13,"font-weight":700,"font-family":"Rubik,Arial,sans-serif"},v.label);
+  el("text",{x:end[0],y,"text-anchor":anchor,fill:"#DCE9D3","font-size":13,"font-weight":700,"font-family":"Rubik,Arial,sans-serif"},legacyText(v.label));
   const item=document.createElement("div");item.className="metric-row";
   const head=document.createElement("div");head.className="metric-row-head";
-  const name=document.createElement("span");name.textContent=v.label;
+  const name=document.createElement("span");name.textContent=legacyText(v.label);
   const number=document.createElement("strong");number.textContent=Math.round(v.score)+"/100";
   head.append(name,number);item.append(head);
   const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=v.score+"%";fill.style.background="var(--lime)";bar.append(fill);item.append(bar);
@@ -336,10 +337,10 @@ function drawScoreRadar(res,overall){
 async function show(res,fr,v,w,h,overall,poseTimes){
  $("score").textContent=overall;analysisUI.result(overall,res);
  $("hold").textContent=res
-  ?"מדדי החזקה ניסיוניים · טכניקה בלבד: "+Math.round(res.scoreDimensions.techniqueOnlyIndex)+"/100 · תנודת אגן אופקית: "+Math.round(res.scoreDimensions.stabilityIndex)+"/100. משך ההחזקה אינו מוסיף נקודות."
-  :"לא נמדדה החזקה מספקת; לא מוצגים מדדי טכניקה ותנודת אגן אופקית של ההחזקה.";
+  ?t("handstand-engine.experimental-hold-metrics-technique-100-horizontal", { p0: Math.round(res.scoreDimensions.techniqueOnlyIndex), p1: Math.round(res.scoreDimensions.stabilityIndex) })
+  :t("handstand-engine.no-adequate-traction-was-measured-technique");
  $("holdDuration").hidden=!res;
- if(res)$("holdDuration").textContent="זמן החזקה מזוהה: "+(Math.round(res.hold*10)/10).toFixed(1)+" שניות (הערכה מתוך הדגימות)";
+ if(res)$("holdDuration").textContent=t("handstand-engine.estimated-hold-time-from-observed-samples", { p0: (Math.round(res.hold*10)/10).toFixed(1) });
  drawScoreRadar(res,overall);
  const fps=res?.fps||10;
  const k=res?.k||K[sideOf(fr)];

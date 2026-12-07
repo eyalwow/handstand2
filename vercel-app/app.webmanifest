@@ -1,14 +1,14 @@
 {
   "name": "MOVALYT — Master Your Movement",
   "short_name": "MOVALYT",
-  "description": "ניתוח טכניקת תרגילים בווידאו — עמידת ידיים, מעקב תנועה ומשוב מקומי",
+  "description": "Calisthenics video analysis with on-device technique feedback and pose tracking",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#050908",
   "theme_color": "#050908",
-  "lang": "he",
-  "dir": "rtl",
+  "lang": "en",
+  "dir": "ltr",
   "icons": [
     {
       "src": "assets/brand/movalyt-icon.svg",

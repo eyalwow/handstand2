@@ -13,8 +13,8 @@ test("analysis home has a real analysis CTA and the approved corrected illustrat
  assert.match(html, /class="explain-steps"/);
  assert.match(html, /class="[^"]*home-primary[^"]*"[^>]*href="#catalog"/);
  assert.match(html, /handstand-corrected\.webp/);
- assert.match(html, /איורי התרגילים הם המחשה בלבד/);
- assert.match(html, /אינם תוצאות ניתוח של משתמש/);
+ assert.match(html, /Exercise illustrations are for guidance only/);
+ assert.match(html, /do not depict user results/);
 
 });
 test("no fake analysis in demo, web training is reachable, privacy boundary stays in place", () => {
@@ -24,7 +24,7 @@ test("no fake analysis in demo, web training is reachable, privacy boundary stay
  assert.match(html, /id="revokeCloudConsent"/);
  assert.match(html, /id="cameraFile"[^>]*capture="environment"/);
  assert.match(html, /id="home-analysis-history"/);
- assert.match(html, /הווידאו נשאר במכשיר/);
+ assert.match(html, /Your video stays on your device/);
 });
 test("photo uses full width with native ratio and breakpoints cover small phones", () => {
  assert.match(html, /app\.css/);

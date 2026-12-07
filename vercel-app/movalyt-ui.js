@@ -1,3 +1,5 @@
+import { exerciseName } from "./exercise-i18n.js";
+import { t, intl, legacyText } from "./i18n.js";
 import {createRouteScroll} from './navigation-scroll.js';
 import {finishUploadReview} from './upload-review.js';
 import './history-report.js';
@@ -49,7 +51,7 @@ const onboarding = createOnboarding({
   },
   onComplete({ error }) {
     if (error) {
-      $("storageNotice").textContent = error;
+      $("storageNotice").textContent = legacyText(error);
       $("storageNotice").hidden = false;
     }
     location.hash = "home";
@@ -134,7 +136,7 @@ function route() {
   replayBack.href = scored ? "#results" : "#analyze";
   replayBack.setAttribute(
     "aria-label",
-    scored ? "חזרה לתוצאות" : "חזרה להעלאה",
+    scored ? t("movalyt-ui.back-to-results") : t("movalyt-ui.back-to-upload"),
   );
   $("navAnalyze").href = "#catalog";
   const analyzerBack = document.querySelector(".analyzer-heading .back");
@@ -142,10 +144,10 @@ function route() {
   analyzerBack.setAttribute(
     "aria-label",
     screen === "analyze"
-      ? "חזרה להנחיות צילום"
+      ? t("movalyt-ui.back-to-photography-guidelines")
       : screen === "processing"
-        ? "ביטול וחזרה לבחירת סרטון"
-        : "חזרה לבחירת סרטון",
+        ? t("movalyt-ui.cancel-and-return-to-select-video")
+        : t("movalyt-ui.back-to-select-video"),
   );
   $("reportLink").hidden = !scored;
   activate(screen);
@@ -157,10 +159,10 @@ function route() {
   library?.render(screen);
   $("analyzer-title").textContent =
     screen === "results"
-      ? "תוצאות הניתוח"
+      ? t("movalyt-ui.results-of-the-analysis")
       : screen === "processing"
-        ? "מנתחים את התנועה"
-        : "העלאת סרטון";
+        ? t("movalyt-ui.analyze-the-movement")
+        : t("movalyt-ui.upload-a-video");
   if (screen !== "replay") {
     $("v").pause();
     setExpanded(false);
@@ -216,24 +218,23 @@ function renderPreferences() {
   const preferences = onboarding.preferences;
   const goal = document.createElement("p");
   goal.textContent = preferences?.goal
-    ? "המטרה שלך: " + GOALS.find((item) => item.id === preferences.goal)?.title
-    : "אפשר לבחור מטרה ותחומי עניין בתהליך ההיכרות.";
+    ? t("movalyt-ui.your-objective", { p0: legacyText(GOALS.find((item) => item.id === preferences.goal)?.title) })
+    : t("movalyt-ui.you-can-choose-a-goal-and");
   host.append(goal);
   if (preferences?.interests.length) {
     const list = document.createElement("p");
     list.textContent =
-      "תחומי העניין: " +
-      preferences.interests.map((id) => exerciseById(id).name).join(" · ");
+      t("movalyt-ui.areas-of-interest-2", { p0: preferences.interests.map((id) => exerciseName(exerciseById(id))).join(" · ") });
     host.append(list);
   }
-  $("preferencesError").textContent = onboarding.storageError || "";
+  $("preferencesError").textContent = legacyText(onboarding.storageError) || "";
 }
 $("catalogCount").textContent =
-  ANALYSIS_CATALOG.length + " תרגילים. כיוון אחד: להתקדם.";
+  t("movalyt-ui.exercises-one-direction-advance", { p0: ANALYSIS_CATALOG.length });
 const exerciseSelect=$('exerciseSelect');
 for(const exercise of ANALYSIS_CATALOG.filter(x=>analysisFor(x.id,{allowExperimental:true}))){
   const option=document.createElement('option');option.value=exercise.id;
-  option.textContent=exercise.name;exerciseSelect.append(option);
+  option.textContent=exerciseName(exercise);exerciseSelect.append(option);
 }
 function updateSelection(id,{navigate=true}={}){
   if(busy||!selectExercise(id))return;
@@ -241,14 +242,14 @@ function updateSelection(id,{navigate=true}={}){
   $('out').style.display='none';$('frontLeverReport').hidden=true;$('frontLeverReport').replaceChildren();
   resetHandstandInsights();
   const exercise=exerciseById(id),experimental=!!exercise.experimental;
-  $('exerciseFilming').textContent='צלם מהצד, עם מצלמה קבועה בגובה הגוף וכל הגוף בפריים.';
+  $('exerciseFilming').textContent=t("movalyt-ui.a-photographer-on-the-side-with");
   $('uploadArtwork').replaceChildren(presentationArtwork(id));
   $('processingIllustration').replaceChildren(presentationArtwork(id));
-  $('processingExercise').textContent=exercise.name;
-  $('resultExercise').textContent=exercise.name;
+  $('processingExercise').textContent=exerciseName(exercise);
+  $('resultExercise').textContent=exerciseName(exercise);
   $('frontLeverConsent').hidden=!experimental;$('frontLeverSideView').checked=false;
   document.body.dataset.exerciseFamily=exercise.familyId;
-  document.querySelector('.upload-intro .eyebrow').textContent=exercise.name+' · '+(experimental?'בדיקה ניסיונית ללא ציון':'ניתוח במכשיר');
+  document.querySelector('.upload-intro .eyebrow').textContent=exerciseName(exercise)+' · '+(experimental?t("movalyt-ui.experimental-test-without-score"):t("movalyt-ui.device-analysis"));
   $('status').textContent='';if(navigate)route();
 }
 exerciseSelect.addEventListener('change',()=>updateSelection(exerciseSelect.value));
@@ -287,7 +288,7 @@ if(typeof ResizeObserver!=='undefined')new ResizeObserver(entries=>{
 function playState() {
   const playing = !$("v").paused;
   $("play").dataset.playing = String(playing);
-  $("play").setAttribute("aria-label", playing ? "עצור" : "נגן");
+  $("play").setAttribute("aria-label", playing ? t("movalyt-ui.halt") : t("movalyt-ui.play"));
 }
 $("v").addEventListener("play", playState);
 $("v").addEventListener("pause", playState);
@@ -301,11 +302,11 @@ function setExpanded(expanded) {
   $("expandPlayer").setAttribute("aria-expanded", String(expanded));
   $("expandPlayer").setAttribute(
     "aria-label",
-    expanded ? "סגירת התצוגה המוגדלת" : "הגדלת הסרטון",
+    expanded ? t("movalyt-ui.close-the-enlarged-view") : t("movalyt-ui.expand-video"),
   );
   // Keep the background and the media canvas in place; never move/recreate video.
   for(const child of document.querySelectorAll('#out > :not(#replaySec)'))child.inert=expanded;
-  $('replaySec').setAttribute('aria-label',expanded?'נגן מוגדל':'נגן וידאו');
+  $('replaySec').setAttribute('aria-label',expanded?t("movalyt-ui.enlarged-player"):t("movalyt-ui.play-video"));
   if(!expanded){window.scrollTo({top:playerScroll,behavior:'instant'});$('expandPlayer').focus({preventScroll:true});}
 }
 $("expandPlayer").onclick = () =>
@@ -360,10 +361,10 @@ export const analysisUI = {
           }
         : null;
     for (const [label, ids] of [
-      ["מרפק ימין", [12, 14, 16]],
-      ["מרפק שמאל", [11, 13, 15]],
-      ["כתף ימין", [14, 12, 24]],
-      ["כתף שמאל", [13, 11, 23]],
+      [t("movalyt-ui.right-elbow"), [12, 14, 16]],
+      [t("movalyt-ui.left-elbow"), [11, 13, 15]],
+      [t("movalyt-ui.right-shoulder"), [14, 12, 24]],
+      [t("movalyt-ui.left-shoulder"), [13, 11, 23]],
     ]) {
       const [u, v, w] = ids.map(point);
       if (!u || !v || !w) continue;
@@ -386,7 +387,7 @@ export const analysisUI = {
       host.append(card);
     }
     if (!host.children.length)
-      host.textContent = "אין נקודות מפרקים מזוהות בביטחון בפריים הזה.";
+      host.textContent = t("movalyt-ui.no-joints-are-identified-with-confidence");
   },
   start() {
     busy = true;
@@ -411,7 +412,7 @@ export const analysisUI = {
     $("sessionNotice").hidden = true;
     $("analysisStage").hidden = false;
     $("analysisStage").dataset.frame = 'pending';
-    $("trackingStatus").textContent = 'ממתינים לפריים מהסרטון שלך.';
+    $("trackingStatus").textContent = t("movalyt-ui.waiting-for-the-frame-of-your");
     this.progress(0);
     this.stage("decode");
     location.hash = "processing";
@@ -439,14 +440,14 @@ export const analysisUI = {
         .getContext("2d")
         .drawImage(video, 0, 0, canvas.width, canvas.height);
       $("analysisStage").dataset.frame = 'actual';
-      $("trackingStatus").textContent = 'הפריים נטען. מחפשים נקודות גוף אמינות…';
+      $("trackingStatus").textContent = t("movalyt-ui.prime-loads-searching-for-reliable-body");
     } catch {}
   },
   frame(source, landmarks, width, height, timestamp) {
     $("analysisStage").dataset.frame = 'actual';
     $("trackingStatus").textContent = landmarks?.some(point => point?.v >= .5)
-      ? 'מעקב גוף פעיל בפריים הנוכחי. אמינות המדידה תיבדק בסיום.'
-      : 'מחפשים נקודות גוף אמינות בפריים הנוכחי…';
+      ? t("movalyt-ui.active-body-tracking-in-the-current")
+      : t("movalyt-ui.looking-for-reliable-body-points-in");
     const canvas = $("analysisCanvas");
     canvas.width = source.width;
     canvas.height = source.height;
@@ -470,13 +471,13 @@ export const analysisUI = {
     $("scoreArc").style.setProperty("--score-offset", 100 - score);
     document
       .querySelector(".score-ring")
-      ?.setAttribute("aria-label", `מדד טכניקה ניסיוני ${score} מתוך 100; אינו ציון מאמן מכויל`);
+      ?.setAttribute("aria-label", t("movalyt-ui.experimental-technique-index-out-of-100", { p0: score }));
     $("resultQuality").textContent =
       score >= 85
-        ? "עבודה מעולה!"
+        ? t("movalyt-ui.great-job")
         : score >= 65
-          ? "יש בסיס טוב להתקדם."
-          : "כל ניסיון הוא צעד קדימה.";
+          ? t("movalyt-ui.there-is-a-good-basis-for")
+          : t("movalyt-ui.every-attempt-is-a-step-forward");
     const target = $("resultMetrics");
     target.replaceChildren();
     if (res)
@@ -486,7 +487,7 @@ export const analysisUI = {
         if (!Number.isFinite(res.sc[key])) continue;
         const card = document.createElement("article");
         const title = document.createElement("span");
-        title.textContent = label;
+        title.textContent = legacyText(label);
         const value = document.createElement("strong");
         value.textContent = Math.round(res.sc[key]);
         const svg = document.createElementNS(
@@ -529,7 +530,7 @@ export const analysisUI = {
   finish(outcome) {
     document.body.dataset.analysisOutcome = outcome;
     if(exerciseById(selectedExerciseId()).experimental)
-      $('replayTrimNotice').textContent='הסרטון המלא · פרונט לבר ניסיוני, ללא אימות הווריאציה וללא ציון.';
+      $('replayTrimNotice').textContent=t("movalyt-ui.the-full-video-front-to-experimental");
     busy = false;
     available = ["scored", "unreliable"].includes(outcome);
     scored = outcome === "scored";
@@ -551,11 +552,11 @@ function historyChart() {
     document.body.dataset.historyCount=String(history.entries.length);
     entries=history.entries.filter(entry=>Number.isFinite(entry.score)).reverse();
     if(!entries.length && (history.entries.length || history.partial)){
-      host.textContent=history.partial?'חלק מההיסטוריה אינו זמין.':'הזמנים שנמדדו מופיעים ברשימת הניסיונות.';
+      host.textContent=history.partial?t("movalyt-ui.some-history-is-not-available"):t("movalyt-ui.the-measured-times-are-listed-on");
       return;
     }
   } catch {
-    host.textContent = "הגרף אינו זמין. הנתונים השמורים לא שונו.";
+    host.textContent = t("movalyt-ui.the-graph-is-not-available-the");
     delete document.body.dataset.historyCount;
     return;
   }
@@ -563,14 +564,14 @@ function historyChart() {
   if (!entries.length) {
     const icon=document.createElement('span');
     icon.className='icon history-empty-icon';icon.setAttribute('aria-hidden','true');
-    const title=document.createElement('h2');title.textContent='הניסיון הראשון מתחיל כאן';
-    const hint=document.createElement('p');hint.textContent='נתח סרטון כדי להתחיל לבנות את ההיסטוריה שלך.';
+    const title=document.createElement('h2');title.textContent=t("movalyt-ui.the-first-attempt-starts-here");
+    const hint=document.createElement('p');hint.textContent=t("movalyt-ui.analyze-a-video-to-start-building");
     host.append(icon,title,hint);
     return;
   }
   if(entries.length===1){
-    const title=document.createElement('h2');title.textContent='המדידה הראשונה שלך';
-    const hint=document.createElement('p');hint.textContent='כאן יופיעו המדידות הבאות. תנאי צילום שונים יכולים לשנות את המדד.';
+    const title=document.createElement('h2');title.textContent=t("movalyt-ui.your-first-measurement");
+    const hint=document.createElement('p');hint.textContent=t("movalyt-ui.this-is-where-the-following-measurements");
     host.append(title,hint);return;
   }
   // Never connect incompatible scoring models into one trend.
@@ -582,8 +583,7 @@ function historyChart() {
   svg.setAttribute("role", "img");
   svg.setAttribute(
     "aria-label",
-    "מדידות ניסיוניות קודמות באותו סוג ניתוח: " +
-      entries.map((e) => Math.round(e.score)).join(", "),
+    t("movalyt-ui.previous-experimental-measurements-in-the-same", { p0: entries.map((e) => Math.round(e.score)).join(", ") }),
   );
   const make = (tag, attrs, text) => {
     const el = document.createElementNS(ns, tag);
@@ -615,7 +615,7 @@ function historyChart() {
   // Discrete observations only: legacy records cannot establish comparable capture conditions.
   points.forEach(([x, y], i) => {
     make("circle", { cx: x, cy: y, r: 4, fill: "#c4ff64" });
-    const date = new Intl.DateTimeFormat("he-IL", {
+    const date = new Intl.DateTimeFormat(intl, {
       day: "2-digit",
       month: "2-digit",
     }).format(new Date(entries[i].date));
@@ -662,7 +662,7 @@ function historyChart() {
   const note = document.createElement("p");
   note.className = "note";
   note.textContent =
-    "מדדים קודמים מאותה שיטה. תנאי הצילום לא נשמרו; אין להסיק מההפרש על שיפור בטכניקה.";
+    t("movalyt-ui.previous-metrics-from-the-same-method");
   host.append(note);
 }
 historyChart();

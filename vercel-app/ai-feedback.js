@@ -1,5 +1,6 @@
 import {bestMeasuredStrength} from "./handstand-summary.js";
 import {cloudFeedbackPolicy} from "./server-gemini.js";
+import { legacyText, t } from "./i18n.js";
 // Athlete feedback is local. Cloud feedback is unavailable under the current provider policy.
 // Keep metric-grounding helpers for future provider review; no startup or analysis network request.
 const $=id=>document.getElementById(id);
@@ -211,15 +212,15 @@ export function setupCoach(){
  updateRevocation();
  $("cloudRequest")?.addEventListener("click",()=>{
   if(!current)return;
-  notice(cloudFeedbackPolicy.message);
+  notice(legacyText(cloudFeedbackPolicy.message));
  });
  $("revokeCloudConsent")?.addEventListener("click",()=>{
   try{
    localStorage.removeItem(consentKey);
    updateRevocation();
-   notice("ההסכמה השמורה בוטלה. המשוב המקומי נשאר זמין; לא נשלחו נתונים לשירות ענן בגרסה זו.");
+   notice(t("coach.consent-revoked"));
   }catch{
-   notice("לא ניתן לשנות כרגע את ההגדרה השמורה בדפדפן. שירות הענן חסום גם כשהסכמה ישנה שמורה.");
+   notice(t("coach.consent-storage-error"));
   }
   if(current)render(local(current.issues,current.measure),false);
  });
@@ -228,7 +229,7 @@ export function showCoachFeedback(res,ent){
  const issues=identify(res,ent),measure=evidence(res,ent,issues);
  current={issues,measure};
  render(local(issues,measure),false);
- $("geminiStatus").textContent="המשוב מבוסס על המדידה במכשיר. לא נשלחו נתוני הניסיון לשירות ענן.";
+ $("geminiStatus").textContent=t("coach.on-device-feedback");
  notice("");updateRevocation();
 }
 

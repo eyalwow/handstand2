@@ -91,7 +91,7 @@
   padding: 0;
 }
 .page-header .back .icon {
-  transform: rotate(180deg);
+  transform: rotate(var(--back-arrow-rotation, 180deg));
 }
 .page-header .icon {
   width: 1.375rem;
@@ -330,7 +330,7 @@
   align-items: baseline;
   gap: 0.75rem;
   margin: 1.25rem 0 0.75rem;
-  direction: rtl;
+  direction: var(--app-direction, rtl);
   font-size: var(--flow-small);
   color: var(--flow-muted);
 }
@@ -346,7 +346,7 @@ progress {
   height: 8px;
   border: 0;
   border-radius: 8px;
-  direction: rtl;
+  direction: var(--app-direction, rtl);
   accent-color: var(--lime);
 }
 progress::-webkit-progress-bar {
@@ -734,7 +734,7 @@ body[data-screen="processing"] #status {
   line-height: 1.4;
 }
 #next .icon {
-  transform: rotate(180deg);
+  transform: rotate(var(--back-arrow-rotation, 180deg));
 }
 #play {
   width: 56px;

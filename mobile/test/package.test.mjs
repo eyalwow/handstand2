@@ -55,9 +55,12 @@ test('wrapper uses local origins without live server, mixed content or broad nav
   assert.match(await text('www/index.html'), /connect-src 'self' blob:/);
 });
 
-test('native privacy configuration scopes video selection and preserves RTL/safe areas', async () => {
+test('native privacy configuration scopes video selection and preserves localization and safe areas', async () => {
   const html = await text('www/index.html');
-  assert.match(html, /lang="he" dir="rtl"/);
+  assert.match(html, /lang="en" dir="ltr"/);
+  assert.match(html, /src="\.\/i18n-page\.js"/);
+  assert.match(html, /href="\.\/i18n\.css"/);
+  for (const locale of ["en", "he"]) assert.ok(await text("www/messages-" + locale + ".js"));
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /id="file" type="file" accept="video\/\*"/);
   assert.match(html, /capture="environment"/);

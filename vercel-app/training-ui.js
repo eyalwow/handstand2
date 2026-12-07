@@ -1,3 +1,4 @@
+import { t, intl, legacyText, dir, searchLabels } from "./i18n.js";
 import {exerciseSteps,planGuides} from "./exercise-steps.js";
 import {progressionFor} from "./exercise-progressions.js";
 import {fitnessFigure,FITNESS_ART} from "./fitness-art.js";
@@ -10,7 +11,7 @@ import { ACTIVE_KEY, TRAINING_KEY, readWorkout, readTraining, exerciseRecords } 
 const KEY = TRAINING_KEY;
 const SCORE_KEY = "handstand-lab-analyses-v1";
 const byId = id => document.getElementById(id);
-const dateFormatter = new Intl.DateTimeFormat("he-IL", {day:"numeric", month:"long", year:"numeric"});
+const dateFormatter = new Intl.DateTimeFormat(intl, {day:"numeric", month:"long", year:"numeric"});
 let data = {goal:"handstand", level:"beginner", day:"A", sessions:[]};
 let storageWritable = true;
 let workoutAvailability = "available";
@@ -18,23 +19,24 @@ const selected = new Set();
 const customSelected = new Set();
 const DRAFT_KEY = "movalyt-custom-workout-draft-v1";
 const customName = byId("custom-workout-name");
-const defaultCustomName = customName.value;
+const defaultCustomName = "האימון האישי שלי";
+customName.placeholder = legacyText(defaultCustomName);
 function restoreCustomDraft() {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    const draft = raw === null ? {name:defaultCustomName, exercises:[]} : JSON.parse(raw);
+    const draft = raw === null ? {name:"", exercises:[]} : JSON.parse(raw);
     if (!draft || typeof draft.name !== "string" || !Array.isArray(draft.exercises)) return;
     const exercises = draft.exercises.filter(id => typeof id === "string" && Object.hasOwn(LIBRARY,id));
     customSelected.clear();
     for (const id of [...new Set(exercises)].slice(0,8)) customSelected.add(id);
-    customName.value = draft.name.slice(0,48);
+    customName.value = draft.name === defaultCustomName ? "" : draft.name.slice(0,48);
   } catch { /* A storage error should not stop the builder. */ }
 }
 function saveCustomDraft() {
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify({name:customName.value.slice(0,48), exercises:[...customSelected]}));
   } catch {
-    byId("custom-draft-status").textContent = "טיוטת האימון לא נשמרה במכשיר.";
+    byId("custom-draft-status").textContent = t("training-ui.the-training-draft-was-not-saved");
     return;
   }
   byId("custom-draft-status").textContent = "";
@@ -53,7 +55,7 @@ try {
   }
 } catch {
   storageWritable = false;
-  byId("save-status").textContent = "לא ניתן לקרוא או לשמור את המידע בדפדפן. בדקו את הגדרות האחסון.";
+  byId("save-status").textContent = t("training-ui.the-information-in-the-browser-cannot");
 }
 function withTrainingLock(fn) {
   return navigator.locks ? navigator.locks.request("handstand-lab-training-storage",fn) : Promise.resolve().then(fn);
@@ -68,7 +70,7 @@ function persist(record) {
     data.sessions = next.sessions;
     return true;
   } catch {
-    byId("save-status").textContent = "לא הצלחנו לשמור בדפדפן. בדקו שיש מקום ואחסון זמין.";
+    byId("save-status").textContent = t("training-ui.we-were-unable-to-save-in");
     return false;
   }
 }
@@ -76,25 +78,25 @@ function renderWorkoutLink() {
   const link = byId("start-workout");
   workoutAvailability = "available";
   link.href = "./workout.html?" + new URLSearchParams({start:"1",goal:data.goal,level:data.level,day:data.day}).toString();
-  link.textContent = "התחלת אימון";
-  byId("launch-workout-description").textContent = (generatePlan(data.goal,data.level).find(item=>item.id===data.day)?.name || "התוכנית שלך") + " · ההתקדמות נשמרת במכשיר";
+  link.textContent = t("training-ui.start-workout");
+  byId("launch-workout-description").textContent = t("training-ui.progress-is-saved-on-the-device-2", { p0: legacyText(generatePlan(data.goal,data.level).find(item=>item.id===data.day)?.name) || t("training-ui.your-plan") });
   try {
     const active = readWorkout(localStorage);
     if (active && !active.finishedAt) {
       workoutAvailability = "active";
       link.href = "./workout.html";
-      link.textContent = "המשך האימון השמור";
-      byId("launch-workout-description").textContent = active.name + " · אימון שהתחלת וטרם סיימת";
+      link.textContent = t("training-ui.continued-saved-training");
+      byId("launch-workout-description").textContent = t("training-ui.training-you-have-started-and-have", { p0: legacyText(active.name) });
     }
   } catch {
     workoutAvailability = "unknown";
-    byId("launch-workout-description").textContent = "לא ניתן לבדוק אימון שמור. פתחו את מסך האימון כדי לבדוק את מצב האחסון.";
+    byId("launch-workout-description").textContent = t("training-ui.unable-to-check-saved-training-open");
   }
   updateCustomWorkout();
 }
 function element(tag, text, className) {
   const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
+  if (text !== undefined) node.textContent = legacyText(text);
   if (className) node.className = className;
   return node;
 }
@@ -109,9 +111,9 @@ function fillSelect(id, options, value) {
 }
 function updateCustomWorkout(focusId, direction) {
   const count = customSelected.size;
-  const order = [...customSelected].map(id => LIBRARY[id].name);
+  const order = [...customSelected].map(id => legacyText(LIBRARY[id].name));
   const countLabel = byId("custom-selection-count");
-  countLabel.textContent = count ? count + " מתוך 8 תרגילים · סדר הביצוע: " + order.join(" ← ") : "בחרו לפחות תרגיל אחד כדי להתחיל.";
+  countLabel.textContent = count ? t("training-ui.out-of-8-exercises-execution-order", { p0: count, p1: order.join(dir === "rtl" ? " ← " : " → ") }) : t("training-ui.select-at-least-one-exercise-to");
   renderCustomOrder(focusId, direction);
   for (const checkbox of byId("custom-exercises").querySelectorAll("input[type=checkbox]")) {
     checkbox.disabled = workoutAvailability !== "available" || (!checkbox.checked && count >= 8);
@@ -119,8 +121,8 @@ function updateCustomWorkout(focusId, direction) {
   const start = byId("start-custom-workout");
   start.disabled = count === 0 || workoutAvailability !== "available";
   byId("custom-workout-status").textContent = workoutAvailability === "active"
-    ? "יש אימון פעיל. המשיכו אותו וסיימו לפני התחלת אימון חדש."
-    : workoutAvailability === "unknown" ? "לא ניתן לקרוא את האימון השמור, ולכן אי אפשר להתחיל אימון נוסף כרגע." : "";
+    ? t("training-ui.have-an-active-workout-continue-it")
+    : workoutAvailability === "unknown" ? t("training-ui.the-saved-training-cannot-be-read") : "";
 }
 function renderCustomOrder(focusId, direction) {
   const list=byId("custom-workout-order");
@@ -133,16 +135,16 @@ function renderCustomOrder(focusId, direction) {
     const up=element("button","↑");
     up.type="button";
     up.disabled=index===0;
-    up.setAttribute("aria-label","העברת "+LIBRARY[id].name+" למעלה בסדר האימון");
+    up.setAttribute("aria-label",t("training-ui.move-up-in-training-order", { p0: legacyText(LIBRARY[id].name) }));
     up.addEventListener("click",()=>moveCustomExercise(id,-1));
     const down=element("button","↓");
     down.type="button";
     down.disabled=index===ids.length-1;
-    down.setAttribute("aria-label","העברת "+LIBRARY[id].name+" למטה בסדר האימון");
+    down.setAttribute("aria-label",t("training-ui.move-down-in-training-order", { p0: legacyText(LIBRARY[id].name) }));
     down.addEventListener("click",()=>moveCustomExercise(id,1));
     const remove = element("button","×");
     remove.type = "button";
-    remove.setAttribute("aria-label","הסרת " + LIBRARY[id].name + " מהאימון האישי");
+    remove.setAttribute("aria-label",t("training-ui.removing-from-personal-training", { p0: legacyText(LIBRARY[id].name) }));
     remove.addEventListener("click", () => {
       customSelected.delete(id);
       saveCustomDraft();
@@ -175,19 +177,19 @@ function moveCustomExercise(id,direction) {
 function renderCustomExercises() {
   const list = byId("custom-exercises");
   const query=normalizeSearch(byId("custom-exercise-search").value);
-  const matches=Object.entries(LIBRARY).filter(([,exercise])=>!query||normalizeSearch([exercise.name,exercise.equipment,exercise.tip].join(" ")).includes(query));
+  const matches=Object.entries(LIBRARY).filter(([,exercise])=>!query||normalizeSearch([exercise.name,exercise.equipment,exercise.tip].map(searchLabels).join(" ")).includes(query));
   list.replaceChildren();
-  if(!matches.length)list.append(element("p","לא נמצאו תרגילים מתאימים. נסו חיפוש אחר או מחקו את הטקסט.","empty"));
+  if(!matches.length)list.append(element("p",t("training-ui.no-suitable-exercises-were-found-try"),"empty"));
   for (const [id, exercise] of matches) {
     const row = element("div", undefined, "exercise custom-exercise");
     const input = document.createElement("input");
     input.type = "checkbox";
     input.id = "custom-exercise-" + id;
     input.checked = customSelected.has(id);
-    input.setAttribute("aria-label", "הוספת " + exercise.name + " לאימון האישי");
+    input.setAttribute("aria-label", t("training-ui.adding-to-personal-training", { p0: legacyText(exercise.name) }));
     const label = document.createElement("label");
     label.htmlFor = input.id;
-    label.append(element("strong", exercise.name), element("span", exercise.equipment + " · " + exercise.tip, "tip"));
+    label.append(element("strong", exercise.name), element("span", legacyText(exercise.equipment) + " · " + legacyText(exercise.tip), "tip"));
     input.addEventListener("change", () => {
       if (input.checked && customSelected.size < 8) customSelected.add(id);
       else customSelected.delete(id);
@@ -222,7 +224,7 @@ function renderPlan() {
   const tabs = byId("day-tabs");
   tabs.replaceChildren();
   for (const item of plan) {
-    const button = element("button", "אימון " + item.id);
+    const button = element("button", t("training-ui.training-2", { p0: item.id }));
     button.type = "button";
     button.setAttribute("aria-pressed", String(item.id === day.id));
     button.addEventListener("click", async () => {
@@ -233,8 +235,8 @@ function renderPlan() {
     tabs.append(button);
   }
   renderWorkoutLink();
-  byId("workout-title").textContent = day.name;
-  byId("workout-focus").textContent = day.focus;
+  byId("workout-title").textContent = legacyText(day.name);
+  byId("workout-focus").textContent = legacyText(day.focus);
   const list = byId("exercises");
   list.replaceChildren();
   for (const [index, prescription] of day.list.entries()) {
@@ -252,7 +254,7 @@ function renderPlan() {
     label.htmlFor = input.id;
     label.append(
       element("strong", exercise.name),
-      element("span", prescription.sets + " סטים × " + prescription.target + " · מנוחה " + prescription.rest + " שניות · " + exercise.equipment, "prescription"),
+      element("span", t("training-ui.sets-rest-seconds-2", { p0: prescription.sets, p1: legacyText(prescription.target), p2: prescription.rest, p3: legacyText(exercise.equipment) }), "prescription"),
       element("span", exercise.tip, "tip")
     );
     const body = element("div", undefined, "exercise-body");
@@ -286,12 +288,12 @@ function renderProgress() {
   const maxDailyCount = Math.max(1,...week.map(day=>day.count));
   const weekChart = byId("weekly-activity");
   weekChart.replaceChildren();
-  const weekdayFormat = new Intl.DateTimeFormat("he-IL",{weekday:"short"});
-  const fullDateFormat = new Intl.DateTimeFormat("he-IL",{dateStyle:"full"});
+  const weekdayFormat = new Intl.DateTimeFormat(intl,{weekday:"short"});
+  const fullDateFormat = new Intl.DateTimeFormat(intl,{dateStyle:"full"});
   for (const day of week) {
     const item = element("div",undefined,"activity-day");
     item.setAttribute("role","listitem");
-    item.setAttribute("aria-label",fullDateFormat.format(day.date)+": "+(day.count === 1 ? "אימון אחד נשמר" : day.count+" אימונים נשמרו"));
+    item.setAttribute("aria-label",fullDateFormat.format(day.date)+": "+(day.count === 1 ? t("training-ui.one-training-is-maintained") : t("training-ui.trainings-preserved", { p0: day.count })));
     const track = element("span",undefined,"activity-track");
     track.setAttribute("aria-hidden","true");
     const intensity = day.count ? Math.max(1,Math.ceil(day.count/maxDailyCount*4)) : 0;
@@ -301,12 +303,12 @@ function renderProgress() {
   }
   const weeklyTotal = week.reduce((sum,day)=>sum+day.count,0);
   byId("weekly-activity-summary").textContent = weeklyTotal
-    ? (weeklyTotal === 1 ? "אימון אחד נשמר" : weeklyTotal+" אימונים נשמרו")+" בשבוע הזה. אפשר לראות באילו ימים קל לכם להתמיד."
-    : "עוד אין אימונים שמורים בשבוע הזה. כשיתווסף אימון, הוא יופיע כאן לפי היום שבו נשמר.";
+    ? t("training-ui.this-week-you-can-see-on", { p0: weeklyTotal === 1 ? t("training-ui.one-training-is-maintained") : t("training-ui.trainings-preserved", { p0: weeklyTotal }) })
+    : t("training-ui.there-s-still-no-reserved-training");
   const metrics = [
-    [sessions.length, "אימונים שנשמרו"],
-    [weeklyTotal, "בשבעת הימים האחרונים"],
-    [sessions.reduce((sum,s) => sum + s.exercises.length, 0), "תרגילים שבוצעו"]
+    [sessions.length, t("training-ui.trainings-saved")],
+    [weeklyTotal, t("training-ui.in-the-last-seven-days")],
+    [sessions.reduce((sum,s) => sum + s.exercises.length, 0), t("training-ui.exercises-performed")]
   ];
   const stats = byId("stats");
   stats.replaceChildren();
@@ -326,29 +328,29 @@ function renderProgress() {
     illustration.width = 220;
     illustration.height = 120;
     illustration.decoding = "async";
-    empty.append(illustration,element("p", "כשתשמרו אימון הוא יופיע כאן.", "empty"));
+    empty.append(illustration,element("p", t("training-ui.when-you-save-practice-it-will"), "empty"));
     history.append(empty);
   }
   for (const session of sessions) {
     const item = element("article", undefined, "history-item");
-    item.append(element("strong", session.name + " · " + dateFormatter.format(new Date(session.date))));
-    item.append(element("p", session.exercises.map(id => LIBRARY[id].name).join(" · ")));
+    item.append(element("strong", legacyText(session.name) + " · " + dateFormatter.format(new Date(session.date))));
+    item.append(element("p", session.exercises.map(id => legacyText(LIBRARY[id].name)).join(" · ")));
     if (Array.isArray(session.setResults)) {
       const sets = session.setResults.filter(ex => ex && Number.isInteger(ex.completedSets) && ex.completedSets >= 0).reduce((sum,ex) => sum + ex.completedSets,0);
-      item.append(element("p",sets + " סטים הושלמו" + (Number.isFinite(session.minutes) ? " · " + session.minutes + " דקות" : "")));
+      item.append(element("p",t("training-ui.sets-completed-2", { p0: sets, p1: Number.isFinite(session.minutes) ? (" " + t("training-ui.min", { p0: session.minutes })) : "" })));
       const measured = session.setResults.flatMap(ex => {
         if (!ex || !Object.hasOwn(LIBRARY,ex.id) || !Array.isArray(ex.values)) return [];
-        const knownLabels = ["שניות","חזרות","שניות לכל צד","חזרות לכל רגל"];
-        const unit = knownLabels.includes(ex.unitLabel) ? ex.unitLabel :
-          ex.unit === "sec" ? (LIBRARY[ex.id].perSide ? "שניות לכל צד" : "שניות") :
-          ex.unit === "reps" ? (LIBRARY[ex.id].perSide ? "חזרות לכל רגל" : "חזרות") : null;
+        const knownLabels = [t("training-ui.seconds-2"),t("training-ui.repetitions"),t("training-ui.seconds-on-each-side"),t("training-ui.rehearsals-per-foot")];
+        const unit = knownLabels.includes(legacyText(ex.unitLabel)) ? legacyText(ex.unitLabel) :
+          ex.unit === "sec" ? (LIBRARY[ex.id].perSide ? t("training-ui.seconds-on-each-side") : t("training-ui.seconds-2")) :
+          ex.unit === "reps" ? (LIBRARY[ex.id].perSide ? t("training-ui.rehearsals-per-foot") : t("training-ui.repetitions")) : null;
         if (!unit) return [];
-        const results = ex.values.map((value,index) => Number.isInteger(value) && value >= 1 && value <= 1000 ? "סט " + (index+1) + ": " + value + " " + unit : null).filter(Boolean);
-        return results.length ? [LIBRARY[ex.id].name + ": " + results.join(", ")] : [];
+        const results = ex.values.map((value,index) => Number.isInteger(value) && value >= 1 && value <= 1000 ? t("training-ui.set-5", { p0: index+1, p1: value, p2: unit }) : null).filter(Boolean);
+        return results.length ? [legacyText(LIBRARY[ex.id].name) + ": " + results.join(", ")] : [];
       });
       if (measured.length) {
         const details = element("details",undefined,"history-measurements");
-        details.append(element("summary","תוצאות לפי סט"));
+        details.append(element("summary",t("training-ui.results-by-set")));
         for (const result of measured) details.append(element("p",result));
         item.append(details);
       }
@@ -362,18 +364,19 @@ function renderExerciseProgress(sessions) {
   area.replaceChildren();
   const records = exerciseRecords(sessions);
   if (!records.length) {
-    area.append(element("p","כשתזינו חזרות או שניות לצד סט שהושלם, המדידות יופיעו כאן.","empty"));
+    area.append(element("p",t("training-ui.when-you-enter-repetitions-or-seconds"),"empty"));
     return;
   }
   for (const record of records) {
-    const {unit, attempts} = record;
+    const {attempts} = record;
+    const unit = legacyText(record.unit);
     const item=element("article",undefined,"exercise-progress-item");
     item.append(element("strong",record.info.name));
-    item.append(element("p","באימון האחרון עם מדידה: "+record.latest+" "+unit+" · הערך הגבוה ביותר: "+record.best+" "+unit));
-    item.append(element("p",attempts.length+" "+(attempts.length===1?"אימון עם מדידה":"אימונים עם מדידה")+" · "+dateFormatter.format(new Date(attempts[0].date)),"exercise-progress-date"));
+    item.append(element("p",t("training-ui.last-practice-with-measurement-highest-value-3", { p0: record.latest, p1: unit, p2: record.best, p3: unit })));
+    item.append(element("p",attempts.length+" "+(attempts.length===1?t("training-ui.training-with-measurement"):t("training-ui.training-with-measurement-2"))+" · "+dateFormatter.format(new Date(attempts[0].date)),"exercise-progress-date"));
     if (attempts.length > 1) {
       const details = element("details", undefined, "exercise-record-history");
-      details.append(element("summary", "המדידות האחרונות"));
+      details.append(element("summary", t("training-ui.the-last-measurements")));
       const list = element("ol");
       for (const attempt of attempts.slice(0, 6)) {
         list.append(element("li", dateFormatter.format(new Date(attempt.date)) + " · " + attempt.best + " " + unit));
@@ -386,26 +389,26 @@ function renderExerciseProgress(sessions) {
 }
 function renderAnalysisProgress() {
   const area = byId("analysis-progress");
-  area.replaceChildren(element("strong", "עמידת הידיים שלי"));
+  area.replaceChildren(element("strong", t("training-ui.my-handstand")));
   let entries = [];
   try {
     const raw = JSON.parse(localStorage.getItem(SCORE_KEY) || "[]");
     if (Array.isArray(raw)) entries = raw.filter(x => x && typeof x.model === "string" && Number.isFinite(x.score) && x.score >= 0 && x.score <= 100 && Number.isFinite(Date.parse(x.date))).sort((a,b) => Date.parse(a.date)-Date.parse(b.date));
   } catch { /* The rest of the page remains available. */ }
   if (!entries.length) {
-    area.append(element("span", "ניתוחים מתאימים יישמרו כאן כשתבדקו עמידת ידיים."));
+    area.append(element("span", t("training-ui.appropriate-surgeries-will-be-kept-here")));
     return;
   }
   const latest = entries[entries.length-1];
   const comparable = entries.filter(x => x.model === latest.model && x.scope === latest.scope);
   if (comparable.length < 2) {
-    area.append(element("span", "נשמר ניתוח אחד. אחרי ניתוח נוסף אפשר יהיה לראות שינוי."));
+    area.append(element("span", t("training-ui.one-operation-is-maintained-after-further")));
     return;
   }
   const previous = comparable[comparable.length-2];
   const change = Math.round(latest.score)-Math.round(previous.score);
-  const message = change > 0 ? "עלייה של " + change + " נקודות" : change < 0 ? "ירידה של " + Math.abs(change) + " נקודות" : "ללא שינוי בציון";
-  area.append(element("span", message + " לעומת הניתוח הקודם. נסו לצלם באותה זווית ובתנאים דומים; זו הערכה בלבד."));
+  const message = change > 0 ? t("training-ui.increase-of-points", { p0: change }) : change < 0 ? t("training-ui.decline-of-points", { p0: Math.abs(change) }) : t("training-ui.no-change-in-grade");
+  area.append(element("span", t("training-ui.compared-to-the-previous-analysis-try-2", { p0: message })));
 }
 const saveButton = byId("save");
 saveButton.addEventListener("click", async () => {
@@ -413,11 +416,11 @@ saveButton.addEventListener("click", async () => {
   saveButton.disabled = true;
   const saveRecord = () => {
     const checked = [...byId("exercises").querySelectorAll("input:checked")].map(input => input.value);
-    if (!checked.length) { byId("save-status").textContent = "סמנו לפחות תרגיל אחד שביצעתם."; return; }
+    if (!checked.length) { byId("save-status").textContent = t("training-ui.mark-at-least-one-exercise-you"); return; }
     const day = generatePlan(data.goal,data.level).find(item => item.id === data.day);
     const record = {id:crypto.randomUUID(),date:new Date().toISOString(), name:day.name, goal:data.goal, level:data.level, exercises:checked};
     if (!persist(record)) return;
-    byId("save-status").textContent = "האימון נשמר. כל הכבוד על ההתמדה!";
+    byId("save-status").textContent = t("training-ui.practice-is-maintained-well-done-for");
     byId("exercises").querySelectorAll("input:checked").forEach(input => { selected.delete(selectedKey(input.value)); input.checked=false; });
     renderProgress();
   };
@@ -450,22 +453,23 @@ for (const level of FILTER_LEVELS) {
 let catalogLimit = 12;
 function renderCatalog() {
   let results = searchExercises({
+    displayText: searchLabels,
     query: catalogFilters.query.value,
     category: catalogFilters.category.value,
     level: catalogFilters.level.value
   });
-  byId("library-count").textContent = results.length ? results.length + " תרגילים מתאימים" : "לא נמצאו תרגילים. נסו חיפוש או סינון אחר.";
+  byId("library-count").textContent = results.length ? t("training-ui.appropriate-exercises-2", { p0: results.length }) : t("training-ui.no-exercises-found-try-another-search");
   const list = byId("library-list");
   list.replaceChildren();
   for (const exercise of results.slice(0,catalogLimit)) {
     const card = element("article", undefined, "library-card");
     card.append(
       element("h3", exercise.name),
-      element("p", [exercise.category,exercise.level,exercise.equipment].join(" · "), "library-meta")
+      element("p", [exercise.category,exercise.level,exercise.equipment].map(legacyText).join(" · "), "library-meta")
     );
-    const detailButton = element("button", "פרטי התרגיל", "library-detail-button");
+    const detailButton = element("button", t("training-ui.exercise-details"), "library-detail-button");
     detailButton.type = "button";
-    detailButton.setAttribute("aria-label", "פרטי התרגיל: " + exercise.name);
+    detailButton.setAttribute("aria-label", t("training-ui.exercise-details-3", { p0: legacyText(exercise.name) }));
     detailButton.addEventListener("click", () => showExerciseDetails(exercise));
     card.append(detailButton);
     list.append(card);
@@ -511,19 +515,19 @@ function appendExerciseMedia(content,exercise){
     const figure=element("figure",undefined,"training-exercise-media");
     const image=element("img");
     image.src="./assets/anatomy/"+anatomy+".webp";
-    image.alt=exercise.name+" — איור תרגיל";
+    image.alt=t("training-ui.exercise-illustration-2", { p0: legacyText(exercise.name) });
     image.loading="lazy";image.decoding="async";image.width=640;image.height=640;
-    figure.append(image,element("figcaption","איור מתוך ספריית MOVALYT · להמחשה, לא להערכה מקצועית"));
+    figure.append(image,element("figcaption",t("training-ui.illustration-from-the-movalyt-library-for")));
     content.append(figure);
     return;
   }
   const slug=illustrationSlugs[exercise.name];
   if(slug){
     const figure=element("figure",undefined,"training-exercise-media");
-    const image=element("img");image.src="./assets/exercises/"+slug+"/frame-1.svg";image.alt=exercise.name+" — איור תרגיל";
+    const image=element("img");image.src="./assets/exercises/"+slug+"/frame-1.svg";image.alt=t("training-ui.exercise-illustration-2", { p0: legacyText(exercise.name) });
     image.loading="lazy";image.decoding="async";image.width=320;image.height=250;
-    const caption=element("figcaption","איור: Workout Guide / Everkinetic · ");
-    const credit=element("a","רישיון CC BY-SA 4.0");credit.href="./assets/exercises/ATTRIBUTION.md";caption.append(credit);
+    const caption=element("figcaption",(t("training-ui.source-workout-guide-everkinetic") + " "));
+    const credit=element("a",t("training-ui.cc-by-sa-4-0-license"));credit.href="./assets/exercises/ATTRIBUTION.md";caption.append(credit);
     figure.append(image,caption);content.append(figure);
     return;
   }
@@ -532,34 +536,34 @@ function appendExerciseMedia(content,exercise){
     const figure=element("figure",undefined,"exercise-schematic");
     const diagram=createSchematic(diagramId,exercise.name,document);
     if(diagram){
-      figure.append(diagram,element("figcaption","איור סכמטי מקורי · להמחשה בלבד, לא צילום ולא בדיקת טכניקה"));
+      figure.append(diagram,element("figcaption",t("training-ui.original-schematic-illustration-for-illustration-only")));
       content.append(figure);
     }
   }
 }
 function showExerciseDetails(exercise, fromWorkout=false, planName=exercise.name) {
-  byId("exercise-detail-title").textContent = planName;
+  byId("exercise-detail-title").textContent = legacyText(planName);
   const content = byId("exercise-detail-content");
   content.replaceChildren();
   const meta = element("div", undefined, "detail-meta");
   for (const text of [exercise.category,exercise.level,exercise.equipment].filter(Boolean)) meta.append(element("span",text));
   content.append(meta);
   appendExerciseMedia(content,exercise);
-  content.append(element("h3","איך לבצע"),element("p",exerciseSteps[exercise.name] || exercise.tip,"detail-explanation"));
-  if(planName!==exercise.name)meta.append(element("span","הביצוע המוצג: "+exercise.name));
-  if(exerciseSteps[exercise.name])content.append(element("h3","דגש בתנועה"),element("p",exercise.tip));
+  content.append(element("h3",t("training-ui.how-to-perform")),element("p",exerciseSteps[exercise.name] || exercise.tip,"detail-explanation"));
+  if(planName!==exercise.name)meta.append(element("span",t("training-ui.featured-performance", { p0: legacyText(exercise.name) })));
+  if(exerciseSteps[exercise.name])content.append(element("h3",t("training-ui.emphasis-in-movement")),element("p",exercise.tip));
   const guide=Object.values(planGuides).find(([name])=>name===exercise.name);
-  if(guide)content.append(element("h3","מה לבדוק"),element("p",guide[1]),element("h3","אפשרות קלה יותר"),element("p",guide[2]));
+  if(guide)content.append(element("h3",t("training-ui.what-to-check")),element("p",guide[1]),element("h3",t("training-ui.easier-option")),element("p",guide[2]));
   const path=progressionFor(exercise.name);
   if(path){
     const section=element("section",undefined,"progression-path");
-    section.append(element("h3","סדר תרגול מוצע · "+path.name),element("p","שלב "+(path.index+1)+" מתוך "+path.steps.length+". אפשר להישאר כאן עד שניתן לבצע בשליטה וללא כאב."));
+    section.append(element("h3",t("training-ui.suggested-practice-order-2", { p0: legacyText(path.name) })),element("p",t("training-ui.step-of-you-can-stay-here", { p0: path.index+1, p1: path.steps.length })));
     const controls=element("div",undefined,"progression-controls");
-    for(const [offset,label] of [[-1,"השלב הקודם"],[1,"השלב הבא"]]){
+    for(const [offset,label] of [[-1,t("training-ui.previous-stage")],[1,t("training-ui.next-step")]]){
       const nextName=path.steps[path.index+offset];
       const nextExercise=nextName&&EXERCISES.find(item=>item.name===nextName);
       if(!nextExercise)continue;
-      const button=element("button",label+": "+nextExercise.name,"progression-button");
+      const button=element("button",label+": "+legacyText(nextExercise.name),"progression-button");
       button.type="button";
       button.addEventListener("click",()=>showExerciseDetails(nextExercise,fromWorkout,nextExercise.name));
       controls.append(button);
@@ -573,11 +577,11 @@ function showExerciseDetails(exercise, fromWorkout=false, planName=exercise.name
   add.hidden = fromWorkout || !builderId;
   if (builderId) {
     const alreadySelected = customSelected.has(builderId);
-    add.textContent = alreadySelected ? "הצגת האימון האישי"
-      : workoutAvailability === "active" ? "סיימו את האימון הפעיל לפני ההוספה"
-      : workoutAvailability === "unknown" ? "מצב האימון השמור אינו זמין"
-      : customSelected.size === 8 ? "האימון האישי כבר כולל 8 תרגילים"
-      : "הוספה לאימון האישי";
+    add.textContent = alreadySelected ? t("training-ui.the-personal-training-presentation")
+      : workoutAvailability === "active" ? t("training-ui.finish-the-active-exercise-before-adding")
+      : workoutAvailability === "unknown" ? t("training-ui.saved-training-mode-not-available")
+      : customSelected.size === 8 ? t("training-ui.personal-training-already-includes-8-exercises")
+      : t("training-ui.add-to-custom-workout");
     add.disabled = !alreadySelected && (workoutAvailability !== "available" || customSelected.size === 8);
     add.onclick = () => {
       if (!customSelected.has(builderId)) {
@@ -616,7 +620,7 @@ function refreshSavedTraining() {
     renderPlan();
     renderProgress();
   }
-  catch { byId("save-status").textContent = "לא ניתן לקרוא את ההיסטוריה השמורה. המידע לא השתנה."; }
+  catch { byId("save-status").textContent = t("training-ui.the-saved-history-cannot-be-read"); }
 }
 window.addEventListener("pageshow",refreshSavedTraining);
 window.addEventListener("storage",event => {

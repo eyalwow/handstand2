@@ -1,6 +1,8 @@
 import {exerciseSteps,planGuides} from '../vercel-app/exercise-steps.js';
 import { FITNESS_ART, FITNESS_WORKOUT, fitnessFigure } from "../vercel-app/fitness-art.js";
 import test from "node:test";
+import { legacyText, searchLabels, translate } from "../vercel-app/i18n.js";
+const hebrew = {t: (key, values) => translate("he", key, values), legacyText: text => text, searchLabels, intl:"he-IL", dir:"rtl"};
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import vm from "node:vm";
@@ -271,7 +273,7 @@ function screen(storage,search="") {
   const window = {localStorage:storage,addEventListener:(type,fn)=>{winEvents[type]=fn;}};
   let interval;
   const context = {
-    ...core,LIBRARY,document,window,location,navigator:{locks:{request:(_key,fn)=>Promise.resolve().then(fn)}},
+    ...hebrew,...core,LIBRARY,document,window,location,navigator:{locks:{request:(_key,fn)=>Promise.resolve().then(fn)}},
     history:{replaceState:(_a,_b,url)=>{location.search=url.slice(url.indexOf("?"));}},
     URLSearchParams,Date,console,
     renderWorkoutMedia:()=>{},
@@ -501,7 +503,7 @@ function trainingScreen(storage,search="") {
   const location={search,hash:""};
   const window={location,addEventListener:(type,fn)=>{winEvents[type]=fn;}};
   const context={
-    ...core,GOALS,LEVELS,LIBRARY,generatePlan,CATEGORIES,EXERCISES,FILTER_LEVELS,normalizeSearch,searchExercises,progressionFor,FITNESS_ART,fitnessFigure:(s,n,c)=>fitnessFigure(s,n,c,document),
+    ...hebrew,...core,GOALS,LEVELS,LIBRARY,generatePlan,CATEGORIES,EXERCISES,FILTER_LEVELS,normalizeSearch,searchExercises,progressionFor,FITNESS_ART,fitnessFigure:(s,n,c)=>fitnessFigure(s,n,c,document),
     exerciseSteps,planGuides,anatomySlugs,illustrationSlugs,schematicExerciseIds,createSchematic,
     document,localStorage:storage,location,
     navigator:{locks:{request:(_key,fn)=>Promise.resolve().then(fn)}},
@@ -708,7 +710,7 @@ test("exercise details navigate a safe skill progression and provide a return to
   assert.equal(ui.elements["exercise-detail-title"].textContent,LIBRARY.wall.name);
   const media=ui.elements["exercise-detail-content"].children.find(child=>child.className==="exercise-schematic");
   assert.ok(media);
-  assert.match(media.children[0].attributes["aria-label"],/איור סכמטי להמחשה/);
+  assert.match(media.children[0].attributes["aria-label"],/schematic/i);
   assert.match(media.children[1].textContent,/לא צילום ולא בדיקת טכניקה/);
   assert.equal(ui.elements["detail-return-workout"].hidden,false);
   const path=ui.elements["exercise-detail-content"].children.find(child=>child.className==="progression-path");
@@ -729,13 +731,13 @@ test("every schematic renders accessible SVG, and matched images retain attribut
       if (!media.pose) continue;
       const svg=createSchematic(id);
       assert.equal(svg.attributes.role,"img");
-      assert.ok(svg.attributes["aria-label"].includes(LIBRARY[id].name));
+      assert.ok(svg.attributes["aria-label"].includes(legacyText(LIBRARY[id].name)));
       assert.ok(svg.children.length>=3);
     }
     for(const [name,id] of Object.entries(schematicExerciseIds)){
       const svg=createSchematic(id,name,globalThis.document);
       assert.equal(svg.attributes.role,"img",name);
-      assert.match(svg.attributes["aria-label"],/איור סכמטי להמחשה/,name);
+      assert.match(svg.attributes["aria-label"],/schematic/i,name);
       assert.ok(svg.children.length>=3,name);
     }
     const holder=new Element();
@@ -748,7 +750,7 @@ test("every schematic renders accessible SVG, and matched images retain attribut
     renderWorkoutMedia(holder,"wrist");
     assert.equal(holder.children[0].children[0].attributes.role,"img");
     renderWorkoutMedia(holder,"plancheFull");
-    assert.match(holder.children[0].children[0].textContent,/אין איור מאומת/);
+    assert.match(holder.children[0].children[0].textContent,/no verified illustration/i);
   } finally { globalThis.document=previous; }
 });
 

@@ -12,8 +12,8 @@ test("analysis home uses approved illustration without fabricated video results"
  assert.match(html,/class="home-hero"/);
  assert.match(html,/class="home-photo"/);
  assert.match(html,/handstand-corrected\.webp/);
- assert.match(html,/איורי התרגילים הם המחשה בלבד/);
- assert.match(html,/אינם תוצאות ניתוח של משתמש/);
+ assert.match(html,/Exercise illustrations are for guidance only/);
+ assert.match(html,/do not depict user results/);
 
  assert.match(html,/href="\.\/training\.html"/);
 });

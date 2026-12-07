@@ -18,7 +18,7 @@ test('local analysis and explicit cloud availability action never contact a prov
   assert.equal(document.getElementById('coachBadge').textContent,'משוב מדידות');
   assert.equal(document.getElementById('coachPanel').hidden,false);
   document.getElementById('cloudRequest').listeners.click();
-  assert.match(document.getElementById('cloudNotice').textContent,/אינו זמין/);
+  assert.match(document.getElementById('cloudNotice').textContent,/unavailable/);
   assert.equal(await checkGeminiStatus(),false);assert.equal(geminiReady(),false);
   await assert.rejects(getSharedGemini({rawVideo:'never sent'}),/אינו זמין/);
   document.getElementById('revokeCloudConsent').listeners.click();

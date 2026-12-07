@@ -1,11 +1,12 @@
+import { t, intl } from "./i18n.js";
 import { readAnalysisHistory } from "./analysis-history.js";
 
 const section = document.getElementById("attempt-comparison");
 const first = document.getElementById("compare-first");
 const second = document.getElementById("compare-second");
 const output = document.getElementById("compare-output");
-const formatDate = new Intl.DateTimeFormat("he-IL", { dateStyle: "short", timeStyle: "short" });
-const formatSeconds = new Intl.NumberFormat("he-IL", { maximumFractionDigits: 1 });
+const formatDate = new Intl.DateTimeFormat(intl, { dateStyle: "short", timeStyle: "short" });
+const formatSeconds = new Intl.NumberFormat(intl, { maximumFractionDigits: 1 });
 
 let options = [];
 function updateOptions() {
@@ -21,7 +22,7 @@ function updateOptions() {
     select.replaceChildren(...options.map((entry, order) => {
       const choice = document.createElement("option");
       choice.value = entry.id;
-      choice.textContent = formatDate.format(new Date(entry.date)) + " · ניסיון " + (options.length - order);
+      choice.textContent = t("attempt-comparison.attempt", { p0: formatDate.format(new Date(entry.date)), p1: options.length - order });
       return choice;
     }));
     select.value = options.some(entry => entry.id === previous) ? previous : options[index].id;
@@ -35,7 +36,7 @@ function showComparison() {
   output.replaceChildren();
   if (!a || !b) return;
   if (a.id === b.id) {
-    output.textContent = "בחרו שני ניסיונות שונים.";
+    output.textContent = t("attempt-comparison.choose-two-different-attempts");
     return;
   }
 
@@ -44,17 +45,17 @@ function showComparison() {
   for (const entry of [a, b]) {
     const item = document.createElement("div");
     const time = document.createElement("strong");
-    time.textContent = formatSeconds.format(entry.hold.seconds) + " שניות";
+    time.textContent = t("attempt-comparison.s", { p0: formatSeconds.format(entry.hold.seconds) });
     const coverage = document.createElement("p");
     const observed = entry.hold.startObserved === true && entry.hold.endObserved === true;
-    coverage.textContent = observed ? "תחילת ההחזקה וסופה נצפו" : "נמדד מקטע מההחזקה";
+    coverage.textContent = observed ? t("attempt-comparison.both-hold-endpoints-were-observed") : t("attempt-comparison.partial-hold-window-measured");
     item.append(time, coverage);
     pair.append(item);
   }
   output.append(pair);
   if (a.model !== b.model) {
     const note = document.createElement("p");
-    note.textContent = "הניסיונות נמדדו בגרסאות ניתוח שונות.";
+    note.textContent = t("attempt-comparison.these-attempts-were-measured-with-different");
     output.append(note);
   }
 }

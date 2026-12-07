@@ -70,9 +70,10 @@ test('media approval requires anatomy, identity, support, camera, grayscale, rig
 });
 test('measurement, scoring, sampling, runtime and Coach source match the approved baselines',()=>{
  // PR #34 snapshot with the real-video sampler, timing and eligibility changes pinned below.
- // Scoring policy, temporal detection, runtime and Coach retain their original pins.
+ // Localization updates the browser engine adapter and Coach render copy.
+ // Scoring policy, temporal detection, and runtime retain their original pins.
  const baseline={
-  "handstand-engine.js": "9064efe4fd750cea69d0ccae9fb0d6a1ff78bab8f86abec7e5d59fd216c4b2b6",
+  "handstand-engine.js": "d00e557c6af2677c701971293473625b0162873d3cd25b554d0cb8bcaa066307",
   "handstand-measurement.js": "1f66c8a7dff8cfbb9f5a639b8ac7091d576aaf170dd5bad1a5d6e3e5edda02b0",
   "handstand-temporal.js": "2ae69acac4123c0e6533401148776f783475616c33003f19dd1afbced6dd09c2",
   "handstand-score-policy.js": "14fffc29cd6207ce9146f4b309e72ad948d78fb7c905806b6339742988c7e499",
@@ -83,7 +84,7 @@ test('measurement, scoring, sampling, runtime and Coach source match the approve
   "pose-worker.js": "b611373de35f1bab566ecca24284e48d913da34056cf13f6f1001ea931c83d5c",
   "handstand-coaching.js": "ddd6776d72e7c61dd3d0fcf98968823572534440f3956fc8d0ad54c924f13bc0",
   "server-gemini.js": "e0640dcebb26d5e7b248f925eb94643368629ae7380d84a9f6c76c440ee269bd",
-  "ai-feedback.js": "27a3ea356a42635ad37cd7a7931c8c11e6e6290ed5952d5e5cb3a1c19b28cca3"
+  "ai-feedback.js": "54115963eb6a0b7dbaaf3fd2662e885e9be01b5fe03cee29330c1d649c3ad834"
 };
  for(const [file,hash] of Object.entries(baseline)){
   assert.equal(createHash('sha256').update(readFileSync(new URL('../vercel-app/'+file,import.meta.url))).digest('hex'),hash,file);
@@ -120,11 +121,11 @@ test('Hebrew exercise terminology stays consistent while every original exercise
  assert.equal(identities.length,167);
  assert.equal(createHash('sha256').update(JSON.stringify(identities)).digest('hex'),'4d0b645498bf9925f0af106217aab218f3ffc07dd959d8f3988f3e91ffc73e9a');
 });
-test('Hebrew singular catalog count is grammatical',async()=>{
+test('English singular catalog count is grammatical',async()=>{
  const {catalogCountLabel}=await import('../vercel-app/analysis-library-ui.js');
- assert.equal(catalogCountLabel(1),'תרגיל אחד');
- assert.equal(catalogCountLabel(0),'0 תרגילים ומשפחות');
- assert.equal(catalogCountLabel(20),'20 תרגילים ומשפחות');
+ assert.equal(catalogCountLabel(1),'One exercise');
+ assert.equal(catalogCountLabel(0),'0 exercises and families');
+ assert.equal(catalogCountLabel(20),'20 exercises and families');
 });
 
 test('family covers use approved full stills and banded full stays within each family',()=>{

@@ -55,7 +55,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .fitness-art-frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));direction:ltr;gap:1px;background:#344036}
 .fitness-art-frames>div{min-width:0;background:#141916;text-align:center}
 .fitness-art img{display:block;width:100%;height:210px;object-fit:contain;background:#141916;padding:4px}
-.fitness-art-frames span{display:block;padding:5px 8px 9px;color:#bbc6bb;font-size:12px;direction:rtl}
+.fitness-art-frames span{display:block;padding:5px 8px 9px;color:#bbc6bb;font-size:12px;direction:var(--app-direction, rtl)}
 .fitness-art figcaption{font-size:11px;color:var(--muted);padding:9px 12px;line-height:1.5}
 .fitness-art--card .fitness-art-frames{grid-template-columns:1fr}
 .fitness-art--card img{height:170px}

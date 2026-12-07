@@ -1,7 +1,9 @@
+import { exerciseName, filmingGuide, variationName } from "./exercise-i18n.js";
+import { intl, legacyText, searchLabels, t } from "./i18n.js";
 import {normalizeSearch} from './exercise-library.js';
 import {exerciseEnglish,instructionsFor} from './analysis-copy.js';
 import {ANALYSIS_CATALOG,exerciseById} from './analysis-catalog.js';
-import {analysisFor,analysisAvailability,analysisAvailabilityLabel,variationsFor} from './analysis-registry.js';
+import {analysisFor,analysisAvailability,variationsFor} from './analysis-registry.js';
 export {variationsFor} from './analysis-registry.js';
 import {analysisMediaFigure} from './analysis-media.js';
 import {catalogArtwork} from './catalog-artwork.js';
@@ -10,16 +12,25 @@ import {readLibrarySelection,saveLibrarySelection} from './library-state.js';
 import {readVariationHistory} from './variation-history.js';
 const $=id=>document.getElementById(id);
 const node=(tag,text,className)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(className)n.className=className;return n;};
-export const availabilityLabel = x => analysisAvailabilityLabel(x.id);
-export const catalogCountLabel = count => count === 1 ? 'תרגיל אחד' : `${count} תרגילים ומשפחות`;
+export function availabilityLabel(exercise) {
+  const {status, count, hasVariations} = analysisAvailability(exercise.id);
+  if (status === "active") return t("analysis-library-ui.analysis-available");
+  if (status === "experimental") {
+    return hasVariations
+      ? t("analysis-library-ui.unscored-variations", {count})
+      : t("analysis-library-ui.experimental-analysis-unscored");
+  }
+  return t("analysis-library-ui.analysis-unavailable");
+}
+export const catalogCountLabel = count => count === 1 ? t("analysis-library-ui.one-exercise") : t("analysis-library-ui.exercises-and-families", { p0: count });
 export const catalogResultsLabel = (count, total, {query='', filter='skills'}={}) =>
   query || filter !== 'all'
-    ? (count === 1 ? 'התאמה אחת' : `${count} התאמות`)
-    : `${catalogCountLabel(count)} · ${total} אפשרויות בספרייה כולה`;
+    ? (count === 1 ? t("analysis-library-ui.one-match") : t("analysis-library-ui.matches", { p0: count }))
+    : t("analysis-library-ui.options-in-the-full-library", { p0: catalogCountLabel(count), p1: total });
 export function createAnalysisLibrary({onAnalyze,isBusy}){
   let selected='handstand',family='handstand',assistance='none';
   const notice=$('libraryNotice');
-  const error=e=>{notice.hidden=false;notice.textContent=e.message || 'שמירת הבחירה אינה זמינה.';};
+  const error=e=>{notice.hidden=false;notice.textContent=legacyText(e.message) || t("analysis-library-ui.could-not-save-the-exercise-selection");};
   try{selected=readLibrarySelection(localStorage).exerciseId;}catch(e){error(e);}
   const restored=exerciseById(selected);family=restored.variation?restored.familyId:restored.id;assistance=restored.assistance||'none';
   function choose(id){
@@ -38,22 +49,22 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
     const button=node('button',null,'library-card');button.type='button';button.dataset.exercise=x.id;
     button.append(variation?analysisMediaFigure(x.id):catalogArtwork(x.id));
     const content=node('span',null,'library-card-content');
-    content.append(node('span',x.difficulty,'library-difficulty'),node('strong',variation?x.variationLabel:x.name),node('span',exerciseEnglish(x),'library-english'),...(!variation?[node('span',analysisAvailability(x.id).status==='unavailable'?'הדרכת תרגיל':x.experimental||x.id==='front-lever'?'חלון החזקה אפשרי':x.measurement,'library-measurement')]:[]),node('span',analysisAvailability(x.id).status==='experimental'?'ניסיוני · ללא ציון':availabilityLabel(x),'library-status'));
+    content.append(node('span',legacyText(x.difficulty),'library-difficulty'),node('strong',variation?variationName(x):exerciseName(x)),node('span',exerciseEnglish(x),'library-english'),...(!variation?[node('span',analysisAvailability(x.id).status==='unavailable'?t("analysis-library-ui.exercise-guide"):x.experimental||x.id==='front-lever'?t("analysis-library-ui.possible-hold-window"):legacyText(x.measurement),'library-measurement')]:[]),node('span',analysisAvailability(x.id).status==='experimental'?t("analysis-library-ui.experimental-unscored"):availabilityLabel(x),'library-status'));
     if(variation){button.setAttribute('aria-pressed',String(x.id===selected));button.onclick=()=>{if(choose(x.id)){renderVariations();$('variationGrid').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});}};}
-    else {content.append(node('span',variationsFor(x.id).length?'בחירת וריאציה ←':'הנחיות ופרטים ←','library-action'));button.onclick=()=>open(x);}
+    else {content.append(node('span',variationsFor(x.id).length?t("analysis-library-ui.choose-variation"):t("analysis-library-ui.instructions-and-details"),'library-action'));button.onclick=()=>open(x);}
     const availability=analysisAvailability(x.id);button.dataset.availability=availability.status;
     button.append(content);return button;
   }
   function renderCatalog(){
     const query=normalizeSearch($('librarySearch').value),filter=$('libraryFilter').value;
     const bases=ANALYSIS_CATALOG.filter(x=>!x.variation || x.id==='handstand');
-    const matches=bases.filter(x=>(!query || normalizeSearch([x.name,x.english,x.category,x.equipment,...variationsFor(x.id).flatMap(v=>[v.name,v.english])].filter(Boolean).join(' ')).includes(query)) &&
+    const matches=bases.filter(x=>(!query || normalizeSearch([x.name,exerciseName(x),x.english,x.category,x.equipment,...variationsFor(x.id).flatMap(v=>[v.name,exerciseName(v),exerciseEnglish(v)])].filter(Boolean).map(searchLabels).join(' ')).includes(query)) &&
       (filter==='all'||(filter==='supported'?analysisAvailability(x.id).status!=='unavailable':filter==='training'?x.source==='training':x.source!=='training')));
     const sort=$('librarySort').value,order=['handstand','front-lever','planche','pull-up','muscle-up','dip','l-sit'];
-    if(sort==='name')matches.sort((a,b)=>a.name.localeCompare(b.name,'he'));
+    if(sort==='name')matches.sort((a,b)=>exerciseName(a).localeCompare(exerciseName(b),intl));
     else if(sort==='available')matches.sort((a,b)=>Number(analysisAvailability(b.id).status!=='unavailable')-Number(analysisAvailability(a.id).status!=='unavailable'));
     else matches.sort((a,b)=>(order.indexOf(a.id)<0?99:order.indexOf(a.id))-(order.indexOf(b.id)<0?99:order.indexOf(b.id)));
-    const groups=[['active','ניתוח זמין'],['experimental','בדיקה ניסיונית · ללא ציון'],['unavailable','ספריית תרגילים · הנחיות צילום']];
+    const groups=[['active',t("analysis-library-ui.analysis-available")],['experimental',t("analysis-library-ui.experimental-analysis-unscored")],['unavailable',t("analysis-library-ui.exercise-library-filming-guides")]];
     $('catalogGrid').replaceChildren();
     for(const [status,title] of groups){
       const items=matches.filter(x=>analysisAvailability(x.id).status===status);
@@ -66,8 +77,8 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
     const all=variationsFor(family);
     if(!all.length){location.hash='guide';return;}
     const base=exerciseById(family);
-    $('variations-title').textContent=base.name;
-    const hero=$('familyHero');hero.replaceChildren(presentationArtwork(selected),node('h2',base.name),node('p',base.english,'exercise-english'),node('p',analysisAvailability(selected).status==='experimental'?'בדיקה ניסיונית · ללא ציון':availabilityLabel(exerciseById(selected)),'family-availability'));
+    $('variations-title').textContent=exerciseName(base);
+    const hero=$('familyHero');hero.replaceChildren(presentationArtwork(selected),node('h2',exerciseName(base)),node('p',base.english,'exercise-english'),node('p',analysisAvailability(selected).status==='experimental'?t("analysis-library-ui.experimental-analysis-unscored"):availabilityLabel(exerciseById(selected)),'family-availability'));
     hero.dataset.availability=analysisAvailability(family).status;
     const english=hero.querySelector('.exercise-english');english.dir='ltr';
     $('assistanceOptions').hidden=!all.some(x=>x.assistance==='band');
@@ -75,11 +86,11 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
     const list=all.filter(x=>(x.assistance||'none')===assistance);
     $('variationGrid').replaceChildren(...list.map(x=>card(x,true)));
     $('variationContinue').disabled=!list.some(x=>x.id===selected);
-    $('selectedVariationName').textContent='נבחר: '+exerciseById(selected).variationLabel;
+    $('selectedVariationName').textContent=t("analysis-library-ui.selected-2", { p0: variationName(exerciseById(selected)) });
   }
   function renderGuide(){
     const x=exerciseById(selected),config=analysisFor(x.id,{allowExperimental:true});
-    $('guide-title').textContent=config?'הנחיות צילום':'הדרכת תרגיל';
+    $('guide-title').textContent=config?t("analysis-library-ui.filming-guide"):t("analysis-library-ui.exercise-guide");
     const guide=$('guideView'),details=guide.querySelector('.guide-more');
     if(details.dataset.exercise!==x.id){
       details.open=!config;
@@ -87,7 +98,7 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
     }
     $('guideChecklist').hidden=!config;
     guide.querySelector('.filming-complete').hidden=!config;
-    $('guideSelection').textContent=x.name;
+    $('guideSelection').textContent=exerciseName(x);
     $('guideSelection').href=variationsFor(x.familyId).length?'#variations':'#catalog';
     if($('guideChecklist').dataset.checklistExercise!==x.id){
       for(const checkbox of $('guideChecklist').querySelectorAll('input'))checkbox.checked=false;
@@ -99,18 +110,18 @@ export function createAnalysisLibrary({onAnalyze,isBusy}){
     $('guideBack').href=variationsFor(x.familyId).length?'#variations':'#catalog';
     $('guideArtwork').replaceChildren(presentationArtwork(x.id));
     $('guideView').dataset.availability=analysisAvailability(x.id).status;
-    $('guideDefinition').textContent=x.variation?x.definition||'':'';
+    $('guideDefinition').textContent=x.variation?legacyText(x.definition)||'':'';
     $('guideDefinition').hidden=!$('guideDefinition').textContent;
-    $('guideAvailability').textContent=x.experimental?'ניסיוני · ללא ציון':availabilityLabel(x);
-    $('guideFilming').textContent=x.filming;
-    $('guideCriteria').replaceChildren(...x.criteria.map(text=>node('li',text)));
-    $('guideLimit').textContent=x.id==='handstand'?'זמן ההחזקה ומדד הטכניקה מוצגים בנפרד. הניתוח מבוסס על היטל דו־ממדי ותלוי באיכות המעקב; המדד אינו ציון מאמן מכויל.':x.experimental?'בדיקה ניסיונית בלבד. מנח הווריאציה, האחיזה והיעדר תמיכה אינם מאומתים אוטומטית. אין ציון טכניקה.':'התרגיל זמין לתרגול לפי ההנחיות. ניתוח וידאו עדיין אינו זמין.';
+    $('guideAvailability').textContent=x.experimental?t("analysis-library-ui.experimental-unscored"):availabilityLabel(x);
+    $('guideFilming').textContent=filmingGuide(x);
+    $('guideCriteria').replaceChildren(...x.criteria.map(text=>node('li',legacyText(text))));
+    $('guideLimit').textContent=x.id==='handstand'?t("analysis-library-ui.hold-time-and-technique-are-reported"):x.experimental?t("analysis-library-ui.experimental-analysis-only-it-cannot-verify"):t("analysis-library-ui.use-the-exercise-guide-to-practice");
     $('guideLimitDetail').hidden=true;
-    if(x.experimental)$('guideLimit').textContent='בדיקה ניסיונית, ללא ציון. הווריאציה, האחיזה והיעדר תמיכה אינם מאומתים אוטומטית.';
-    const button=$('guideAnalyze');button.disabled=!config;button.textContent=config?'להעלאת סרטון':'ניתוח עדיין לא זמין';
-    $('guideHistory').textContent='היסטוריית הבחירה הזו';
-    if(x.experimental){try{const h=readVariationHistory(localStorage,x.id);$('guideHistory').textContent=h.length?`${h.length} מדידות ניסיוניות בווריאציה זו. המדידה האחרונה: ${h[0].hold.seconds.toFixed(1)} שנ׳ — חלון אפשרי, ללא ציון.`:'אין עדיין מדידות לווריאציה זו.';}catch{$('guideHistory').textContent='קריאת ההיסטוריה אינה זמינה. הנתונים לא שונו.';}}
-    else if(x.id!=='handstand')$('guideHistory').textContent='אין עדיין מדידות ניתוח לבחירה הזו. מדידות יופיעו כאן כשיהיה ניתוח זמין.';
+    if(x.experimental)$('guideLimit').textContent=t("analysis-library-ui.experimental-and-unscored-the-analysis-cannot");
+    const button=$('guideAnalyze');button.disabled=!config;button.textContent=config?t("analysis-library-ui.upload-a-video"):t("analysis-library-ui.analysis-unavailable");
+    $('guideHistory').textContent=t("analysis-library-ui.history-for-this-exercise");
+    if(x.experimental){try{const h=readVariationHistory(localStorage,x.id);$('guideHistory').textContent=h.length?t("analysis-library-ui.experimental-measurements-latest-observed-window-s", { p0: h.length, p1: h[0].hold.seconds.toFixed(1) }):t("analysis-library-ui.no-measurements-for-this-variation-yet");}catch{$('guideHistory').textContent=t("analysis-library-ui.could-not-read-history-your-saved");}}
+    else if(x.id!=='handstand')$('guideHistory').textContent=t("analysis-library-ui.measurements-will-appear-here-when-analysis");
     $('guideHistoryLink').hidden=x.id!=='handstand'&&!x.experimental;
     $('guideHistoryLink').onclick=()=>{if(x.experimental){document.querySelector('.experimental-history').open=true;$('variationHistoryFilter').value=x.id;$('variationHistoryFilter').dispatchEvent(new Event('change'));}};
     button.onclick=()=>{if(config&&!isBusy()){onAnalyze(x.id);location.hash='analyze';}};

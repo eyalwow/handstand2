@@ -1,3 +1,4 @@
+import { t, legacyText } from "./i18n.js";
 import { FITNESS_WORKOUT, fitnessFigure } from "./fitness-art.js";
 import { LIBRARY } from "./training-core.js";
 
@@ -6,7 +7,7 @@ import { LIBRARY } from "./training-core.js";
 export const WORKOUT_MEDIA = {
   push:{slug:"push-up"}, pull:{slug:"pull-up"}, squat:{slug:"bodyweight-squat"},
   plank:{slug:"plank"}, inclinePush:{slug:"incline-push-up"}, pike:{slug:"pike-push-up"},
-  row:{slug:"inverted-row",variant:"חתירה במוט נמוך"},
+  row:{slug:"inverted-row",variant:t("workout-media.inverted-bar-row")},
   hollow:{slug:"hollow-body-hold"}, sidePlank:{slug:"side-plank"},
   hangingKnee:{slug:"hanging-knee-raise"}, bridge:{slug:"glute-bridge"},
   wrist:{pose:"wrist"}, wall:{pose:"wall"}, wallKick:{pose:"wallKick"}, toePull:{pose:"toePull"},
@@ -48,9 +49,9 @@ export const SCHEMATIC_POSE_IDS = Object.freeze(Object.keys(poses));
 export function createSchematic(id, exerciseName=LIBRARY[id]?.name || id, doc=document) {
   const pose = poses[id];
   if (!pose) return null;
-  const svg = svgElement("svg",{viewBox:"0 0 320 210",role:"img","aria-label":"איור סכמטי להמחשה: " + exerciseName},doc);
+  const svg = svgElement("svg",{viewBox:"0 0 320 210",role:"img","aria-label":t("workout-media.schematic-illustration-for-illustration-2", { p0: legacyText(exerciseName) })},doc);
   const title = svgElement("title",{},doc);
-  title.textContent = "איור סכמטי להמחשה: " + exerciseName;
+  title.textContent = t("workout-media.schematic-illustration-for-illustration-2", { p0: legacyText(exerciseName) });
   svg.append(title);
   svg.append(svgElement("path",{d:"M45 185 H280",stroke:"#516154","stroke-width":2},doc));
   if (pose.support) svg.append(svgElement("path",{d:"M"+pose.support,fill:"none",stroke:"#8a9d8b","stroke-width":4,"stroke-dasharray":"7 4"},doc));
@@ -81,24 +82,24 @@ export function renderWorkoutMedia(container,id) {
   const media = WORKOUT_MEDIA[id];
   const figure = document.createElement("figure");
   if (!media) {
-    figure.append(text("figcaption","אין איור מאומת לתרגיל הזה. אפשר להמשיך לפי ההנחיה הכתובה."));
+    figure.append(text("figcaption",t("workout-media.there-is-no-verified-illustration-for")));
     container.append(figure);
     return;
   }
   const schematic = () => {
     const svg = createSchematic(id);
-    if (svg) figure.replaceChildren(svg,text("figcaption","איור תנוחה סכמטי בלבד. היעזרו בהנחיה הכתובה; האיור אינו מציג את התנועה המלאה."));
-    else figure.replaceChildren(text("figcaption","האיור לא נטען. אפשר להמשיך לפי ההנחיה הכתובה."));
+    if (svg) figure.replaceChildren(svg,text("figcaption",t("workout-media.schematic-position-illustration-only-use-the")));
+    else figure.replaceChildren(text("figcaption",t("workout-media.the-illustration-is-not-loaded-you")));
   };
   if (media?.slug) {
     const image = document.createElement("img");
     image.src = "./assets/exercises/" + media.slug + "/frame-1.svg";
-    image.alt = "איור התרגיל: " + (media.variant || LIBRARY[id].name);
+    image.alt = t("workout-media.exercise-illustration-2", { p0: legacyText(media.variant || LIBRARY[id].name) });
     image.width = 320;
     image.height = 250;
     image.addEventListener("error",schematic,{once:true});
-    const caption = text("figcaption",(media.variant ? "האפשרות המוצגת: " + media.variant + ". " : "") + "איור להמחשה: Workout Guide / Everkinetic · ");
-    const credit = text("a","מקור ורישיון CC BY-SA 4.0");
+    const caption = text("figcaption",(t("workout-media.illustration-for-illustration-workout-guide-everkinetic", { p0: legacyText(media.variant) ? (t("workout-media.presented-option", { p0: legacyText(media.variant) }) + " ") : "" }) + " "));
+    const credit = text("a",t("workout-media.source-and-license-cc-by-sa"));
     credit.href = "./assets/exercises/ATTRIBUTION.md";
     caption.append(credit);
     figure.append(image,caption);
