@@ -1,15 +1,20 @@
 import { exerciseById } from "./analysis-catalog.js";
 import { HORIZONTAL_HOLD_VERSION } from "./horizontal-hold-analysis.js";
 
-const models = new Set(["front-lever-observation-v1", HORIZONTAL_HOLD_VERSION]);
+function supportedObservation(result) {
+  const exercise = exerciseById(result?.exerciseId);
+  if (!exercise?.experimental) return false;
+  return result.model === HORIZONTAL_HOLD_VERSION ||
+    (result.model === "front-lever-observation-v1" && exercise.familyId === "front-lever" &&
+      exercise.assistance === "none" && exercise.baseVariation !== "super-advanced-tuck");
+}
 export const VARIATION_HISTORY_KEY = "movalyt-variation-observations-v1";
 export function readVariationHistory(storage, exerciseId) {
   const raw = JSON.parse(storage.getItem(VARIATION_HISTORY_KEY) || "[]");
   if (!Array.isArray(raw)) throw Error("Invalid variation history");
   return raw
     .flatMap((x, index) =>
-      models.has(x?.model) &&
-      exerciseById(x.exerciseId)?.experimental &&
+      supportedObservation(x) &&
       x.validated === false &&
       typeof x.date === "string" &&
       Number.isFinite(Date.parse(x.date)) &&
@@ -35,10 +40,11 @@ export function saveVariationObservation(
 ) {
   if (
     result.status !== "observed" ||
-    !models.has(result.model) ||
+    !supportedObservation(result) ||
+    result.variationStatus === "different" ||
     result.validated !== false ||
     result.score !== null ||
-    !exerciseById(result.exerciseId)?.experimental
+    !Number.isFinite(result.hold?.seconds) || result.hold.seconds < 1.5 - 1e-9
   )
     throw Error("Not an experimental observation");
   const old = JSON.parse(storage.getItem(VARIATION_HISTORY_KEY) ?? "[]");

@@ -86,5 +86,8 @@ export function handstandVariationNote(observation, includeAngles) {
   const side = observation.side === 'left' ? 'שמאל' : 'ימין';
   const detail = includeAngles && Number.isFinite(elbow) && Number.isFinite(shoulder)
     ? `בצד ${side} נמדדו ${Math.round(elbow)}° במרפק ו־${Math.round(shoulder)}° בכתף. ` : '';
-  return lead + detail + 'למעקב אחרי המנח, נסו לצלם את שתי הרגליים לכל אורך ההחזקה.';
+  const cue = includeAngles && elbow >= 143 && elbow < 158
+    ? 'נראה כיפוף במרפק בצד שנמדד. נסו מנח רגליים שקל יותר להחזיק בו והשוו את זווית המרפק בניסיון הבא.'
+    : 'למעקב אחרי המנח, נסו לצלם את שתי הרגליים לכל אורך ההחזקה.';
+  return lead + detail + cue;
 }

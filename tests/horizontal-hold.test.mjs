@@ -91,6 +91,9 @@ test('the report restores new experimental measurements as well as legacy observ
   const rows=readVariationHistory(storage);
   assert.deepEqual(rows.map(row=>row.id),['planche','legacy']);
   assert.equal(rows[0].declaredAssistance,'band');
+  assert.throws(()=>saveVariationObservation(storage,{...result,model:'front-lever-observation-v1'}));
+  assert.throws(()=>saveVariationObservation(storage,analyzeHorizontalHold(input('planche','full','tuck'))));
+  assert.deepEqual(readVariationHistory(storage).map(row=>row.id),['planche','legacy']);
 });
 
 test('a pause between flat-trunk pulls is separated from a static Front Lever',()=>{

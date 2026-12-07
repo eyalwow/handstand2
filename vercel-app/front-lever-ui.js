@@ -64,6 +64,10 @@ export function renderHoldObservation(result, host) {
 }
 export function persistHoldObservation(result, host) {
   if (result.status !== "observed") return;
+  if (result.variationStatus === "different") {
+    host.textContent = "החלון לא נשמר תחת הווריאציה שנבחרה. אפשר לבחור וריאציה אחרת ולנתח את הסרטון שוב.";
+    return;
+  }
   const date = new Date().toISOString(), id = crypto.randomUUID();
   persistWithRetry(host, () => saveVariationObservation(localStorage, result, date, id));
 }
