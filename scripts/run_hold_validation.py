@@ -251,14 +251,19 @@ def main():
     with closing(connect(args.archive)) as db:
         db.execute("BEGIN")
         notes,requests,rights=scan_references(db,details,roster,permissions)
+    if args.split != "both":
+        # A development run should not export the held-out reference sheet.
+        notes=[note for note in notes if note["split"] == args.split or (
+            note["split"] is None and args.action == "audit")]
+        requests={scope:items for scope,items in requests.items() if
+                  ("test" if scope == "test" else "dev") == args.split}
     output.mkdir(parents=True,exist_ok=True)
     run=Path(tempfile.mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S")+"-",dir=output))
     print(f"Local reports: {run}",flush=True)
     save_inventory(run,notes,requests,rights)
     revisions=(args.baseline,commit(REPO))
     reports={}
-    chosen=[scope for scope in SCOPES if requests[scope] and (
-        args.split=="both" or (args.split=="test")==(scope=="test"))]
+    chosen=[scope for scope in SCOPES if requests.get(scope)]
     if args.action=="audit" or not chosen:
         comparison(run,notes,reports,"inventory only" if args.action=="audit" else "no eligible references",revisions)
         return 0 if args.action == "audit" else 4
