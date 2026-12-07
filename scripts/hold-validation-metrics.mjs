@@ -10,6 +10,7 @@ const minimumHoldSeconds = 1.5;
 const matchThreshold = .5;
 const cameras = new Set(['side', 'oblique', 'front', 'unclear']);
 const angleKeys = ['elbow', 'shoulder', 'hip', 'knee'];
+const supportedFamilies = new Set(Object.values(PROBES));
 
 const span = h => h.end - h.start;
 const validWindow = h => Number.isFinite(h?.start) && Number.isFinite(h?.end) &&
@@ -49,8 +50,11 @@ export function blindHold(probes) {
 }
 
 function expectedHold(truth) {
+  const targeted = supportedFamilies.has(truth?.family);
+  if (targeted && (truth.holdUnknown || truth.outcome === 'uncertain')) return 'label-only';
   if (truth?.outcome === 'uncertain') return 'uncertain';
-  if (!truth?.exerciseId || !truth.hold) return 'no-hold';
+  if (!targeted) return 'no-hold';
+  if (!truth.hold) return 'no-hold';
   if (span(truth.hold) >= minimumHoldSeconds - 1e-9) return 'hold';
   return truth.hold.censoredStart || truth.hold.censoredEnd ? 'uncertain' : 'no-hold';
 }
@@ -61,6 +65,10 @@ export function archiveCase(clip, probes, conditioned) {
   const blind = blindHold(probes);
   const familyMatched = expected === 'hold' && blind.status === 'observed' && blind.family === truth.family &&
     iou(blind.hold, truth.hold) >= matchThreshold;
+  const labelMatched = expected === 'label-only' && blind.status === 'observed' &&
+    blind.family === truth.family &&
+    Math.max(0, Math.min(blind.hold.end, truth.attempt.end) - Math.max(blind.hold.start, truth.attempt.start)) /
+      span(blind.hold) >= matchThreshold;
   const match = expected === 'hold' && observed(conditioned) && iou(conditioned.hold, truth.hold) >= matchThreshold;
   const errors = {};
   if (match) {
@@ -77,7 +85,7 @@ export function archiveCase(clip, probes, conditioned) {
       }
     }
   }
-  return {expected, blind, familyMatched, matchedConditionedHold: match,
+  return {expected, blind, familyMatched, labelMatched, matchedConditionedHold: match,
     conditionedStatus: conditioned?.status ?? 'not-applicable', conditionedVariant: conditioned?.variation ?? null,
     errors};
 }
@@ -92,7 +100,8 @@ function summarize(clips) {
   const output = {};
   const ratio = (numerator, denominator) => denominator ? numerator / denominator : null;
   for (const version of variants) {
-    const rows = clips.filter(clip => expectedHold(clip.truth) !== 'uncertain');
+    const rows = clips.filter(clip => ['hold', 'no-hold'].includes(expectedHold(clip.truth)));
+    const labelRows = clips.filter(clip => expectedHold(clip.truth) === 'label-only');
     const results = rows.flatMap(clip => clip[version] ? [{clip, result: clip[version]}] : []);
     const positive = rows.filter(clip => expectedHold(clip.truth) === 'hold');
     const candidates = results.filter(({result}) => result.blind.status === 'observed');
@@ -115,7 +124,12 @@ function summarize(clips) {
       const key = JSON.stringify([expected, predicted]);
       confusion.set(key, (confusion.get(key) ?? 0) + 1);
     }
-    output[version] = {windows: clips.length, scoredWindows: rows.length, unavailableVideo: rows.length - results.length,
+    const labelMatches=labelRows.filter(clip => clip[version]?.labelMatched);
+    const labelVariants=labelMatches.filter(clip=>clip.truth.variation && clip[version].blind.variation);
+    output[version] = {labelOnly:{windows:labelRows.length, familyAgreements:labelMatches.length,
+        variantPredictions:labelVariants.length,
+        variantAgreements:labelVariants.filter(clip=>clip.truth.variation===clip[version].blind.variation).length},
+      windows: clips.length, scoredWindows: rows.length, unavailableVideo: rows.length - results.length,
       expectedHolds: positive.length, predictedHolds: candidates.length, matchedFamilyHolds: hits.length,
       precision: ratio(hits.length, candidates.length), recall: ratio(hits.length, positive.length),
       falseHoldOnNegative: candidates.filter(({result}) => result.expected === 'no-hold').length,

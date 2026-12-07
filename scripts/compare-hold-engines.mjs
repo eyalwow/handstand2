@@ -133,10 +133,10 @@ function compare(result, reference) {
   return fields;
 }
 
-async function archiveVersion(analyst, data, clip) {
+async function archiveVersion(analyst, data, clip, probeGeometry) {
   const sideViewConfirmed=clip.camera==='side';
   const probes={};
-  for (const id of Object.keys(PROBES)) probes[id]=await analyst(data,id,{sideViewConfirmed,preferSelectedVariation:false});
+  for (const id of Object.keys(PROBES)) probes[id]=await analyst(data,id,{sideViewConfirmed:sideViewConfirmed||probeGeometry,preferSelectedVariation:false});
   const conditioned=clip.truth?.exerciseId ? await analyst(data,clip.truth.exerciseId,{sideViewConfirmed}) : null;
   return {...archiveCase(clip,probes,conditioned),probes,conditioned};
 }
@@ -199,8 +199,8 @@ try {
     }
     if (archiveMode) {
       const {id,camera,truth}=clip;
-      const baselineResult=await archiveVersion(before,data,clip);
-      const candidateResult=await archiveVersion(after,data,clip);
+      const baselineResult=await archiveVersion(before,data,clip,manifest.probeGeometry===true);
+      const candidateResult=await archiveVersion(after,data,clip,manifest.probeGeometry===true);
       report.clips.push({id,camera,truth,clock:data.clock,duration:data.duration,execution:data.execution,
         samples:data.frames.length,poses:data.frames.filter(Boolean).length,baseline:baselineResult,candidate:candidateResult});
       console.log(id,candidateResult.blind.status);
@@ -220,7 +220,8 @@ try {
       [id,[r.baseline.status,r.candidate.status]])));
   }
   if (archiveMode) {
-    report.aggregate=aggregateArchive(report.clips,{split:manifest.split,chromium:report.chromium,buildHashes});
+    report.aggregate=aggregateArchive(report.clips,{split:manifest.split,cohort:manifest.cohort,
+      labelSet:manifest.labelSet,probeGeometry:manifest.probeGeometry===true,chromium:report.chromium,buildHashes});
     if (values.aggregate) await writeFile(values.aggregate,JSON.stringify(report.aggregate,null,2)+'\n',{flag:'wx'});
   }
 } finally {

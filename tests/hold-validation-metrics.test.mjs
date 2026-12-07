@@ -66,3 +66,18 @@ test('manual annotation schema rejects a hold outside the attempt and unsupporte
   clip.truth.angles.degrees.ankle=170;
   assert.throws(()=>validateArchiveManifest({split:'dev',clips:[clip]}),/reviewed window|measured angle/);
 });
+
+test('a family label with missing bounds contributes agreement without a false or missed hold',()=>{
+  const truth=reference('planche','full');
+  delete truth.hold;
+  truth.holdUnknown=true;
+  truth.outcome='uncertain';
+  const clip={camera:'unclear',truth};
+  const result=archiveCase(clip,{'planche-full':observed('full')},null);
+  assert.equal(result.expected,'label-only');
+  assert.equal(result.labelMatched,true);
+  const aggregate=aggregateArchive([{...clip,baseline:result,candidate:result}],{split:'dev'});
+  assert.equal(aggregate.total.candidate.scoredWindows,0);
+  assert.equal(aggregate.total.candidate.falseHoldOnNegative,0);
+  assert.equal(aggregate.total.candidate.labelOnly.variantAgreements,1);
+});
