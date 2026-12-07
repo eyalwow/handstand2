@@ -5,7 +5,7 @@ export const ANALYSIS_ENGINES = Object.freeze({
     module: "./handstand-engine.js",
     metrics: HANDSTAND_METRICS,
   }),
-  'horizontal-hold-v1': Object.freeze({
+  'horizontal-hold-v2': Object.freeze({
     module:'./horizontal-hold-analysis.js', metrics:[], experimental:true,
   }),
 });

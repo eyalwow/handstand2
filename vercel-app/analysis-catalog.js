@@ -89,7 +89,7 @@ export const ANALYSIS_CATALOG = Object.freeze([
     filming:(familyId==='front-lever'?leverFilming:filming)+(assistance==='band'?' כללו את עיגון הגומייה ואת מגע התמיכה באגן בפריים. כוח הסיוע אינו נמדד.':''),
     artwork:null, status:'coming-soon', validation:'unvalidated',
     experimental:familyId==='front-lever' || familyId==='planche',
-    engineId:familyId==='front-lever' || familyId==='planche'?'horizontal-hold-v1':null,
+    engineId:familyId==='front-lever' || familyId==='planche'?'horizontal-hold-v2':null,
     historyId:`${familyId}-${variation}`
   })),
   ...EXERCISES.map(item=>Object.freeze({

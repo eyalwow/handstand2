@@ -110,3 +110,23 @@ test('a pause between flat-trunk pulls is separated from a static Front Lever',(
   const cropped={...data,frames:data.frames.slice(7,26),timestamps:data.timestamps.slice(7,26)};
   assert.equal(analyzeHorizontalHold(cropped).status,'observed','unseen context cannot rule out a hold');
 });
+
+test('a longer hold of another progression does not replace the requested attempt',()=>{
+  const clip=input('front-lever','tuck');
+  clip.frames=[...clip.frames.slice(0,22),null,...input('front-lever','full').frames];
+  clip.timestamps=clip.frames.map((_,i)=>i*.1);
+  const selected=analyzeHorizontalHold(clip);
+  assert.equal(selected.detectedVariation,'tuck');
+  assert.equal(selected.variationStatus,'compatible');
+  assert.equal(selected.hold.start,0);
+  const neutral=analyzeHorizontalHold({...clip,preferSelectedVariation:false});
+  assert.equal(neutral.detectedVariation,'full');
+  assert.ok(neutral.hold.start>2.2);
+});
+
+test('prior experimental measurements stay readable across an engine version change',()=>{
+  const r=analyzeHorizontalHold(input('planche','tuck'));
+  const older={...r,model:'horizontal-hold-v1',date:'2026-12-07T00:00:00Z',id:'previous'};
+  const storage={getItem:()=>JSON.stringify([older])};
+  assert.equal(readVariationHistory(storage)[0].id,'previous');
+});

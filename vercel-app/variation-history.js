@@ -4,7 +4,7 @@ import { HORIZONTAL_HOLD_VERSION } from "./horizontal-hold-analysis.js";
 function supportedObservation(result) {
   const exercise = exerciseById(result?.exerciseId);
   if (!exercise?.experimental) return false;
-  return result.model === HORIZONTAL_HOLD_VERSION ||
+  return result.model === HORIZONTAL_HOLD_VERSION || result.model === "horizontal-hold-v1" ||
     (result.model === "front-lever-observation-v1" && exercise.familyId === "front-lever" &&
       exercise.assistance === "none" && exercise.baseVariation !== "super-advanced-tuck");
 }

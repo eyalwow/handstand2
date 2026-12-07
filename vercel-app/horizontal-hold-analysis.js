@@ -1,7 +1,7 @@
 import { exerciseById } from './analysis-catalog.js';
 import { angle, median, visiblePoint } from './analysis-pipeline.js';
 
-export const HORIZONTAL_HOLD_VERSION = 'horizontal-hold-v1';
+export const HORIZONTAL_HOLD_VERSION = 'horizontal-hold-v2';
 const sideJoints = {left: [11, 13, 15, 23, 25, 27], right: [12, 14, 16, 24, 26, 28]};
 const maximumGap = .2;
 const minimumSeconds = 1.5;
@@ -112,24 +112,25 @@ function ringRowContext(rows, timestamps, start, end) {
   return search(start,-1,opening) && search(end-1,1,closing);
 }
 
-function candidateFor(frames, timestamps, side, isVisible, exercise, minScale) {
+function candidatesFor(frames, timestamps, side, isVisible, exercise, minScale) {
   const rows = frames.map(frame => observe(frame, isVisible, side, exercise, minScale));
   // Stability belongs to an interval. Retain the first sample of a stable
   // pair and break at a failed edge, even when a stable pair begins right after it.
-  let best = [], bestSeconds = 0, start = 0, rejectedRow = false;
-  for (let i = 1; i <= rows.length; i++) {
-    if (i < rows.length && stable(rows[i - 1], rows[i], timestamps[i] - timestamps[i - 1])) continue;
-    const seconds = timestamps[i - 1] - timestamps[start];
-    if (i - start >= minimumSamples && seconds >= minimumSeconds - 1e-9 && seconds > bestSeconds) {
-      if (exercise.familyId === 'front-lever' && ringRowContext(rows,timestamps,start,i)) rejectedRow = true;
+  const holds = [];
+  let start = 0, rejectedRow = false;
+  for (let end = 1; end <= rows.length; end++) {
+    if (end < rows.length && stable(rows[end - 1], rows[end], timestamps[end] - timestamps[end - 1])) continue;
+    const seconds = timestamps[end - 1] - timestamps[start];
+    if (end - start >= minimumSamples && seconds >= minimumSeconds - 1e-9) {
+      if (exercise.familyId === 'front-lever' && ringRowContext(rows, timestamps, start, end)) rejectedRow = true;
       else {
-        best = Array.from({length: i - start}, (_, offset) => start + offset);
-        bestSeconds = seconds;
+        const observations = rows.slice(start, end);
+        holds.push({side, start, end, seconds, observations, variation: stableVariation(observations)});
       }
     }
-    start = i;
+    start = end;
   }
-  return {side, rows, run: best, rejectedRow};
+  return {usable: rows.some(Boolean), holds, rejectedRow};
 }
 
 function stableVariation(rows) {
@@ -140,7 +141,7 @@ function stableVariation(rows) {
   return [...counts].find(([, count]) => count >= Math.ceil(rows.length * .8))?.[0] ?? null;
 }
 
-export function analyzeHorizontalHold({frames, timestamps, width, height, exerciseId, sideViewConfirmed = false} = {}) {
+export function analyzeHorizontalHold({frames, timestamps, width, height, exerciseId, sideViewConfirmed = false, preferSelectedVariation = true} = {}) {
   const exercise = exerciseById(exerciseId);
   const base = {exerciseId, model: HORIZONTAL_HOLD_VERSION, validated: false, score: null, variantVerified: false};
   const reject = reason => ({...base, status: 'insufficient', reason, hold: null, metrics: null});
@@ -150,18 +151,16 @@ export function analyzeHorizontalHold({frames, timestamps, width, height, exerci
       !Number.isFinite(width) || !Number.isFinite(height) || !(width > 0 && height > 0)) return reject('invalid-input');
   if (timestamps.some((t, i) => !Number.isFinite(t) || t < 0 || (i > 0 && t <= timestamps[i - 1]))) return reject('invalid-timing');
   const isVisible = p => visiblePoint(p, width, height) && p.v <= 1;
-  const candidates = Object.keys(sideJoints).map(side =>
-    candidateFor(frames, timestamps, side, isVisible, exercise, Math.min(width, height) * .075));
-  const seconds = ({run}) => run.length ? timestamps[run.at(-1)] - timestamps[run[0]] : 0;
-  const selected = candidates.sort((a, b) => seconds(b) - seconds(a))[0];
-  const {side, rows, run} = selected;
-  if (!run.length) {
-    if (candidates.some(c => c.rejectedRow)) return reject('dynamic-pulling');
-    return reject(candidates.some(c => c.rows.some(Boolean)) ? 'no-hold' : 'tracking-or-view');
+  const tracks = Object.keys(sideJoints).map(side =>
+    candidatesFor(frames, timestamps, side, isVisible, exercise, Math.min(width, height) * .075));
+  const holds = tracks.flatMap(track => track.holds).sort((a, b) => b.seconds - a.seconds);
+  const selected = (preferSelectedVariation && holds.find(hold => hold.variation === exercise.baseVariation)) || holds[0];
+  if (!selected) {
+    if (tracks.some(track => track.rejectedRow)) return reject('dynamic-pulling');
+    return reject(tracks.some(track => track.usable) ? 'no-hold' : 'tracking-or-view');
   }
 
-  const observations = run.map(i => rows[i]);
-  const detectedVariation = stableVariation(observations);
+  const {side, start, end, seconds, observations, variation: detectedVariation} = selected;
   const variationStatus = !detectedVariation ? 'unclear' :
     detectedVariation === exercise.baseVariation ? 'compatible' : 'different';
   const metric = key => {
@@ -170,10 +169,9 @@ export function analyzeHorizontalHold({frames, timestamps, width, height, exerci
   };
   const metrics = Object.fromEntries(Object.keys(observations[0].metrics).map(key => [key, metric(key)]));
   if (detectedVariation !== 'full') metrics.lineDeviationTorsoLengths = null;
-  const first = run[0], last = run.at(-1);
   return {...base, status: 'observed', reason: null, detectedVariation, variationStatus,
     declaredAssistance: exercise.assistance,
-    hold: {start: timestamps[first], end: timestamps[last], seconds: seconds(selected), samples: run.length},
+    hold: {start: timestamps[start], end: timestamps[end - 1], seconds, samples: observations.length},
     metrics: {...metrics, observedSide: side},
   };
 }
